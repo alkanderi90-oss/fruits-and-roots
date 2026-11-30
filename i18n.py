@@ -114,6 +114,9 @@ JS = {
         "b_add": "أضف للسلة — {p}", "b_left": "باقي {n} صنف",
         "cat_vg": "خضار", "cat_kw": "خضروات كويتية", "cat_fr": "فواكه", "cat_lv": "ورقيات",
         "inc": "زيادة", "dec": "نقص", "add": "أضف",
+        "from": "يبدأ من {p}", "choose": "اختر", "choose_hint": "🧺 اختر الأصناف اللي تبيها",
+        "o_exact": "اختر {n} صنف", "o_range": "اختر من {min} إلى {max} صنف", "o_one": "اختر {t}",
+        "b_total": "السعر: {p}", "b_min_left": "اختر {n} كمان على الأقل", "size": "الحجم", "plus": "+{p}", "incl": "ضمن السعر",
     },
     "en": {
         "all": "All", "products": "products", "origin": "Origin", "out": "Out of stock", "kw_tag": "🇰🇼 Kuwaiti",
@@ -130,6 +133,9 @@ JS = {
         "b_add": "Add to cart — {p}", "b_left": "{n} more to pick",
         "cat_vg": "Vegetables", "cat_kw": "Kuwaiti", "cat_fr": "Fruits", "cat_lv": "Greens",
         "inc": "Increase", "dec": "Decrease", "add": "Add",
+        "from": "From {p}", "choose": "Choose", "choose_hint": "🧺 Pick the items you want",
+        "o_exact": "Choose {n} items", "o_range": "Choose {min} to {max} items", "o_one": "Choose the {t}",
+        "b_total": "Price: {p}", "b_min_left": "Pick at least {n} more", "size": "Size", "plus": "+{p}", "incl": "Included",
     },
 }
 
@@ -137,13 +143,13 @@ JS = {
 ERR = {
     "ar": {"name": "اكتب الاسم", "phone": "رقم الهاتف لازم يكون ٨ أرقام", "area": "اختار المنطقة", "req": "مطلوب",
            "slot": "اختار وقت التوصيل", "empty": "السلة فاضية", "min": "الحد الأدنى للطلب {v}",
-           "out": "«{n}» غير متوفر حالياً", "bundle_n": "«{n}» لازم تختار فيها {k} صنف مختلف",
-           "bundle_bad": "اختيار غير صحيح في «{n}»", "bundle_out": "«{c}» في {n} غير متوفر حالياً، غيّره بصنف ثاني",
+           "out": "«{n}» غير متوفر حالياً", "bundle_n": "«{n}» لازم تختار فيها {k} صنف",
+           "bundle_bad": "اختيار غير صحيح في «{n}»", "choose_size": "اختار الحجم لـ «{n}»", "choose_one": "اختار {t} لـ «{n}»", "bundle_out": "«{c}» في {n} غير متوفر حالياً، غيّره بصنف ثاني",
            "payment": "صار خطأ بالاتصال ببوابة الدفع، حاول مرة ثانية"},
     "en": {"name": "Enter your name", "phone": "Phone number must be 8 digits", "area": "Choose your area", "req": "Required",
            "slot": "Choose a delivery time", "empty": "Your cart is empty", "min": "The minimum order is {v}",
-           "out": "“{n}” is out of stock", "bundle_n": "“{n}” needs {k} different items",
-           "bundle_bad": "Invalid choice in “{n}”", "bundle_out": "“{c}” in {n} is out of stock, please swap it",
+           "out": "“{n}” is out of stock", "bundle_n": "“{n}” needs {k} items",
+           "bundle_bad": "Invalid choice in “{n}”", "choose_size": "Choose a size for “{n}”", "choose_one": "Choose the {t} for “{n}”", "bundle_out": "“{c}” in {n} is out of stock, please swap it",
            "payment": "Couldn't reach the payment gateway, please try again"},
 }
 

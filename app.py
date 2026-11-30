@@ -97,15 +97,24 @@ def kd(v, lang=None) -> str:
     return f"KD {Decimal(v):.3f}" if lang == "en" else f"{Decimal(v):.3f} د.ك"
 
 
+def _variant(p, vid):
+    return next((v for v in p["variants"] if v["id"] == vid), None) if p else None
+
+
 def item_name(item, lang):
     """Order line name in the page language (orders store the Arabic name)."""
     p = catalog.PRODUCTS.get(item.get("id"))
-    return p["name_en"] if lang == "en" and p else item["name"]
+    if lang != "en" or not p:
+        return item["name"]
+    v = _variant(p, item.get("variant_id"))
+    return f'{p["name_en"]} – {v["label_en"]}' if v else p["name_en"]
 
 
 def item_choices(item, lang):
-    if lang == "en" and item.get("choice_ids"):
-        return [catalog.PRODUCTS[c]["name_en"] for c in item["choice_ids"] if c in catalog.PRODUCTS]
+    p = catalog.PRODUCTS.get(item.get("id"))
+    if lang == "en" and p and p["options"] and item.get("choice_ids"):
+        by = {c["id"]: c for c in p["options"]["choices"]}
+        return [by[c]["name_en"] for c in item["choice_ids"] if c in by]
     return item.get("choices") or []
 
 
@@ -134,7 +143,8 @@ def api_cors(resp):
 def api_store():
     """Everything the app needs to show the shop, with absolute image URLs."""
     b = base_url()
-    products = [{**p, "img": b + p["img"]} for p in catalog.public_products()]
+    products = [{**p, "img": b + p["img"], "variants": [{**v, "img": b + v["img"] if v["img"] else ""} for v in p["variants"]]}
+                for p in catalog.public_products()]
     cats = [{**c, "icon": f"{b}/static/cats/{c['icon']}.svg"} for c in catalog.CATEGORIES]
     return jsonify(
         products=products, categories=cats, areas=catalog.AREAS, slots=catalog.DELIVERY_SLOTS,
@@ -142,6 +152,7 @@ def api_store():
         settings={"fee": float(catalog.DELIVERY_FEE), "freeOver": float(catalog.FREE_DELIVERY_OVER),
                   "minOrder": float(catalog.MIN_ORDER)},
         whatsapp=catalog.STORE_WHATSAPP, phone=catalog.STORE_PHONE, paymentMode=payments.mode(),
+        featured=catalog.FEATURED,
     )
 
 
@@ -248,23 +259,33 @@ def _clean(s, n):
     return re.sub(r"\s+", " ", str(s or "")).strip()[:n]
 
 
-def _check_bundle(p, picked, E, en):
-    """Validate a customer-built bundle. Returns (choice names, choice ids, error message)."""
-    rule = p["builder"]
+def _check_line(p, key_rest, sep, E, en):
+    """Validate one cart line. Returns (variant, choices, error).
+
+    Cart keys: "<id>" plain product · "<id>:<variant id>" a size · "<id>|<choice>.<choice>" chosen items
+    """
     pname = p["name_en"] if en else p["name"]
-    ids = [x for x in picked.split(".") if x]
-    if len(ids) != rule["pick"] or len(set(ids)) != len(ids):
-        return [], [], E["bundle_n"].format(n=pname, k=rule["pick"])
-    names = []
-    for cid in ids:
-        c = catalog.PRODUCTS.get(cid)
-        if not c or c["cat"] not in rule["from"]:
-            return [], [], E["bundle_bad"].format(n=pname)
-        if not c["in_stock"]:
-            return [], [], E["bundle_out"].format(c=c["name_en"] if en else c["name"], n=pname)
-        # stored in Arabic with origin, for the staff who pack the order
-        names.append(c["name"] + (f" ({c['origin']})" if c["origin"] and c["origin"] != "متعدد الدول" else ""))
-    return names, ids, None
+    if p["variants"]:
+        v = _variant(p, key_rest) if sep == ":" else None
+        if not v:
+            return None, [], E["choose_size"].format(n=pname)
+        if not v["in_stock"]:
+            return None, [], E["out"].format(n=f'{pname} – {v["label_en"] if en else v["label"]}')
+        return v, [], None
+    opt = p["options"]
+    if opt:
+        ids = [x for x in key_rest.split(".") if x] if sep == "|" else []
+        by = {c["id"]: c for c in opt["choices"]}
+        if len(set(ids)) != len(ids) or any(i not in by for i in ids):
+            return None, [], E["bundle_bad"].format(n=pname)
+        if not opt["min"] <= len(ids) <= (opt["max"] or len(ids)):
+            if opt["max"] == 1:
+                return None, [], E["choose_one"].format(t=opt["title_en"] if en else opt["title"], n=pname)
+            return None, [], E["bundle_n"].format(n=pname, k=opt["min"] if opt["min"] == opt["max"] else f'{opt["min"]}–{opt["max"]}')
+        return None, [by[i] for i in ids], None
+    if sep:
+        return None, [], E["bundle_bad"].format(n=pname)
+    return None, [], None
 
 
 @app.post("/api/checkout")
@@ -279,8 +300,10 @@ def checkout():
     items, subtotal = [], Decimal("0")
     cart = data.get("cart") if isinstance(data.get("cart"), dict) else {}
     for key, qty in cart.items():
-        # normal item: "fr1"   |   built bundle: "pk1|fr1.vg2.kw3..."
-        pid, _, picked = str(key).partition("|")
+        m = re.match(r"^(\d+)(?:([:|])(.*))?$", str(key))
+        if not m:
+            continue
+        pid, sep, rest = m.group(1), m.group(2) or "", m.group(3) or ""
         p = catalog.PRODUCTS.get(pid)
         try:
             qty = int(qty)
@@ -291,21 +314,21 @@ def checkout():
         if not p["in_stock"]:
             errors["cart"] = E["out"].format(n=p["name_en"] if en else p["name"])
             continue
-        choices, choice_ids = [], []
-        if p["builder"]:
-            choices, choice_ids, err = _check_bundle(p, picked, E, en)
-            if err:
-                errors["cart"] = err
-                continue
-        elif picked:
+        variant, choices, err = _check_line(p, rest, sep, E, en)
+        if err:
+            errors["cart"] = err
             continue
         qty = min(qty, MAX_QTY)
-        line = {"id": pid, "name": p["name"], "qty": qty, "price": str(p["price"])}
+        unit = catalog.line_price(p, variant, choices)
+        # names are stored in Arabic for the staff who pack the order
+        line = {"id": pid, "name": p["name"] + (f' – {variant["label"]}' if variant else ""), "qty": qty, "price": str(unit)}
+        if variant:
+            line["variant_id"] = variant["id"]
         if choices:
-            line["choices"] = choices
-            line["choice_ids"] = choice_ids
+            line["choices"] = [c["name"] for c in choices]
+            line["choice_ids"] = [c["id"] for c in choices]
         items.append(line)
-        subtotal += p["price"] * qty
+        subtotal += unit * qty
     if not items:
         errors["cart"] = errors.get("cart") or E["empty"]
     elif subtotal < catalog.MIN_ORDER:

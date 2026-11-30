@@ -14,7 +14,8 @@ export default function Home({ go }) {
   const W = Math.min(width, 700);
   const catW = (W - 32 - 3 * 10) / 4;
   const kw = data.products.filter(p => p.cat === 'kw' && p.in_stock);
-  const veg = byId.pk6, wedding = byId.fb1, bundle = byId.pk1;
+  const F = data.featured || {};
+  const veg = byId[F.veg_box], wedding = byId[F.celebration], bundle = byId[F.custom_box];
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 30 }} style={{ backgroundColor: C.cream }}>
@@ -77,17 +78,17 @@ export default function Home({ go }) {
             <View style={{ flex: 1, gap: 6 }}>
               <T w="b" style={{ color: C.white, fontSize: 18 }}>{t('vegOffer')}</T>
               <T w="b" style={{ color: C.green900, backgroundColor: C.gold, alignSelf: 'flex-start', paddingHorizontal: 8, borderRadius: 8 }}>{kd(veg.price)}</T>
-              <Button kind="white" title={cart.pk6 ? t('added') : t('addToCart')} onPress={() => setQty('pk6', (cart.pk6 || 0) + 1)} style={{ height: 40, alignSelf: 'flex-start', marginTop: 6 }} />
+              <Button kind="white" title={cart[veg.id] ? t('added') : t('addToCart')} onPress={() => setQty(veg.id, (cart[veg.id] || 0) + 1)} style={{ height: 40, alignSelf: 'flex-start', marginTop: 6 }} />
             </View>
             <Image source={veg.img} style={st.offerImg} contentFit="contain" />
           </View>
         ) : null}
         {bundle ? (
-          <Pressable onPress={() => setBuilderFor('pk1')} style={[st.offer, { backgroundColor: C.orange100 }]}>
+          <Pressable onPress={() => setBuilderFor(bundle.id)} style={[st.offer, { backgroundColor: C.orange100 }]}>
             <View style={{ flex: 1, gap: 6 }}>
               <T w="b" style={{ fontSize: 18 }}>{t('buildH')}</T>
-              <T style={{ color: C.muted, fontSize: 13.5 }}>{t('buildP', { p: kd(bundle.price) })}</T>
-              <Button kind="green" title={t('buildBtn')} onPress={() => setBuilderFor('pk1')} style={{ height: 40, alignSelf: 'flex-start', marginTop: 6 }} />
+              <T style={{ color: C.muted, fontSize: 13.5 }}>{t('buildP')}</T>
+              <Button kind="green" title={t('buildBtn')} onPress={() => setBuilderFor(bundle.id)} style={{ height: 40, alignSelf: 'flex-start', marginTop: 6 }} />
             </View>
             <Image source={bundle.img} style={st.offerImg} contentFit="contain" />
           </Pressable>
@@ -97,7 +98,7 @@ export default function Home({ go }) {
             <View style={{ flex: 1, gap: 6 }}>
               <T w="b" style={{ fontSize: 18 }}>{pn(wedding)}</T>
               <T w="b" style={{ color: C.red }}>{t('off', { n: num(Math.round((1 - wedding.price / wedding.old) * 100)) })} — {kd(wedding.price)}</T>
-              <Button kind="green" title={t('addToCart')} onPress={() => setQty('fb1', (cart.fb1 || 0) + 1)} style={{ height: 40, alignSelf: 'flex-start', marginTop: 6 }} />
+              <Button kind="green" title={t('addToCart')} onPress={() => setQty(wedding.id, (cart[wedding.id] || 0) + 1)} style={{ height: 40, alignSelf: 'flex-start', marginTop: 6 }} />
             </View>
             <Image source={wedding.img} style={st.offerImg} contentFit="contain" />
           </View>

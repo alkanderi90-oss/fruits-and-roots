@@ -312,7 +312,34 @@ def packages():
     save("packages", a)
 
 
+def spices():
+    a = Art(); a.ground(rx=70)
+    # cinnamon sticks behind the bowl
+    for x, rot in [(62, -24), (78, -32)]:
+        g = a.lg([(0, "#8a4a22"), (.5, "#c77b44"), (1, "#6a3416")], 0, 0, 1, 0)
+        a.add(f'<g transform="translate({x} 92) rotate({rot})"><rect x="-7" y="-46" width="14" height="92" rx="6" fill="{g}"/>'
+              '<path d="M-3 -44 V44" stroke="#f1b07a" stroke-width="1.5" opacity=".6"/><ellipse cy="-46" rx="7" ry="3" fill="#a75a2c"/></g>')
+    a.add(f'<ellipse cx="104" cy="118" rx="64" ry="14" fill="{a.lg([(0, "#5c3a1c"), (1, "#8a5a2c")])}"/>')
+    # green cardamom pods
+    pods = [(70, 112, -20), (88, 104, 15), (106, 110, -5), (124, 104, 25), (142, 112, -15), (80, 120, 35), (98, 96, -30),
+            (116, 98, 5), (134, 120, 10), (110, 122, -25), (92, 114, 0), (126, 114, 40)]
+    for x, y, r in pods:
+        a.add(f'<g transform="translate({x} {y}) rotate({r})"><ellipse rx="11" ry="6.5" fill="{a.rg([(0, "#d4e89a"), (.55, "#8fae3c"), (1, "#4d6a16")], .35, .3)}"/>'
+              '<path d="M-9 0 Q0 -2 9 0" stroke="#4d6a16" stroke-width="1" fill="none" opacity=".6"/>'
+              '<ellipse cx="-4" cy="-2.5" rx="3.5" ry="1.4" fill="#fff" opacity=".5" filter="url(#b1)"/></g>')
+    wood = a.lg([(0, "#d79a5c"), (.6, "#a8682f"), (1, "#6e3f16")])
+    a.add(f'<path d="M38 118 Q42 172 104 172 Q166 172 170 118 Q104 138 38 118Z" fill="{wood}"/>')
+    a.add('<path d="M38 118 Q104 138 170 118" stroke="#f0c48e" stroke-width="2.5" fill="none" opacity=".8"/>')
+    for yy in (138, 152):
+        a.add(f'<path d="M{50 + (yy-138)//2} {yy} Q104 {yy+12} {158 - (yy-138)//2} {yy}" stroke="#7a4518" stroke-width="1.5" fill="none" opacity=".45"/>')
+    a.hi(70, 146, 14, 4, 15, .45)
+    # star anise in front
+    pts = " ".join(f"{150 + (16 if k % 2 == 0 else 6) * __import__('math').cos(__import__('math').radians(k * 22.5)):.1f},{150 + (16 if k % 2 == 0 else 6) * __import__('math').sin(__import__('math').radians(k * 22.5)):.1f}" for k in range(16))
+    a.add(f'<polygon points="{pts}" fill="{a.rg([(0, "#b0683a"), (1, "#5a2a12")], .45, .4)}"/><circle cx="150" cy="150" r="3" fill="#3a1a08"/>')
+    save("spices", a)
+
+
 if __name__ == "__main__":
-    for f in (vegetables, kuwaiti_vegetables, fruits, leafy_greens, dates, fruit_baskets, platters, packages):
+    for f in (vegetables, kuwaiti_vegetables, fruits, leafy_greens, dates, fruit_baskets, platters, packages, spices):
         f()
     print("written to", os.path.abspath(OUT))

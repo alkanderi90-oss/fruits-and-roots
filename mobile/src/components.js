@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -36,35 +37,55 @@ export function Stepper({ qty, onInc, onDec, small }) {
 
 export function ProductCard({ p, width }) {
   const { cart, setQty, setBuilderFor } = useStore();
-  const { t, kd, num, pn, po } = useT();
-  const q = cart[p.id] || 0;
+  const { t, en, kd, num, pn, po, vl } = useT();
+  const [size, setSize] = useState(null);
+  const variant = p.variants.length
+    ? (p.variants.find(v => v.id === size) || p.variants.find(v => v.in_stock) || p.variants[0]) : null;
+  const key = variant ? `${p.id}:${variant.id}` : p.id;
+  const q = cart[key] || 0;
+  const canBuy = p.in_stock && (!variant || variant.in_stock);
   const pct = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
   const tag = !p.in_stock ? [t('out'), '#555', C.white]
     : pct ? [t('off', { n: num(pct) }), C.red, C.white]
     : p.origin_en === 'Kuwait' ? [t('kwTag'), C.white, C.green800] : null;
   const openBuilder = () => setBuilderFor(p.id);
   const name = pn(p);
+  // boxes priced by what you pick: show the lowest possible price
+  const fromPrice = p.options && !p.price
+    ? p.options.choices.map(c => c.price).sort((a, b) => a - b).slice(0, Math.max(1, p.options.min)).reduce((a, b) => a + b, 0) : null;
+  const sub = p.options ? t('pickN') : po(p) ? t('origin', { o: po(p) }) : (p.note ? (en && p.note_en ? p.note_en : p.note) : '');
 
   return (
     <View style={[s.card, { width }]}>
-      <Pressable onPress={p.builder ? openBuilder : undefined} style={s.cardImg}>
-        <Image source={p.img} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={150} />
+      <Pressable onPress={p.options ? openBuilder : undefined} style={s.cardImg}>
+        <Image source={(variant && variant.img) || p.img} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={150} />
         {tag ? <View style={[s.tag, { backgroundColor: tag[1] }]}><T w="b" style={{ color: tag[2], fontSize: 11 }}>{tag[0]}</T></View> : null}
       </Pressable>
       <View style={{ padding: 10, gap: 2, flex: 1 }}>
         <T w="sb" numberOfLines={2} style={{ fontSize: 14, minHeight: 40, lineHeight: 20 }}>{name}</T>
-        {p.builder
-          ? <T style={{ fontSize: 12, color: C.green700 }} numberOfLines={2}>{t('pickN', { n: num(p.builder.pick) })}</T>
-          : po(p) ? <T style={{ fontSize: 12, color: C.muted }} numberOfLines={1}>{t('origin', { o: po(p) })}</T> : <View style={{ height: 17 }} />}
+        {sub ? <T style={{ fontSize: 12, color: p.options ? C.green700 : C.muted }} numberOfLines={2}>{sub}</T> : <View style={{ height: 17 }} />}
+        {p.variants.length ? (
+          <View style={s.sizes} accessibilityRole="radiogroup" accessibilityLabel={t('size')}>
+            {p.variants.map(v => {
+              const on = variant && v.id === variant.id;
+              return (
+                <Pressable key={v.id} onPress={() => setSize(v.id)} disabled={!v.in_stock} accessibilityRole="radio" accessibilityState={{ checked: on, disabled: !v.in_stock }}
+                  style={[s.size, on && s.sizeOn, !v.in_stock && { opacity: 0.4 }]}>
+                  <T w="sb" style={{ fontSize: 12, color: on ? C.white : C.ink }}>{vl(v)}</T>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
         <View style={s.cardFoot}>
           <View style={{ flexShrink: 1 }}>
-            {p.old ? <T style={s.old}>{kd(p.old)}</T> : null}
-            <T w="b" style={{ color: C.green900, fontSize: 15 }}>{kd(p.price)}</T>
+            {fromPrice !== null ? <T style={{ fontSize: 11, color: C.muted }}>{t('from')}</T> : p.old ? <T style={s.old}>{kd(p.old)}</T> : null}
+            <T w="b" style={{ color: C.green900, fontSize: 15 }}>{kd(variant ? variant.price : fromPrice !== null ? fromPrice : p.price)}</T>
           </View>
-          {!p.in_stock ? <View style={[s.add, { backgroundColor: '#cfd5d1' }]}><T w="b" style={s.addTxt}>+</T></View>
-            : p.builder ? <Pressable onPress={openBuilder} style={[s.add, { width: 'auto', paddingHorizontal: 12 }]}><T w="sb" style={{ color: C.white, fontSize: 13 }}>{t('pick')}</T></Pressable>
-            : q ? <Stepper small qty={q} onInc={() => setQty(p.id, q + 1)} onDec={() => setQty(p.id, q - 1)} />
-            : <Pressable onPress={() => setQty(p.id, 1)} style={s.add} accessibilityLabel={t('add', { name })}><T w="b" style={s.addTxt}>+</T></Pressable>}
+          {!canBuy ? <View style={[s.add, { backgroundColor: '#cfd5d1' }]}><T w="b" style={s.addTxt}>+</T></View>
+            : p.options ? <Pressable onPress={openBuilder} style={[s.add, { width: 'auto', paddingHorizontal: 12 }]}><T w="sb" style={{ color: C.white, fontSize: 13 }}>{t('pick')}</T></Pressable>
+            : q ? <Stepper small qty={q} onInc={() => setQty(key, q + 1)} onDec={() => setQty(key, q - 1)} />
+            : <Pressable onPress={() => setQty(key, 1)} style={s.add} accessibilityLabel={t('add', { name })}><T w="b" style={s.addTxt}>+</T></Pressable>}
         </View>
       </View>
     </View>
@@ -122,5 +143,8 @@ export const s = StyleSheet.create({
   addTxt: { color: C.white, fontSize: 22, lineHeight: 26 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: C.cream, borderBottomWidth: 1, borderColor: C.line },
   iconBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  sizes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  size: { height: 28, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.white, justifyContent: 'center' },
+  sizeOn: { backgroundColor: C.green800, borderColor: C.green800 },
   langBtn: { height: 40, minWidth: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
 });

@@ -11,11 +11,13 @@ const S = {
     trust: [['🚚', 'توصيل لكل الكويت'], ['🌱', 'طازج يومياً'], ['💳', 'كي نت · Apple Pay'], ['↩️', 'ضمان الجودة']],
     catsH: 'تسوّق حسب القسم', offersH: 'عروض وباقات التوفير', vegOffer: 'مجموعة الخضار الأسبوعية',
     added: 'انضافت ✓', addToCart: 'أضف للسلة', buildH: 'سوّ سلتك بنفسك 🧺',
-    buildP: 'اختر ٢٠ صنف من الخضار والفواكه والورقيات بـ {p}', buildBtn: 'ابدأ الاختيار', off: 'خصم {n}٪',
+    buildP: 'اختر ٢٠ صنف من الفواكه والخضار والورقيات، وادفع حسب اختيارك', buildBtn: 'ابدأ الاختيار', off: 'خصم {n}٪',
     kwH: 'خضروات كويتية طازجة 🇰🇼', seeAll: 'عرض الكل', deliveryH: '🚚 التوصيل',
     deliveryFee: 'رسوم التوصيل {fee} — مجاني للطلبات فوق {free}', minOrder: 'الحد الأدنى للطلب {v}',
     all: 'الكل', products: '{n} منتج', noResults: 'ما لقينا نتائج', tryOther: 'جرّب كلمة ثانية بدل «{q}»',
-    origin: 'المنشأ: {o}', out: 'غير متوفر', kwTag: '🇰🇼 كويتي', pickN: '🧺 اختر {n} صنف', pick: 'اختر',
+    origin: 'المنشأ: {o}', out: 'غير متوفر', kwTag: '🇰🇼 كويتي', pickN: '🧺 اختر الأصناف اللي تبيها', pick: 'اختر',
+    from: 'يبدأ من', oExact: 'اختر {n} صنف', oRange: 'اختر من {min} إلى {max} صنف', oOne: 'اختر {t}',
+    bTotal: 'السعر: {p}', bMinLeft: 'اختر {n} كمان على الأقل', plus: '+{p}', incl: 'ضمن السعر', size: 'الحجم',
     tabs: { home: 'الرئيسية', shop: 'المتجر', cart: 'السلة', orders: 'طلباتي' },
     titles: { cart: 'سلتك', orders: 'طلباتي', checkout: 'إتمام الطلب', order: 'تفاصيل الطلب', shop: 'المتجر' },
     emptyCart: 'سلتك فاضية', emptyCartP: 'ابدأ بإضافة منتجاتك من المتجر', leftFree: 'باقي {v} وتحصل توصيل مجاني 🚚',
@@ -52,11 +54,13 @@ const S = {
     trust: [['🚚', 'Delivery across Kuwait'], ['🌱', 'Fresh daily'], ['💳', 'KNET · Apple Pay'], ['↩️', 'Quality guarantee']],
     catsH: 'Shop by category', offersH: 'Offers & value boxes', vegOffer: 'Weekly vegetable box',
     added: 'Added ✓', addToCart: 'Add to cart', buildH: 'Build your own box 🧺',
-    buildP: 'Pick 20 vegetables, fruits and greens for {p}', buildBtn: 'Start picking', off: '{n}% off',
+    buildP: 'Pick 20 fruits, vegetables and greens and pay for what you choose', buildBtn: 'Start picking', off: '{n}% off',
     kwH: 'Fresh Kuwaiti vegetables 🇰🇼', seeAll: 'See all', deliveryH: '🚚 Delivery',
     deliveryFee: 'Delivery fee {fee} — free on orders over {free}', minOrder: 'Minimum order {v}',
     all: 'All', products: '{n} products', noResults: 'No results', tryOther: 'Try another word instead of “{q}”',
-    origin: 'Origin: {o}', out: 'Out of stock', kwTag: '🇰🇼 Kuwaiti', pickN: '🧺 Pick {n} items', pick: 'Pick',
+    origin: 'Origin: {o}', out: 'Out of stock', kwTag: '🇰🇼 Kuwaiti', pickN: '🧺 Pick the items you want', pick: 'Choose',
+    from: 'From', oExact: 'Choose {n} items', oRange: 'Choose {min} to {max} items', oOne: 'Choose the {t}',
+    bTotal: 'Price: {p}', bMinLeft: 'Pick at least {n} more', plus: '+{p}', incl: 'Included', size: 'Size',
     tabs: { home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'My orders' },
     titles: { cart: 'Your cart', orders: 'My orders', checkout: 'Checkout', order: 'Order details', shop: 'Shop' },
     emptyCart: 'Your cart is empty', emptyCartP: 'Start adding products from the shop', leftFree: '{v} more for free delivery 🚚',
@@ -104,6 +108,9 @@ export function useT() {
       ? 'KD ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
       : Number(n).toLocaleString('ar-KW', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' د.ك',
     pn: p => (en ? p.name_en : p.name) || p.name,          // product name
+    vl: v => (en ? v.label_en : v.label) || v.name,        // size label, e.g. "3 kg"
+    ch: c => (en ? c.name_en : c.name) || c.name,          // a choice inside a box/basket
+    ot: o => (en ? o.title_en : o.title) || o.title,       // a choice list's title
     po: p => (en ? p.origin_en : p.origin) || '',          // product origin
     cn: c => (en ? c.name_en : c.name) || c.name,          // category name
     area: a => (en ? data?.areasEn?.[a] : a) || a,

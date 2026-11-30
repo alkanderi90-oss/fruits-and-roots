@@ -22,7 +22,7 @@ export default function Shop({ params }) {
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
     const hit = p => [p.name, p.name_en].some(n => n && n.toLowerCase().includes(term));
-    return data.products.filter(p => (cat === 'all' || term || p.cat === cat) && (!term || hit(p)));
+    return data.products.filter(p => (cat === 'all' || term || p.cats.includes(cat)) && (!term || hit(p)));
   }, [data, cat, q]);
 
   const tabs = [{ id: 'all', name: t('all'), name_en: t('all') }, ...data.categories];

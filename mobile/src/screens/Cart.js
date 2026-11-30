@@ -2,13 +2,13 @@ import { ScrollView, View, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { C, T } from '../theme';
 import { useT } from '../i18n';
-import { useStore, lineId, lineChoices } from '../store';
+import { useStore, parseKey, linePrice } from '../store';
 import { Button, Stepper, Empty } from '../components';
 
 export default function Cart({ go }) {
   const { byId, cart, setQty, totals } = useStore();
   const { keys, sub, del, total, belowMin, settings } = totals;
-  const { t, kd, pn, sep } = useT();
+  const { t, kd, pn, vl, ch: chName, sep } = useT();
 
   if (!keys.length) {
     return <Empty title={t('emptyCart')} body={t('emptyCartP')} action={<Button title={t('shopNow')} onPress={() => go('shop')} style={{ marginTop: 10 }} />} />;
@@ -25,14 +25,14 @@ export default function Cart({ go }) {
 
         <View style={st.box}>
           {keys.map((k, i) => {
-            const p = byId[lineId(k)], ch = lineChoices(k);
+            const l = parseKey(byId, k), p = l.p;
             return (
               <View key={k} style={[st.item, i > 0 && { borderTopWidth: 1, borderColor: C.line }]}>
-                <Image source={p.img} style={st.img} contentFit="cover" />
+                <Image source={(l.variant && l.variant.img) || p.img} style={st.img} contentFit="cover" />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <T w="sb" style={{ fontSize: 14.5 }}>{pn(p)}</T>
-                  <T style={{ color: C.muted, fontSize: 13 }}>{kd(p.price * cart[k])}</T>
-                  {ch.length ? <T style={{ color: C.muted, fontSize: 12, lineHeight: 18 }}>{ch.map(c => byId[c] && pn(byId[c])).join(sep)}</T> : null}
+                  <T w="sb" style={{ fontSize: 14.5 }}>{pn(p)}{l.variant ? ` – ${vl(l.variant)}` : ''}</T>
+                  <T style={{ color: C.muted, fontSize: 13 }}>{kd(linePrice(l) * cart[k])}</T>
+                  {l.choices.length ? <T style={{ color: C.muted, fontSize: 12, lineHeight: 18 }}>{l.choices.map(chName).join(sep)}</T> : null}
                 </View>
                 <Stepper small qty={cart[k]} onInc={() => setQty(k, cart[k] + 1)} onDec={() => setQty(k, cart[k] - 1)} />
               </View>

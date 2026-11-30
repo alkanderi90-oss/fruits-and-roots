@@ -1,34 +1,49 @@
-// Storefront: product grid, search, cart drawer and checkout.
-// PRODUCTS, CATS, CDN and S (delivery settings) are injected by the page.
-const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
-// LANG ('ar' | 'en') and L (this language's texts) come from the page
+// Storefront: product grid, search, cart drawer, size/choice pickers and checkout.
+// LANG, L (texts), PRODUCTS, CATS, CDN and S (delivery settings) come from the page.
 const EN = LANG === 'en';
+const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 const ar = n => n.toLocaleString(EN ? 'en-US' : 'ar-KW');
 const kd = n => EN
   ? 'KD ' + n.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
   : n.toLocaleString('ar-KW', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' د.ك';
-// fill {placeholders} in a text: f('b_count', {n: 3})
 const f = (key, vars = {}) => L[key].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
 const SEP = EN ? ', ' : '، ';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inCat = (p, c) => p.cats.includes(c);
+
+// ---- cart lines ----
+// "<id>" plain product · "<id>:<variant id>" a size · "<id>|<choice>.<choice>" chosen items
+function parseKey(key) {
+  const m = /^(\d+)(?:([:|])(.*))?$/.exec(key) || [];
+  const p = byId[m[1]];
+  const variant = p && m[2] === ':' ? p.variants.find(v => v.id === m[3]) : null;
+  const choices = p && m[2] === '|' && p.options
+    ? m[3].split('.').filter(Boolean).map(id => p.options.choices.find(c => c.id === id)).filter(Boolean) : [];
+  return { p, sep: m[2] || '', variant, choices, raw: m[3] || '' };
+}
+function linePrice(l) {
+  if (l.variant) return l.variant.price;
+  return Math.round((l.p.price + l.choices.reduce((s, c) => s + c.price, 0)) * 1000) / 1000;
+}
+function validLine(key) {
+  const l = parseKey(key);
+  if (!l.p || !l.p.in_stock) return false;
+  if (l.p.variants.length) return !!(l.variant && l.variant.in_stock);
+  if (l.p.options) {
+    const ids = l.raw.split('.').filter(Boolean), o = l.p.options;
+    return l.sep === '|' && l.choices.length === ids.length && new Set(ids).size === ids.length &&
+      ids.length >= o.min && ids.length <= (o.max || ids.length);
+  }
+  return !l.sep;
+}
+function lineName(l) { return l.p.name + (l.variant ? ` – ${l.variant.label}` : ''); }
 
 let active = 'all', query = '';
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem('fr_cart') || '{}'); } catch (e) { cart = {}; }
-// cart keys: "fr1" for a normal item, "pk1|fr1.vg2..." for a bundle the customer built
-const lineProduct = key => byId[key.split('|')[0]];
-const lineChoices = key => (key.split('|')[1] || '').split('.').filter(Boolean);
-function validLine(key) {
-  const p = lineProduct(key);
-  if (!p || !p.in_stock) return false;
-  if (!p.builder) return !key.includes('|');
-  const ch = lineChoices(key);
-  return ch.length === p.builder.pick && new Set(ch).size === ch.length &&
-    ch.every(id => byId[id] && byId[id].in_stock && p.builder.from.includes(byId[id].cat));
-}
-// drop items that no longer exist or are out of stock
-for (const k of Object.keys(cart)) if (!validLine(k)) delete cart[k];
+for (const k of Object.keys(cart)) if (!validLine(k)) delete cart[k];   // drop old/out-of-stock lines
+const pickedSize = {};  // product id -> chosen variant id on its card
 
 // ---- static sections ----
 $('#catGrid').innerHTML = CATS.map(c => `<a class="cat" href="#shop" data-tab="${c.id}"><div class="ph-img"><img src="static/cats/${c.icon}.svg" alt="${esc(c.name)}"></div><b>${esc(c.name)}</b></a>`).join('');
@@ -44,55 +59,86 @@ function pickTab(id, scroll = true) {
 }
 window.pickTab = pickTab;
 
+function cardKey(p) {
+  if (!p.variants.length) return p.id;
+  const v = p.variants.find(x => x.id === pickedSize[p.id]) || p.variants.find(x => x.in_stock) || p.variants[0];
+  return `${p.id}:${v.id}`;
+}
 function control(p) {
   if (!p.in_stock) return `<button class="add" disabled aria-label="${L.out}">+</button>`;
-  if (p.builder) return `<button class="add build" data-build="${p.id}">${L.pick}</button>`;
-  const q = cart[p.id] || 0;
+  if (p.options) return `<button class="add build" data-build="${p.id}">${L.choose}</button>`;
+  const key = cardKey(p), q = cart[key] || 0;
+  if (p.variants.length && !parseKey(key).variant.in_stock) return `<button class="add" disabled aria-label="${L.out}">+</button>`;
   return q
-    ? `<div class="stepper"><button data-inc="${p.id}" aria-label="${L.inc}">+</button><span>${ar(q)}</span><button data-dec="${p.id}" aria-label="${L.dec}">−</button></div>`
-    : `<button class="add" data-add="${p.id}" aria-label="${L.add} ${esc(p.name)}">+</button>`;
+    ? `<div class="stepper"><button data-inc="${key}" aria-label="${L.inc}">+</button><span>${ar(q)}</span><button data-dec="${key}" aria-label="${L.dec}">−</button></div>`
+    : `<button class="add" data-add="${key}" aria-label="${L.add} ${esc(p.name)}">+</button>`;
 }
-
+function startPrice(p) {
+  if (p.price || !p.options) return p.price;
+  const prices = p.options.choices.map(c => c.price).sort((a, b) => a - b);
+  return prices.slice(0, Math.max(1, p.options.min)).reduce((s, x) => s + x, 0);
+}
+function priceHtml(p) {
+  if (p.variants.length) return kd(parseKey(cardKey(p)).variant.price);
+  if (p.options) return `<small class="from">${f('from', { p: '' }).trim()}</small> ${kd(startPrice(p))}`;
+  return (p.old ? `<span class="old">${kd(p.old)}</span>` : '') + kd(p.price);
+}
+function sizesHtml(p) {
+  if (!p.variants.length) return '';
+  const cur = parseKey(cardKey(p)).variant.id;
+  return `<div class="sizes" role="radiogroup" aria-label="${L.size}">${p.variants.map(v =>
+    `<button class="size${v.id === cur ? ' on' : ''}" data-size="${p.id}:${v.id}" ${v.in_stock ? '' : 'disabled'} role="radio" aria-checked="${v.id === cur}">${esc(v.label)}</button>`).join('')}</div>`;
+}
+function cardHtml(p) {
+  const pct = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
+  const tag = !p.in_stock ? `<span class="tag out">${L.out}</span>`
+    : pct ? `<span class="tag sale">${f('off', { n: ar(pct) })}</span>`
+    : p.origin_en === 'Kuwait' ? `<span class="tag kw">${L.kw_tag}</span>` : '';
+  const sub = p.options ? `<div class="origin build-hint">${L.choose_hint}</div>`
+    : p.origin ? `<div class="origin">${L.origin}: ${esc(p.origin)}</div>`
+    : p.note ? `<div class="origin">${esc(p.note)}</div>` : '';
+  return `<article class="card" data-card="${p.id}"><div class="img"${p.options ? ` data-build="${p.id}" style="cursor:pointer"` : ''}>${tag}<img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></div>
+    <div class="body"><h4>${esc(p.name)}</h4>${sub}${sizesHtml(p)}
+    <div class="foot"><div class="price">${priceHtml(p)}</div><div data-ctl="${p.id}">${control(p)}</div></div></div></article>`;
+}
 function renderGrid() {
   const q = query.trim().toLowerCase();
   const hit = p => [p.name, p.name_en, p.name_ar].some(n => n && n.toLowerCase().includes(q));
-  const list = PRODUCTS.filter(p => (active === 'all' || p.cat === active) && (!q || hit(p)));
+  // "All" lists each product once (under its main category); a category shows everything listed in it
+  const list = PRODUCTS.filter(p => (active === 'all' || inCat(p, active)) && (!q || hit(p)));
   $('#countTxt').textContent = ar(list.length) + ' ' + L.products;
-  $('#grid').innerHTML = list.length ? list.map(p => {
-    const pct = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
-    const tag = !p.in_stock ? `<span class="tag out">${L.out}</span>`
-      : pct ? `<span class="tag sale">${f('off', { n: ar(pct) })}</span>`
-      : p.origin_en === 'Kuwait' ? `<span class="tag kw">${L.kw_tag}</span>` : '';
-    return `<article class="card"><div class="img"${p.builder ? ` data-build="${p.id}" style="cursor:pointer"` : ''}>${tag}<img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></div>
-      <div class="body"><h4>${esc(p.name)}</h4>${p.builder ? `<div class="origin build-hint">${f('pick_hint', { n: ar(p.builder.pick) })}</div>` : p.origin ? `<div class="origin">${L.origin}: ${esc(p.origin)}</div>` : ''}
-      <div class="foot"><div class="price">${p.old ? `<span class="old">${kd(p.old)}</span>` : ''}${kd(p.price)}</div><div data-ctl="${p.id}">${control(p)}</div></div></div></article>`;
-  }).join('') : `<div class="empty">${f('no_results', { q: esc(query.trim()) })}</div>`;
+  $('#grid').innerHTML = list.length ? list.map(cardHtml).join('') : `<div class="empty">${f('no_results', { q: esc(query.trim()) })}</div>`;
+}
+function refreshCard(pid) {
+  document.querySelectorAll(`[data-card="${pid}"]`).forEach(el => { el.outerHTML = cardHtml(byId[pid]); });
 }
 
-function setQty(id, q) {
-  if (q <= 0) delete cart[id]; else cart[id] = Math.min(q, 50);
+function setQty(key, q) {
+  if (q <= 0) delete cart[key]; else cart[key] = Math.min(q, 50);
   localStorage.setItem('fr_cart', JSON.stringify(cart));
-  if (byId[id]) document.querySelectorAll(`[data-ctl="${id}"]`).forEach(el => el.innerHTML = control(byId[id]));
+  const pid = key.split(/[:|]/)[0];
+  if (byId[pid]) refreshCard(pid);
   renderCart();
 }
 
 function totals() {
-  const ids = Object.keys(cart);
-  const count = ids.reduce((s, id) => s + cart[id], 0);
-  const sub = Math.round(ids.reduce((s, id) => s + lineProduct(id).price * cart[id], 0) * 1000) / 1000;
+  const keys = Object.keys(cart);
+  const count = keys.reduce((s, k) => s + cart[k], 0);
+  const sub = Math.round(keys.reduce((s, k) => s + linePrice(parseKey(k)) * cart[k], 0) * 1000) / 1000;
   const del = sub === 0 || sub >= S.freeOver ? 0 : S.fee;
-  return { ids, count, sub, del, total: sub + del };
+  return { keys, count, sub, del, total: sub + del };
 }
 
 function renderCart() {
-  const { ids, count, sub, del, total } = totals();
+  const { keys, count, sub, del, total } = totals();
   $('#badge').textContent = ar(count); $('#badge').classList.toggle('show', count > 0);
   $('#mbar').classList.toggle('show', count > 0);
   $('#mbarCount').textContent = f('items_n', { n: ar(count) }); $('#mbarTotal').textContent = kd(total);
-  $('#items').innerHTML = ids.length ? ids.map(id => {
-    const p = lineProduct(id), ch = lineChoices(id);
-    const picks = ch.length ? `<small class="picks">${ch.map(c => esc(byId[c].name)).join(SEP)}</small>` : '';
-    return `<div class="item"><img src="${p.img}" alt=""><div class="t">${esc(p.name)}<span>${kd(p.price * cart[id])}</span>${picks}</div><div class="stepper"><button data-inc="${id}">+</button><span>${ar(cart[id])}</span><button data-dec="${id}">−</button></div></div>`;
+  $('#items').innerHTML = keys.length ? keys.map(k => {
+    const l = parseKey(k);
+    const picks = l.choices.length ? `<small class="picks">${l.choices.map(c => esc(c.name)).join(SEP)}</small>` : '';
+    const img = (l.variant && l.variant.img) || l.p.img;
+    return `<div class="item"><img src="${img}" alt=""><div class="t">${esc(lineName(l))}<span>${kd(linePrice(l) * cart[k])}</span>${picks}</div><div class="stepper"><button data-inc="${k}">+</button><span>${ar(cart[k])}</span><button data-dec="${k}">−</button></div></div>`;
   }).join('') : `<div class="empty">${L.empty_cart}</div>`;
   const left = S.freeOver - sub;
   $('#prog').innerHTML = sub === 0 ? f('free_over', { v: kd(S.freeOver) })
@@ -103,16 +149,23 @@ function renderCart() {
   const belowMin = sub > 0 && sub < S.minOrder;
   $('#minWarn').textContent = belowMin ? f('min_warn', { min: kd(S.minOrder), left: kd(S.minOrder - sub) }) : '';
   $('#toCheckout').disabled = sub === 0 || belowMin;
-  if (!ids.length) showView('vCart');
+  if (!keys.length) showView('vCart');
 }
 
 // ---- events ----
 document.addEventListener('click', e => {
-  const a = e.target.closest('[data-add]'), i = e.target.closest('[data-inc]'), d = e.target.closest('[data-dec]');
-  const t = e.target.closest('[data-tab]'), tab = e.target.closest('.tab[data-t]'), c = e.target.closest('[data-close]');
+  const sz = e.target.closest('[data-size]');
+  if (sz) { const [pid, vid] = sz.dataset.size.split(':'); pickedSize[pid] = vid; refreshCard(pid); return; }
   const b = e.target.closest('[data-build]');
   if (b) { openBuilder(b.dataset.build); return; }
-  if (a) { setQty(a.dataset.add, (cart[a.dataset.add] || 0) + 1); toast(L.added); }
+  const a = e.target.closest('[data-add]'), i = e.target.closest('[data-inc]'), d = e.target.closest('[data-dec]');
+  const t = e.target.closest('[data-tab]'), tab = e.target.closest('.tab[data-t]'), c = e.target.closest('[data-close]');
+  if (a) {
+    let key = a.dataset.add;
+    if (byId[key] && byId[key].options) { openBuilder(key); return; }   // featured boxes with choices
+    if (byId[key] && byId[key].variants.length) key = cardKey(byId[key]);
+    setQty(key, (cart[key] || 0) + 1); toast(L.added);
+  }
   if (i) setQty(i.dataset.inc, cart[i.dataset.inc] + 1);
   if (d) setQty(d.dataset.dec, cart[d.dataset.dec] - 1);
   if (t) { e.preventDefault(); pickTab(t.dataset.tab); }
@@ -144,17 +197,17 @@ const FIELDS = ['name', 'phone', 'area', 'block', 'street', 'avenue', 'house', '
 function restoreForm() {
   try {
     const saved = JSON.parse(localStorage.getItem('fr_customer') || '{}');
-    FIELDS.forEach(f => { if (saved[f] && !form.elements[f].value) form.elements[f].value = saved[f]; });
+    FIELDS.forEach(k => { if (saved[k] && !form.elements[k].value) form.elements[k].value = saved[k]; });
   } catch (e) { /* ignore */ }
 }
 form.elements.phone.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); });
 
 function showErrors(errors) {
-  document.querySelectorAll('.field').forEach(f => { f.classList.remove('err'); const m = f.querySelector('.msg'); if (m) m.textContent = ''; });
+  document.querySelectorAll('.field').forEach(x => { x.classList.remove('err'); const m = x.querySelector('.msg'); if (m) m.textContent = ''; });
   let first = null;
   for (const [k, msg] of Object.entries(errors)) {
-    const f = document.querySelector(`.field[data-f="${k}"]`);
-    if (f) { f.classList.add('err'); f.querySelector('.msg').textContent = msg; first = first || f; }
+    const x = document.querySelector(`.field[data-f="${k}"]`);
+    if (x) { x.classList.add('err'); x.querySelector('.msg').textContent = msg; first = first || x; }
   }
   const general = errors.cart || errors.payment;
   $('#formErr').textContent = general || ''; $('#formErr').classList.toggle('on', !!general);
@@ -179,7 +232,7 @@ form.addEventListener('submit', async e => {
     const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, cart, lang: LANG }) });
     const out = await res.json();
     if (!out.ok) { showErrors(out.errors || { payment: L.err_generic }); return; }
-    const keep = {}; FIELDS.forEach(f => { if (f !== 'notes') keep[f] = data[f]; });
+    const keep = {}; FIELDS.forEach(k => { if (k !== 'notes') keep[k] = data[k]; });
     localStorage.setItem('fr_customer', JSON.stringify(keep));
     localStorage.setItem('fr_pending_cart', JSON.stringify(cart));
     window.location.href = out.url;
@@ -190,15 +243,15 @@ form.addEventListener('submit', async e => {
   }
 });
 
-// ---- bundle builder ("pick 20 items") ----
-const BT = { vg: L.cat_vg, kw: L.cat_kw, fr: L.cat_fr, lv: L.cat_lv };
-let bp = null, chosen = new Set(), bTab = 'all';
+// ---- choice picker (custom box, custom basket, watermelon weight) ----
+let bp = null, chosen = new Set();
 function openBuilder(id) {
-  bp = byId[id]; chosen = new Set(); bTab = 'all';
+  bp = byId[id]; chosen = new Set();
+  const o = bp.options;
   $('#bTitle').textContent = bp.name;
-  $('#bSub').textContent = f('b_sub', { n: ar(bp.builder.pick), p: kd(bp.price) });
-  $('#bTabs').innerHTML = `<button class="tab active" data-bt="all">${L.all}</button>` +
-    bp.builder.from.map(c => `<button class="tab" data-bt="${c}">${BT[c] || c}</button>`).join('');
+  $('#bSub').textContent = o.max === 1 ? f('o_one', { t: o.title })
+    : o.min === o.max ? f('o_exact', { n: ar(o.min) }) : f('o_range', { min: ar(o.min), max: ar(o.max) });
+  $('#bTabs').innerHTML = '';
   renderBuilder();
   $('#builder').classList.add('open'); $('#bOverlay').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -207,38 +260,45 @@ function closeBuilder() {
   $('#builder').classList.remove('open'); $('#bOverlay').classList.remove('open');
   document.body.style.overflow = '';
 }
-function eligible() { return PRODUCTS.filter(p => bp.builder.from.includes(p.cat) && p.in_stock); }
-function renderBuilder() {
-  const n = chosen.size, max = bp.builder.pick, full = n >= max;
-  const list = eligible().filter(p => bTab === 'all' || p.cat === bTab);
-  $('#bGrid').innerHTML = list.map(p => {
-    const on = chosen.has(p.id);
-    return `<button class="pick${on ? ' on' : ''}" data-pick="${p.id}" ${!on && full ? 'disabled' : ''} aria-pressed="${on}">
-      <span class="chk">✓</span><img src="${p.img}" alt="" loading="lazy"><b>${esc(p.name)}</b>${p.origin ? `<small>${esc(p.origin)}</small>` : ''}</button>`;
-  }).join('');
-  $('#bCount').innerHTML = full ? f('b_done', { n: ar(max) }) : f('b_count', { n: ar(n), max: ar(max) });
-  $('#bBar').style.width = (n / max * 100) + '%';
-  $('#bAdd').disabled = !full;
-  $('#bAdd').textContent = full ? f('b_add', { p: kd(bp.price) }) : f('b_left', { n: ar(max - n) });
-  $('#bClear').hidden = n === 0;
+function builderPrice() {
+  return bp.price + bp.options.choices.filter(c => chosen.has(c.id)).reduce((s, c) => s + c.price, 0);
 }
-$('#bTabs').addEventListener('click', e => {
-  const t = e.target.closest('[data-bt]'); if (!t) return;
-  bTab = t.dataset.bt; document.querySelectorAll('#bTabs .tab').forEach(x => x.classList.toggle('active', x === t)); renderBuilder();
-});
+function renderBuilder() {
+  const o = bp.options, n = chosen.size, max = o.max || o.choices.length, one = max === 1;
+  const full = n >= max, ok = n >= o.min && n <= max;
+  $('#bGrid').className = 'bgrid blist';
+  $('#bGrid').innerHTML = o.choices.map(c => {
+    const on = chosen.has(c.id);
+    const price = bp.price > 0 ? (c.price ? f('plus', { p: kd(c.price) }) : L.incl) : kd(c.price);
+    return `<button class="pick row${on ? ' on' : ''}${one ? ' radio' : ''}" data-pick="${c.id}" ${!on && full && !one ? 'disabled' : ''} aria-pressed="${on}">
+      <span class="chk">✓</span><b>${esc(c.name)}</b><small>${price}</small></button>`;
+  }).join('');
+  const count = one ? '' : (ok ? f('b_done', { n: ar(n) }) : f('b_count', { n: ar(n), max: ar(max) })) + ' · ';
+  $('#bCount').innerHTML = count + f('b_total', { p: kd(builderPrice()) });
+  $('#bBar').style.width = (n / max * 100) + '%';
+  $('#bAdd').disabled = !ok;
+  $('#bAdd').textContent = ok ? f('b_add', { p: kd(builderPrice()) }) : (one ? f('o_one', { t: o.title }) : f('b_min_left', { n: ar(o.min - n) }));
+  $('#bClear').hidden = n === 0 || one;
+  $('#bRandom').hidden = one;
+}
 $('#bGrid').addEventListener('click', e => {
   const t = e.target.closest('[data-pick]'); if (!t || t.disabled) return;
-  const id = t.dataset.pick; chosen.has(id) ? chosen.delete(id) : chosen.add(id); renderBuilder();
+  const id = t.dataset.pick;
+  if (bp.options.max === 1) chosen = new Set([id]);
+  else if (chosen.has(id)) chosen.delete(id); else chosen.add(id);
+  renderBuilder();
 });
 $('#bRandom').onclick = () => {
-  const rest = eligible().filter(p => !chosen.has(p.id)).sort(() => Math.random() - .5);
-  while (chosen.size < bp.builder.pick && rest.length) chosen.add(rest.pop().id);
+  const o = bp.options, target = Math.max(o.min, chosen.size);
+  const rest = o.choices.filter(c => !chosen.has(c.id)).sort(() => Math.random() - .5);
+  while (chosen.size < target && rest.length) chosen.add(rest.pop().id);
   renderBuilder();
 };
 $('#bClear').onclick = () => { chosen.clear(); renderBuilder(); };
 $('#bAdd').onclick = () => {
-  if (chosen.size !== bp.builder.pick) return;
-  const key = bp.id + '|' + [...chosen].sort().join('.');
+  const o = bp.options;
+  if (chosen.size < o.min || chosen.size > (o.max || chosen.size)) return;
+  const key = bp.id + '|' + [...chosen].sort((a, b) => a - b).join('.');
   setQty(key, (cart[key] || 0) + 1); closeBuilder(); toast(L.bundle_added);
 };
 $('#bClose').onclick = closeBuilder; $('#bOverlay').onclick = closeBuilder;

@@ -1,0 +1,2419 @@
+{
+ "source": "fruitsandrootskw.com (Ordable)",
+ "fetched_at": "2026-11-30 19:56",
+ "products": [
+  {
+   "id": "1881966",
+   "cats": [
+    "fb"
+   ],
+   "name": "سلة مخصصة من اختيارك",
+   "name_en": "Build Your Own Fruit Basket",
+   "price": 5.5,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "ebf0d58aeec32f8f1fcd813e23da5b4e.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": {
+    "title": "حدّد الأصناف اللي تبيها",
+    "title_en": "Choose the items you want",
+    "min": 10,
+    "max": 15,
+    "choices": [
+     {
+      "id": "0",
+      "name": "موز 4 حبات",
+      "name_en": "Bananas, 4 pcs",
+      "price": 0.0
+     },
+     {
+      "id": "1",
+      "name": "برتقال ابو صرة 4 حبات",
+      "name_en": "Navel oranges, 4 pcs",
+      "price": 0.0
+     },
+     {
+      "id": "2",
+      "name": "عنب أحمر وأخضر 0.5 جرام",
+      "name_en": "Red & green grapes, 0.5 kg",
+      "price": 0.0
+     },
+     {
+      "id": "3",
+      "name": "كيوي 4 حبات",
+      "name_en": "Kiwi, 4 pcs",
+      "price": 0.0
+     },
+     {
+      "id": "4",
+      "name": "أفندي 4 حبات",
+      "name_en": "Mandarins, 4 pcs",
+      "price": 0.0
+     },
+     {
+      "id": "5",
+      "name": "تفاح أحمر 4 حبات",
+      "name_en": "Red apples, 4 pcs",
+      "price": 0.0
+     },
+     {
+      "id": "6",
+      "name": "تفاح أخضر 4 حبات",
+      "name_en": "Green apples, 4 pcs",
+      "price": 0.0
+     },
+     {
+      "id": "7",
+      "name": "فراولة 4 حبات",
+      "name_en": "Strawberries, 4 pcs",
+      "price": 0.5
+     },
+     {
+      "id": "8",
+      "name": "توت أزرق علبة",
+      "name_en": "Blueberries, 1 pack",
+      "price": 1.3
+     },
+     {
+      "id": "9",
+      "name": "توت أحمر علبة",
+      "name_en": "Raspberries, 1 pack",
+      "price": 1.3
+     },
+     {
+      "id": "10",
+      "name": "توت أسود علبة",
+      "name_en": "Blackberries, 1 pack",
+      "price": 1.3
+     },
+     {
+      "id": "11",
+      "name": "رمان 4 حبة",
+      "name_en": "Pomegranates, 4 pcs",
+      "price": 1.2
+     },
+     {
+      "id": "12",
+      "name": "عرموط 5 حبة",
+      "name_en": "Pears, 5 pcs",
+      "price": 0.0
+     },
+     {
+      "id": "13",
+      "name": "مانجو 3 حبات",
+      "name_en": "Mangoes, 3 pcs",
+      "price": 0.99
+     },
+     {
+      "id": "14",
+      "name": "اناناس حبة",
+      "name_en": "Pineapple, 1 pc",
+      "price": 1.75
+     },
+     {
+      "id": "15",
+      "name": "كوجا 4 حبة",
+      "name_en": "Plums, 4 pcs",
+      "price": 0.55
+     },
+     {
+      "id": "16",
+      "name": "أضف زيادة عنب ميكس",
+      "name_en": "Extra mixed grapes",
+      "price": 1.7
+     },
+     {
+      "id": "17",
+      "name": "شمام 1 حبة",
+      "name_en": "Sweet melon, 1 pc",
+      "price": 0.99
+     }
+    ]
+   }
+  },
+  {
+   "id": "1833959",
+   "cats": [
+    "fb"
+   ],
+   "name": "صحن الأفراح",
+   "name_en": "Celebration Fruit Platter",
+   "price": 110.0,
+   "old": 150.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "",
+   "note_en": "",
+   "img": "9fc77f9d56bd313ea84f3c637a5e6a7f.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1806302",
+   "cats": [
+    "fb"
+   ],
+   "name": "سلة الديرة",
+   "name_en": "Al Deera Basket",
+   "price": 4.9,
+   "old": 0.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "3.5kg",
+   "note_en": "3.5kg",
+   "img": "c6dbca036f64d357dbe32232a146bd38.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1834764",
+   "cats": [
+    "fb"
+   ],
+   "name": "سلة سفينة الخير",
+   "name_en": "Safinat Al Khair Basket",
+   "price": 12.9,
+   "old": 0.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "",
+   "note_en": "",
+   "img": "6139c66f6ed7c0e05904343445a7741f.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1807977",
+   "cats": [
+    "fb"
+   ],
+   "name": "سلة الملك",
+   "name_en": "The King's Basket",
+   "price": 7.99,
+   "old": 0.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "5.5 kg",
+   "note_en": "5.5kg",
+   "img": "6612b95a1c4908c07a338fecf9bdc644.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1815955",
+   "cats": [
+    "fb"
+   ],
+   "name": "صحن المباركية",
+   "name_en": "Al Mubarakiya Platter",
+   "price": 28.0,
+   "old": 35.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "20- 19 كيلو تقريبا",
+   "note_en": "20KG",
+   "img": "09a767aaacf27a400bf32b60006ae506.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1861877",
+   "cats": [
+    "fb"
+   ],
+   "name": "سلة الضيافة الملكية",
+   "name_en": "Royal Hospitality Basket",
+   "price": 15.99,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "4da82c0cebe3b2fa0fb9182ba996b74b.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1843102",
+   "cats": [
+    "pk"
+   ],
+   "name": "مجموعة مخصصة من اختيارك",
+   "name_en": "Build Your Own Box",
+   "price": 0.0,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "d225bf3a9fb1df125054073c59cac3e1.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": {
+    "title": "اختر 20 صنفاً من أصل 30",
+    "title_en": "Choose 20 items",
+    "min": 20,
+    "max": 20,
+    "choices": [
+     {
+      "id": "0",
+      "name": "موز 1.5 كيلو",
+      "name_en": "Bananas 1.5 kg",
+      "price": 1.1
+     },
+     {
+      "id": "1",
+      "name": "كيوي أخضر 1 كيلو",
+      "name_en": "Green kiwi 1 kg",
+      "price": 0.85
+     },
+     {
+      "id": "2",
+      "name": "رمان 1 كيلو",
+      "name_en": "Pomegranates 1 kg",
+      "price": 1.1
+     },
+     {
+      "id": "3",
+      "name": "أفندي1 كيلو",
+      "name_en": "Mandarins 1 kg",
+      "price": 0.99
+     },
+     {
+      "id": "4",
+      "name": "عنب مشكل 1 كيلو",
+      "name_en": "Mixed grapes 1 kg",
+      "price": 1.5
+     },
+     {
+      "id": "5",
+      "name": "برتقال أبو صرّة 1 كيلو",
+      "name_en": "Navel oranges 1 kg",
+      "price": 0.85
+     },
+     {
+      "id": "6",
+      "name": "تفاح سكّري 1 كيلو",
+      "name_en": "Sweet apples 1 kg",
+      "price": 0.99
+     },
+     {
+      "id": "7",
+      "name": "عرموط 0.5 كيلو",
+      "name_en": "Pears 0.5 kg",
+      "price": 0.75
+     },
+     {
+      "id": "8",
+      "name": "شمّام1 حبة",
+      "name_en": "Cantaloupe, 1 pc",
+      "price": 0.65
+     },
+     {
+      "id": "9",
+      "name": "خيار — كرتون",
+      "name_en": "Cucumbers — box",
+      "price": 0.65
+     },
+     {
+      "id": "10",
+      "name": "خيار كيلو",
+      "name_en": "Cucumbers 1 kg",
+      "price": 0.35
+     },
+     {
+      "id": "11",
+      "name": "كوسا — 1 كيلو",
+      "name_en": "Zucchini 1 kg",
+      "price": 0.99
+     },
+     {
+      "id": "12",
+      "name": "زنجبيل — 300 جرام",
+      "name_en": "Ginger 300 g",
+      "price": 0.45
+     },
+     {
+      "id": "13",
+      "name": "باذنجان — 1 كيلو",
+      "name_en": "Eggplant 1 kg",
+      "price": 0.85
+     },
+     {
+      "id": "14",
+      "name": "قرع — 1.5 كيلو",
+      "name_en": "Pumpkin 1.5 kg",
+      "price": 0.4
+     },
+     {
+      "id": "15",
+      "name": "بصل أحمر — 1.5 كيلو",
+      "name_en": "Red onions 1.5 kg",
+      "price": 0.75
+     },
+     {
+      "id": "16",
+      "name": "بطاطس — 1.5 كيلو",
+      "name_en": "Potatoes 1.5 kg",
+      "price": 0.99
+     },
+     {
+      "id": "17",
+      "name": "شمندر أحمر — 1 كيلو",
+      "name_en": "Beetroot 1 kg",
+      "price": 0.4
+     },
+     {
+      "id": "18",
+      "name": "فلفل أخضر حلو — 1 كيلو",
+      "name_en": "Green bell pepper 1 kg",
+      "price": 0.5
+     },
+     {
+      "id": "19",
+      "name": "ليمون أصفر — 1 كيلو",
+      "name_en": "Yellow lemons 1 kg",
+      "price": 0.6
+     },
+     {
+      "id": "20",
+      "name": "ثوم — كيس 350 جرام",
+      "name_en": "Garlic 350 g bag",
+      "price": 0.4
+     },
+     {
+      "id": "21",
+      "name": "طماطم 1 كيلو",
+      "name_en": "Tomatoes 1 kg",
+      "price": 0.42
+     },
+     {
+      "id": "22",
+      "name": "طماطم — فلين",
+      "name_en": "Tomatoes — foam tray",
+      "price": 1.75
+     },
+     {
+      "id": "23",
+      "name": "خس روماني — 350 جرام",
+      "name_en": "Romaine lettuce 350 g",
+      "price": 0.35
+     },
+     {
+      "id": "24",
+      "name": "كزبرة — 100 جرام",
+      "name_en": "Coriander 100 g",
+      "price": 0.15
+     },
+     {
+      "id": "25",
+      "name": "بربير — 100 جرام",
+      "name_en": "Purslane 100 g",
+      "price": 0.15
+     },
+     {
+      "id": "26",
+      "name": "بقدونس — 100 جرام",
+      "name_en": "Parsley 100 g",
+      "price": 0.15
+     },
+     {
+      "id": "27",
+      "name": "جرجير — 100 جرام",
+      "name_en": "Rocket 100 g",
+      "price": 0.18
+     },
+     {
+      "id": "28",
+      "name": "نعناع — 100 جرام",
+      "name_en": "Mint 100 g",
+      "price": 0.15
+     },
+     {
+      "id": "29",
+      "name": "شبت — 100 جرام",
+      "name_en": "Dill 100 g",
+      "price": 0.18
+     },
+     {
+      "id": "30",
+      "name": "بصل أخضر — 100 جرام",
+      "name_en": "Spring onions 100 g",
+      "price": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "id": "1869081",
+   "cats": [
+    "pk"
+   ],
+   "name": "مجموعة الرياضيين",
+   "name_en": "Athlete's Box",
+   "price": 8.9,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "a2008ff2cf392f04beccef3dc9d1d45b.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1842413",
+   "cats": [
+    "pk"
+   ],
+   "name": "مجموعة شخص الواحد",
+   "name_en": "Single Person Box",
+   "price": 6.9,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "1f308bbfe1fde1d139be85e211d7592c.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1830411",
+   "cats": [
+    "pk"
+   ],
+   "name": "مجموعة الفواكه",
+   "name_en": "Fruit Box",
+   "price": 11.9,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "66bfc3afe600d8514ad56d42aa5e3261.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1865089",
+   "cats": [
+    "pk"
+   ],
+   "name": "مجموعة الفواكه والخضار والورقيات 🥬🍇",
+   "name_en": "Fruit, Vegetable & Greens Box 🥬🍇",
+   "price": 17.9,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "569aa6e5949e1f7426233e4e6b4a11ef.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1835462",
+   "cats": [
+    "pk"
+   ],
+   "name": "مجموعة الخضار",
+   "name_en": "Vegetable Box",
+   "price": 11.9,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "75201c003c940d98775dd5133419ea2c.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881779",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق رمان وبوميلو – 150 غرام",
+   "name_en": "Pomegranate & Pomelo Cup – 150 g",
+   "price": 1.1,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "edf85b7cb3fb4ef72ed019d1c7a4bc13.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881793",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق مانجو مقطّعة",
+   "name_en": "Fresh-Cut Mango Tray",
+   "price": 2.5,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "9712102771af04357a31365376abe02b.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881799",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق أناناس مقطّع",
+   "name_en": "Fresh-Cut Pineapple Tray",
+   "price": 3.5,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "52a59dc48807cbd2949ebcaa6d9f1ba1.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881811",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق تفاح أحمر مقطّع – 450 غرام",
+   "name_en": "Fresh-Cut Red Apple Tray – 450 g",
+   "price": 1.99,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "4299e952e6fb818f0fc91254c232a7b3.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1836665",
+   "cats": [
+    "pl"
+   ],
+   "name": "لانش بوكس فواكه للتوزيعات",
+   "name_en": "Fruit Lunch Box for Giveaways",
+   "price": 0.95,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "0fc95d72c1ce887ce59e483c9a7e3051.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881804",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق عنب أخضر - 450 جرام",
+   "name_en": "Green Grape Tray – 450 g",
+   "price": 2.25,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "5df808f50006674e0cc41bc480be011f.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1837673",
+   "cats": [
+    "pl"
+   ],
+   "name": "ميني ضيافة فاكهة صغيرة",
+   "name_en": "Mini Fruit Cups",
+   "price": 7.9,
+   "old": 0.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "",
+   "note_en": "",
+   "img": "90c1cc33b63cbcf33c07a603e2502dfb.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881790",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق شمام 450غرام",
+   "name_en": "Cantaloupe Tray – 450 g",
+   "price": 1.5,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "34d910493ec5b7d99315ae7850c4b8b1.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881796",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق رمان",
+   "name_en": "Pomegranate Seeds Tray",
+   "price": 2.5,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "4e40392524f2ccb6f4b3e42932e75e17.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881897",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق فواكه مشكّلة فاخر مع القشطة",
+   "name_en": "Premium Mixed Fruit Platter with Ashta",
+   "price": 9.9,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "ebd7a7744ff4b18e4be2cd4453b2c669.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1808103",
+   "cats": [
+    "pl"
+   ],
+   "name": "يرو ماكس فروتس بلاتر",
+   "name_en": "Pro Max Fruit Platter",
+   "price": 20.9,
+   "old": 0.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "",
+   "note_en": "",
+   "img": "3a4b8fec7bbdc5b2517f4efd715a9e4b.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881808",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق عنب أحمر 450 غرام",
+   "name_en": "Red Grape Tray – 450 g",
+   "price": 2.25,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "784b4de28a57e9a2090ec17f13f202ed.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881783",
+   "cats": [
+    "pl"
+   ],
+   "name": "رقي مقطع - 500غرام",
+   "name_en": "Sliced Watermelon – 500 g",
+   "price": 1.6,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "2a6e62bd20181a463a5fcde302e2fe32.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881880",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق فراولة مع صوص نوتيلا",
+   "name_en": "Strawberries with Nutella Dip",
+   "price": 16.9,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "420b001715cbb57a2248c3fd588fb518.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1881816",
+   "cats": [
+    "pl"
+   ],
+   "name": "طبق شرائح رقي",
+   "name_en": "Watermelon Slices Tray",
+   "price": 0.0,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "4176e44a5c002aac2c7402fbaa456088.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": {
+    "title": "الوزن",
+    "title_en": "Weight",
+    "min": 1,
+    "max": 1,
+    "choices": [
+     {
+      "id": "0",
+      "name": "2.5 كيلو",
+      "name_en": "2.5 kg",
+      "price": 3.1
+     },
+     {
+      "id": "1",
+      "name": "1.5 كيلو",
+      "name_en": "1.5 kg",
+      "price": 1.99
+     }
+    ]
+   }
+  },
+  {
+   "id": "1809682",
+   "cats": [
+    "kw",
+    "vg"
+   ],
+   "name": "طماطم شيري",
+   "name_en": "Cherry Tomatoes",
+   "price": 0.49,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "4b65822b09233b1e6309c7a03a4a1c25.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805044",
+   "cats": [
+    "kw",
+    "vg"
+   ],
+   "name": "خيار 1.7 كيلو كرتون",
+   "name_en": "Cucumber box 1.7 kg",
+   "price": 0.75,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "5d72397fbfe1ec812831bc80f7b5a30f.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862403",
+   "cats": [
+    "kw",
+    "vg"
+   ],
+   "name": "خيار بيبي 250 جرام",
+   "name_en": "Baby Cucumbers 250 g",
+   "price": 0.45,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "39f4e7b57ee04f260f91c86e4587026a.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805061",
+   "cats": [
+    "kw",
+    "vg"
+   ],
+   "name": "باذنجان",
+   "name_en": "Eggplant",
+   "price": 0.85,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "c946a4c1de259b2195100cb3090a4323.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1809685",
+   "cats": [
+    "kw",
+    "vg"
+   ],
+   "name": "قرع كويتي طازج 1 كجم تقريبًا",
+   "name_en": "Fresh Kuwaiti Pumpkin (approx. 1 kg)",
+   "price": 0.45,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "9762df392c00061dbaa9602bc3aba42a.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805043",
+   "cats": [
+    "kw",
+    "vg"
+   ],
+   "name": "طماطم كويتية طازجة",
+   "name_en": "Fresh Kuwaiti Tomatoes",
+   "price": 0.75,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "01fa6d3d5f968e7b331616a79683f668.jpg",
+   "in_stock": true,
+   "variants": [
+    {
+     "id": "1862545",
+     "name": "كيلو طماطم كويتية طازجة",
+     "name_en": "1 kg",
+     "label": "1 كيلو",
+     "label_en": "1 kg",
+     "price": 0.75,
+     "in_stock": true,
+     "img": "01fa6d3d5f968e7b331616a79683f668.jpg"
+    },
+    {
+     "id": "1862546",
+     "name": "3 كيلو طماطم كويتية طازجة",
+     "name_en": "3 kg",
+     "label": "3 كيلو",
+     "label_en": "3 kg",
+     "price": 2.0,
+     "in_stock": true,
+     "img": "93db74631258829d673e64fe4e29c3e3.jpg"
+    }
+   ],
+   "options": null
+  },
+  {
+   "id": "1805065",
+   "cats": [
+    "kw",
+    "vg"
+   ],
+   "name": "فلفل حار أخضر كويتي",
+   "name_en": "Kuwaiti Green Chili",
+   "price": 0.75,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "6be1811e155005427a17bdd61dfdd233.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1809688",
+   "cats": [
+    "kw",
+    "vg"
+   ],
+   "name": "خس مدور كويتي",
+   "name_en": "Kuwaiti Round Lettuce",
+   "price": 0.9,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "ec27b858ebf6f92c0a24a41f18d94505.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805062",
+   "cats": [
+    "kw",
+    "vg"
+   ],
+   "name": "فلفل حلو أخضر كويتي",
+   "name_en": "Kuwaiti Green Bell Pepper",
+   "price": 0.5,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "b8a52cebfee566225f1294892dc9273d.jpg",
+   "in_stock": true,
+   "variants": [
+    {
+     "id": "1862576",
+     "name": "فلفل أخضر 1 كيلو",
+     "name_en": "1 kg",
+     "label": "1 كيلو",
+     "label_en": "1 kg",
+     "price": 0.5,
+     "in_stock": true,
+     "img": "6a01a695f7968886256fa8df500fa22c.jpg"
+    },
+    {
+     "id": "1862577",
+     "name": "فلفل أخضر 3 كيلو",
+     "name_en": "3 kg",
+     "label": "3 كيلو",
+     "label_en": "3 kg",
+     "price": 1.5,
+     "in_stock": true,
+     "img": "a667904c393cf336966aa57ed447bbc8.jpg"
+    }
+   ],
+   "options": null
+  },
+  {
+   "id": "1805075",
+   "cats": [
+    "kw",
+    "vg"
+   ],
+   "name": "بامية",
+   "name_en": "Okra",
+   "price": 0.99,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "15b18062f1057446815ec47bdabfa710.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805082",
+   "cats": [
+    "vg"
+   ],
+   "name": "ليمون اصفر 1 كيلو",
+   "name_en": "Yellow lemon 1 kg",
+   "price": 0.65,
+   "old": 0.0,
+   "origin": "تركيا",
+   "origin_en": "Turkey",
+   "note": "",
+   "note_en": "",
+   "img": "10e99b92ea2c1dc44d893d715d5a040a.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862437",
+   "cats": [
+    "vg"
+   ],
+   "name": "شمندر",
+   "name_en": "Beetroot",
+   "price": 0.45,
+   "old": 0.0,
+   "origin": "سريلنكا",
+   "origin_en": "Sri Lanka",
+   "note": "",
+   "note_en": "",
+   "img": "2323f74fe87f9d4e780a13a9a60ec245.jpg",
+   "in_stock": true,
+   "variants": [
+    {
+     "id": "1862579",
+     "name": "شمندر 3 كيلو",
+     "name_en": "3 kg bag",
+     "label": "كيس 3 كيلو",
+     "label_en": "3 kg bag",
+     "price": 1.25,
+     "in_stock": true,
+     "img": "fda3bb9c053e97269cdcd31a4e012849.jpg"
+    },
+    {
+     "id": "1862580",
+     "name": "شمندر 1كيلو",
+     "name_en": "1 kg bag",
+     "label": "كيس 1 كيلو",
+     "label_en": "1 kg bag",
+     "price": 0.45,
+     "in_stock": true,
+     "img": "e1c9f26271ff641c79082c6ee0766b7c.jpg"
+    }
+   ],
+   "options": null
+  },
+  {
+   "id": "1805069",
+   "cats": [
+    "vg"
+   ],
+   "name": "بروكلي",
+   "name_en": "Broccoli",
+   "price": 1.65,
+   "old": 0.0,
+   "origin": "إسبانيا",
+   "origin_en": "Spain",
+   "note": "",
+   "note_en": "",
+   "img": "4b3e60cb35f0fef58b7b1a65b557c582.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1865080",
+   "cats": [
+    "vg"
+   ],
+   "name": "فطر بني",
+   "name_en": "Brown Mushrooms",
+   "price": 0.99,
+   "old": 0.0,
+   "origin": "سلطنة عمان",
+   "origin_en": "Oman",
+   "note": "",
+   "note_en": "",
+   "img": "17c84c8492ccfe5a834e0a00c48caa19.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805059",
+   "cats": [
+    "vg"
+   ],
+   "name": "جزر",
+   "name_en": "Carrots",
+   "price": 0.65,
+   "old": 0.0,
+   "origin": "صيني",
+   "origin_en": "China",
+   "note": "",
+   "note_en": "",
+   "img": "5d8e648ff45ad101cb93d26d111252c1.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862427",
+   "cats": [
+    "vg"
+   ],
+   "name": "جزر 2.5 كيلو",
+   "name_en": "Carrots 2.5 kg",
+   "price": 0.99,
+   "old": 0.0,
+   "origin": "المَمْلَكَةُ العَرَبِيَّةُ السُّعُودِيَّة",
+   "origin_en": "Saudi Arabia",
+   "note": "",
+   "note_en": "",
+   "img": "83ea937592df71d26f255796e40a5205.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805068",
+   "cats": [
+    "vg"
+   ],
+   "name": "زهرة طازجة ك",
+   "name_en": "Fresh cauliflower (per kg)",
+   "price": 0.55,
+   "old": 0.0,
+   "origin": "الأردن",
+   "origin_en": "Jordan",
+   "note": "",
+   "note_en": "",
+   "img": "7ed8ecc49272022d07b777e06f927e1d.jpg",
+   "in_stock": false,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805081",
+   "cats": [
+    "vg"
+   ],
+   "name": "ليمون أخضر طازج 1 كجم",
+   "name_en": "Fresh Green Lime – 1 kg",
+   "price": 1.2,
+   "old": 0.0,
+   "origin": "فيتنامي",
+   "origin_en": "Vietnam",
+   "note": "",
+   "note_en": "",
+   "img": "ed4c7d977b1190fc4d4ffc8deff0af2c.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805066",
+   "cats": [
+    "vg"
+   ],
+   "name": "ملفوف أبيض",
+   "name_en": "White Cabbage",
+   "price": 0.65,
+   "old": 0.0,
+   "origin": "الأردن",
+   "origin_en": "Jordan",
+   "note": "",
+   "note_en": "",
+   "img": "38a91a540ad8df6b09677896c5550c85.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805057",
+   "cats": [
+    "vg"
+   ],
+   "name": "ثوم",
+   "name_en": "Garlic",
+   "price": 0.35,
+   "old": 0.0,
+   "origin": "الصين",
+   "origin_en": "China",
+   "note": "",
+   "note_en": "",
+   "img": "0673dfc8b49e27f17a12adf103b81b77.jpg",
+   "in_stock": true,
+   "variants": [
+    {
+     "id": "1862574",
+     "name": "ثوم 0.25غرام",
+     "name_en": "250 g",
+     "label": "250 غرام",
+     "label_en": "250 g",
+     "price": 0.35,
+     "in_stock": true,
+     "img": "6e91155c5c1a82d68470103ff2bef13b.jpg"
+    },
+    {
+     "id": "1865079",
+     "name": "ثوم 2.5 كيلو",
+     "name_en": "2.5 kg",
+     "label": "2.5 كيلو",
+     "label_en": "2.5 kg",
+     "price": 1.9,
+     "in_stock": true,
+     "img": "cd7d1da9071d5f524953fcafed40de69.jpg"
+    }
+   ],
+   "options": null
+  },
+  {
+   "id": "1805078",
+   "cats": [
+    "vg"
+   ],
+   "name": "زنجبيل",
+   "name_en": "Ginger",
+   "price": 0.9,
+   "old": 0.0,
+   "origin": "الصين",
+   "origin_en": "China",
+   "note": "",
+   "note_en": "",
+   "img": "7dc43049ef659f2667a88af188812631.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1809676",
+   "cats": [
+    "vg"
+   ],
+   "name": "فلفل هندي حار",
+   "name_en": "Indian Green Chili",
+   "price": 0.99,
+   "old": 0.0,
+   "origin": "الهند",
+   "origin_en": "India",
+   "note": "",
+   "note_en": "",
+   "img": "837b3b99ac826ba46d58c559b35bda52.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805070",
+   "cats": [
+    "vg"
+   ],
+   "name": "خس روماني",
+   "name_en": "Romaine Lettuce",
+   "price": 0.75,
+   "old": 0.0,
+   "origin": "الأردن",
+   "origin_en": "Jordan",
+   "note": "",
+   "note_en": "",
+   "img": "6d39a8e2dcd22925e96ce8c745cdfcfe.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805079",
+   "cats": [
+    "vg"
+   ],
+   "name": "فطر أبيض",
+   "name_en": "White Mushrooms",
+   "price": 0.75,
+   "old": 0.0,
+   "origin": "سلطنة عمان",
+   "origin_en": "Oman",
+   "note": "",
+   "note_en": "",
+   "img": "c68cf075ce83481ef4826beeae5824fb.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805048",
+   "cats": [
+    "vg"
+   ],
+   "name": "بطاطا",
+   "name_en": "Potatoes",
+   "price": 0.25,
+   "old": 0.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "",
+   "note_en": "",
+   "img": "3aa10d0e9aa69e0e947f1851c4468a31.jpg",
+   "in_stock": true,
+   "variants": [
+    {
+     "id": "1862557",
+     "name": "بطاطا 1 كيلو",
+     "name_en": "1 kg",
+     "label": "1 كيلو",
+     "label_en": "1 kg",
+     "price": 0.25,
+     "in_stock": true,
+     "img": "3aa10d0e9aa69e0e947f1851c4468a31.jpg"
+    },
+    {
+     "id": "1862558",
+     "name": "بطاطا 3 كيلو",
+     "name_en": "3 kg",
+     "label": "3 كيلو",
+     "label_en": "3 kg",
+     "price": 1.25,
+     "in_stock": true,
+     "img": "3aa10d0e9aa69e0e947f1851c4468a31.jpg"
+    }
+   ],
+   "options": null
+  },
+  {
+   "id": "1805067",
+   "cats": [
+    "vg"
+   ],
+   "name": "ملفوف أحمر بالحبة",
+   "name_en": "Red cabbage (per piece)",
+   "price": 0.5,
+   "old": 0.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "",
+   "note_en": "",
+   "img": "ddfa433e90e7d2cef0c839ff01f3f1b1.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805050",
+   "cats": [
+    "vg"
+   ],
+   "name": "بصل أحمر",
+   "name_en": "Red Onions",
+   "price": 0.35,
+   "old": 0.0,
+   "origin": "اليمن",
+   "origin_en": "Yemen",
+   "note": "",
+   "note_en": "",
+   "img": "cf41617df44daa9e8c0c83d395378af1.jpg",
+   "in_stock": true,
+   "variants": [
+    {
+     "id": "1862562",
+     "name": "بصل أحمر 1 كيلو",
+     "name_en": "1 kg",
+     "label": "1 كيلو",
+     "label_en": "1 kg",
+     "price": 0.35,
+     "in_stock": true,
+     "img": "cf41617df44daa9e8c0c83d395378af1.jpg"
+    },
+    {
+     "id": "1862564",
+     "name": "بصل أحمر 3 كيلو",
+     "name_en": "3 kg",
+     "label": "3 كيلو",
+     "label_en": "3 kg",
+     "price": 0.99,
+     "in_stock": true,
+     "img": "0496b7193ae5fecbf37514799b067de3.jpg"
+    }
+   ],
+   "options": null
+  },
+  {
+   "id": "1805063",
+   "cats": [
+    "vg"
+   ],
+   "name": "فلفل أحمر حلو",
+   "name_en": "Red Bell Pepper",
+   "price": 1.25,
+   "old": 0.0,
+   "origin": "سلطنة عمان",
+   "origin_en": "Oman",
+   "note": "",
+   "note_en": "",
+   "img": "717788920437dc433c597c88255087ea.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805077",
+   "cats": [
+    "vg"
+   ],
+   "name": "بطاطا حلوة",
+   "name_en": "Sweet Potatoes",
+   "price": 0.55,
+   "old": 0.0,
+   "origin": "مصر",
+   "origin_en": "Egypt",
+   "note": "",
+   "note_en": "",
+   "img": "ba3e8b8638b58086d6b78ce4503f2307.jpg",
+   "in_stock": true,
+   "variants": [
+    {
+     "id": "1862583",
+     "name": "بطاطا حلوة 1 كيلو",
+     "name_en": "1 kg",
+     "label": "1 كيلو",
+     "label_en": "1 kg",
+     "price": 0.55,
+     "in_stock": true,
+     "img": "ba3e8b8638b58086d6b78ce4503f2307.jpg"
+    },
+    {
+     "id": "1862584",
+     "name": "بطاطا حلوة 2.5 كيلو",
+     "name_en": "2.5 kg",
+     "label": "2.5 كيلو",
+     "label_en": "2.5 kg",
+     "price": 1.1,
+     "in_stock": true,
+     "img": "ba3e8b8638b58086d6b78ce4503f2307.jpg"
+    }
+   ],
+   "options": null
+  },
+  {
+   "id": "1805056",
+   "cats": [
+    "vg"
+   ],
+   "name": "بصل أبيض 1 كجم",
+   "name_en": "White Onions – 1 kg",
+   "price": 0.65,
+   "old": 0.0,
+   "origin": "سلطنة عمان",
+   "origin_en": "Oman",
+   "note": "",
+   "note_en": "",
+   "img": "c75f4ab83d82631a45ef80848eb4e4e1.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805064",
+   "cats": [
+    "vg"
+   ],
+   "name": "فلفل أصفر حلو",
+   "name_en": "Yellow Bell Pepper",
+   "price": 1.25,
+   "old": 0.0,
+   "origin": "سلطنة عمان",
+   "origin_en": "Oman",
+   "note": "",
+   "note_en": "",
+   "img": "af3a949f16059530acb7514a5bc50d75.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805060",
+   "cats": [
+    "vg"
+   ],
+   "name": "كوسا",
+   "name_en": "Zucchini",
+   "price": 0.65,
+   "old": 0.0,
+   "origin": "الأردن",
+   "origin_en": "Jordan",
+   "note": "",
+   "note_en": "",
+   "img": "484a65fcbc295589e361f3243fc9145b.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862543",
+   "cats": [
+    "fr"
+   ],
+   "name": "تفاح أحمر",
+   "name_en": "Red Apples",
+   "price": 1.2,
+   "old": 0.0,
+   "origin": "لبنان",
+   "origin_en": "Lebanon",
+   "note": "",
+   "note_en": "",
+   "img": "28f8d24f0d563f14d4612a931a799634.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1809679",
+   "cats": [
+    "fr"
+   ],
+   "name": "أفوكادو",
+   "name_en": "Avocado",
+   "price": 2.1,
+   "old": 0.0,
+   "origin": "كينيا",
+   "origin_en": "Kenya",
+   "note": "",
+   "note_en": "",
+   "img": "0aa4c8f19b0e2415c6cb21cf9f9fb2bc.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862561",
+   "cats": [
+    "fr"
+   ],
+   "name": "أفوكادو",
+   "name_en": "Avocado",
+   "price": 2.99,
+   "old": 0.0,
+   "origin": "لبنان",
+   "origin_en": "Lebanon",
+   "note": "",
+   "note_en": "",
+   "img": "367d6a280aedc9786bab644420d22e07.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1806282",
+   "cats": [
+    "fr"
+   ],
+   "name": "موز",
+   "name_en": "Bananas",
+   "price": 0.75,
+   "old": 0.0,
+   "origin": "الإكوادور",
+   "origin_en": "Ecuador",
+   "note": "",
+   "note_en": "",
+   "img": "5d54e6978e33290ec32c652a4a05c029.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862573",
+   "cats": [
+    "fr"
+   ],
+   "name": "موز",
+   "name_en": "Bananas",
+   "price": 1.15,
+   "old": 0.0,
+   "origin": "فلبين",
+   "origin_en": "Philippines",
+   "note": "",
+   "note_en": "",
+   "img": "22857c93ede6aeceb70fabc4c4f32bfe.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1806298",
+   "cats": [
+    "fr"
+   ],
+   "name": "توت أسود 125 جرام",
+   "name_en": "Blackberries 125 g",
+   "price": 1.65,
+   "old": 0.0,
+   "origin": "هولند",
+   "origin_en": "Netherlands",
+   "note": "",
+   "note_en": "",
+   "img": "f766dfdaee8d58d33bee0e2b7d7d10ae.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1806301",
+   "cats": [
+    "fr"
+   ],
+   "name": "توت أزرق 125 جرام",
+   "name_en": "Blueberries 125 g",
+   "price": 1.4,
+   "old": 0.0,
+   "origin": "جنوب أفريقيا",
+   "origin_en": "South Africa",
+   "note": "",
+   "note_en": "",
+   "img": "86d2719afacd1f0c01b733947d08ff67.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1813203",
+   "cats": [
+    "fr"
+   ],
+   "name": "جوز الهند",
+   "name_en": "Coconut",
+   "price": 0.39,
+   "old": 0.0,
+   "origin": "الهند",
+   "origin_en": "India",
+   "note": "",
+   "note_en": "",
+   "img": "f8ae8fbb3576f29ee4275102e626f176.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1865046",
+   "cats": [
+    "fr"
+   ],
+   "name": "قشطة",
+   "name_en": "Custard Apple (Ishta)",
+   "price": 1.75,
+   "old": 0.0,
+   "origin": "لبناني",
+   "origin_en": "Lebanon",
+   "note": "",
+   "note_en": "",
+   "img": "092d768aa081630d2056766593eaf74a.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862566",
+   "cats": [
+    "fr"
+   ],
+   "name": "مانجو يمني طازج، 1 كجم تقريباً",
+   "name_en": "Yemeni Mangoes (approx. 1 kg)",
+   "price": 2.75,
+   "old": 0.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "",
+   "note_en": "",
+   "img": "56977b4d5e5537f865e142d9af1c3c49.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1874944",
+   "cats": [
+    "fr"
+   ],
+   "name": "تفاح سكرى",
+   "name_en": "Gala Apples",
+   "price": 1.1,
+   "old": 0.0,
+   "origin": "ايطاليا",
+   "origin_en": "Italy",
+   "note": "",
+   "note_en": "",
+   "img": "46543645fac4fd6dfd5049744f341956.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1874945",
+   "cats": [
+    "fr"
+   ],
+   "name": "تفاح ذهبي",
+   "name_en": "Golden Apples",
+   "price": 0.99,
+   "old": 0.0,
+   "origin": "لبنان",
+   "origin_en": "Lebanon",
+   "note": "",
+   "note_en": "",
+   "img": "8b128fbd27f79a9bc16efec33b88778f.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862570",
+   "cats": [
+    "fr"
+   ],
+   "name": "عنب مشكل",
+   "name_en": "Mixed Grapes",
+   "price": 1.95,
+   "old": 0.0,
+   "origin": "لبنان",
+   "origin_en": "Lebanon",
+   "note": "",
+   "note_en": "",
+   "img": "9caf3238518c64c1a1d6af5df2958ac0.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805047",
+   "cats": [
+    "fr"
+   ],
+   "name": "تفاح اخضر",
+   "name_en": "Green Apples",
+   "price": 1.1,
+   "old": 0.0,
+   "origin": "تركيا",
+   "origin_en": "Turkey",
+   "note": "",
+   "note_en": "",
+   "img": "9370eb632eb4d5f612c6a5bd46d984ed.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862542",
+   "cats": [
+    "fr"
+   ],
+   "name": "تفاح أخضر",
+   "name_en": "Green Apples",
+   "price": 1.2,
+   "old": 0.0,
+   "origin": "لبنان",
+   "origin_en": "Lebanon",
+   "note": "",
+   "note_en": "",
+   "img": "1d5d44a85794eb256460bcf8ca51a107.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862560",
+   "cats": [
+    "fr"
+   ],
+   "name": "عنب أخضر",
+   "name_en": "Green Grapes",
+   "price": 1.5,
+   "old": 0.0,
+   "origin": "لبنان",
+   "origin_en": "Lebanon",
+   "note": "",
+   "note_en": "",
+   "img": "df854245734a9b8f219e71168d5addf8.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1806292",
+   "cats": [
+    "fr"
+   ],
+   "name": "كيوي",
+   "name_en": "Kiwi",
+   "price": 0.99,
+   "old": 1.5,
+   "origin": "شيلي",
+   "origin_en": "Chile",
+   "note": "",
+   "note_en": "",
+   "img": "0e2d32be6acf723bf4552a5b7269734a.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862563",
+   "cats": [
+    "fr"
+   ],
+   "name": "أفندي",
+   "name_en": "Mandarins",
+   "price": 1.1,
+   "old": 0.0,
+   "origin": "المغرب",
+   "origin_en": "Morocco",
+   "note": "",
+   "note_en": "",
+   "img": "34c48bbe6361633fb91c009d2e2c61af.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862554",
+   "cats": [
+    "fr"
+   ],
+   "name": "تفاح مشكل",
+   "name_en": "Mixed Apples",
+   "price": 1.3,
+   "old": 0.0,
+   "origin": "متعدد الدول",
+   "origin_en": "Various countries",
+   "note": "",
+   "note_en": "",
+   "img": "8f93c58bb30fb5498f92f32a4aa70e4c.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1806283",
+   "cats": [
+    "fr"
+   ],
+   "name": "برتقال عصير",
+   "name_en": "Juice oranges (per kg)",
+   "price": 0.85,
+   "old": 0.0,
+   "origin": "جنوب أفريقي",
+   "origin_en": "South Africa",
+   "note": "",
+   "note_en": "",
+   "img": "1ea966df1c3dbe74a706aa64df99991c.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1877065",
+   "cats": [
+    "fr"
+   ],
+   "name": "برتقال ابو صره",
+   "name_en": "Navel Oranges",
+   "price": 1.15,
+   "old": 0.0,
+   "origin": "جنوب إفريقيا",
+   "origin_en": "South Africa",
+   "note": "",
+   "note_en": "",
+   "img": "8000b2974ef3c5df941dd73706269269.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1877156",
+   "cats": [
+    "fr"
+   ],
+   "name": "بابايا - 600 - 700 جم تقريبا",
+   "name_en": "Papaya (approx. 600–700 g)",
+   "price": 1.5,
+   "old": 0.0,
+   "origin": "الهند",
+   "origin_en": "India",
+   "note": "",
+   "note_en": "",
+   "img": "bb36ae3db74b52c23856ae9317646f70.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1806295",
+   "cats": [
+    "fr"
+   ],
+   "name": "عرموط روزماري",
+   "name_en": "Rosemary Pears",
+   "price": 1.4,
+   "old": 0.0,
+   "origin": "جنوب أفريقي",
+   "origin_en": "South Africa",
+   "note": "",
+   "note_en": "",
+   "img": "d04497910734e9d8dc901ea7c6460387.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862556",
+   "cats": [
+    "fr"
+   ],
+   "name": "عرموط",
+   "name_en": "Pears",
+   "price": 1.25,
+   "old": 0.0,
+   "origin": "لبنان",
+   "origin_en": "Lebanon",
+   "note": "",
+   "note_en": "",
+   "img": "e098e8fac277f134dcfa0424d462bb6b.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1806291",
+   "cats": [
+    "fr"
+   ],
+   "name": "أناناس ذهبي",
+   "name_en": "Golden Pineapple",
+   "price": 2.5,
+   "old": 0.0,
+   "origin": "فلبين",
+   "origin_en": "Philippines",
+   "note": "",
+   "note_en": "",
+   "img": "03bf35dd9701b7a3635fd84f1975dd9e.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1806293",
+   "cats": [
+    "fr"
+   ],
+   "name": "رمان",
+   "name_en": "Pomegranate",
+   "price": 1.5,
+   "old": 0.0,
+   "origin": "سوري",
+   "origin_en": "Syria",
+   "note": "",
+   "note_en": "",
+   "img": "b24da340e733264707a5d1ba336d9e91.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862559",
+   "cats": [
+    "fr"
+   ],
+   "name": "توت أحمر 125 جم",
+   "name_en": "Raspberries 125 g",
+   "price": 1.65,
+   "old": 0.0,
+   "origin": "جنوب أفريقي",
+   "origin_en": "South Africa",
+   "note": "",
+   "note_en": "",
+   "img": "1a4b41d625fec7e1ffa3da26950af6d2.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1805045",
+   "cats": [
+    "fr"
+   ],
+   "name": "تفاح أحمر",
+   "name_en": "Red Apples",
+   "price": 1.2,
+   "old": 0.0,
+   "origin": "الولايات المتحدة الأمريكية",
+   "origin_en": "USA",
+   "note": "",
+   "note_en": "",
+   "img": "b30a9c92f96d0ebfad08dd57c31b7736.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1806286",
+   "cats": [
+    "fr"
+   ],
+   "name": "عنب أحمر",
+   "name_en": "Red Grapes",
+   "price": 1.5,
+   "old": 0.0,
+   "origin": "لبنان",
+   "origin_en": "Lebanon",
+   "note": "",
+   "note_en": "",
+   "img": "c82e3d31bbcdaff15439bd173fe5febb.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862565",
+   "cats": [
+    "fr"
+   ],
+   "name": "كوجا أحمر",
+   "name_en": "Red Plums",
+   "price": 1.15,
+   "old": 0.0,
+   "origin": "اسبانيا",
+   "origin_en": "Spain",
+   "note": "",
+   "note_en": "",
+   "img": "2937b0d5350b1c1e5aed032e863f8813.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1829923",
+   "cats": [
+    "fr"
+   ],
+   "name": "فراولة 250 غرام",
+   "name_en": "Strawberries 250 g",
+   "price": 1.99,
+   "old": 0.0,
+   "origin": "جنوب أفريقي",
+   "origin_en": "South Africa",
+   "note": "",
+   "note_en": "",
+   "img": "cd21145923603af6f7a14d405d65d780.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1809683",
+   "cats": [
+    "fr"
+   ],
+   "name": "فراولة 250 غرام",
+   "name_en": "Strawberries 250 g",
+   "price": 0.65,
+   "old": 0.0,
+   "origin": "مصري",
+   "origin_en": "Egypt",
+   "note": "",
+   "note_en": "",
+   "img": "9e573f4ee61f54924a732473b70d5f35.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862567",
+   "cats": [
+    "fr"
+   ],
+   "name": "شمام سكري",
+   "name_en": "Sweet Melon",
+   "price": 1.35,
+   "old": 0.0,
+   "origin": "سلطنة عمان",
+   "origin_en": "Oman",
+   "note": "",
+   "note_en": "",
+   "img": "f949cc8d896511402cff18c827669108.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1862548",
+   "cats": [
+    "fr"
+   ],
+   "name": "رمان يمني 3.5 كجم",
+   "name_en": "Yemeni Pomegranate",
+   "price": 0.9,
+   "old": 0.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "",
+   "note_en": "",
+   "img": "01709e07add916b1f6d865e22744c1c1.jpg",
+   "in_stock": true,
+   "variants": [
+    {
+     "id": "1868615",
+     "name": "رمان كيلو",
+     "name_en": "1 kg",
+     "label": "1 كيلو",
+     "label_en": "1 kg",
+     "price": 0.9,
+     "in_stock": true,
+     "img": "3ffcec921cd01ad3e4278fa085abe927.jpg"
+    },
+    {
+     "id": "1868616",
+     "name": "رمان يمني 3.5 كجم كرتون",
+     "name_en": "3.5 kg box",
+     "label": "كرتون 3.5 كيلو",
+     "label_en": "3.5 kg box",
+     "price": 2.5,
+     "in_stock": false,
+     "img": "8b875f7cda9c0c1416ed465ddefd182d.jpg"
+    }
+   ],
+   "options": null
+  },
+  {
+   "id": "1813615",
+   "cats": [
+    "lv"
+   ],
+   "name": "ريحان هولندي شدة",
+   "name_en": "Dutch basil bunch",
+   "price": 0.25,
+   "old": 0.0,
+   "origin": "هولندا",
+   "origin_en": "Netherlands",
+   "note": "",
+   "note_en": "",
+   "img": "833618e1baf575cf3f40928958e8da47.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1878447",
+   "cats": [
+    "lv"
+   ],
+   "name": "بربير 100 غرام شدة",
+   "name_en": "Purslane bunch 100 g",
+   "price": 0.15,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "d3707ab137670cfc33da21478b1c8a67.jpg",
+   "in_stock": false,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1812957",
+   "cats": [
+    "lv"
+   ],
+   "name": "كزبرة شدة",
+   "name_en": "Coriander bunch 100 g",
+   "price": 0.15,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "80cd725afaa8a59cce0a27b578d76974.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1867728",
+   "cats": [
+    "lv"
+   ],
+   "name": "كاري بته (ورق غار) 100 غرام",
+   "name_en": "Curry leaves 100 g",
+   "price": 0.35,
+   "old": 0.0,
+   "origin": "الهند",
+   "origin_en": "India",
+   "note": "",
+   "note_en": "",
+   "img": "fb69e43f6abb5f3404127beacde01938.jpg",
+   "in_stock": false,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1809901",
+   "cats": [
+    "lv"
+   ],
+   "name": "بصل أخضر شدة",
+   "name_en": "Spring onion bunch",
+   "price": 0.28,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "5f5ab185df1b9222e2eb40315ed64e8b.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1813401",
+   "cats": [
+    "lv"
+   ],
+   "name": "نعناع 100 غرام شدة",
+   "name_en": "Mint bunch 100 g",
+   "price": 0.15,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "7bc6626ac1413840deac79956111f4af.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1816357",
+   "cats": [
+    "lv"
+   ],
+   "name": "بقدونس شدة",
+   "name_en": "Parsley bunch 100 g",
+   "price": 0.18,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "7b79dbf314d69374e63ae58ce4ba4916.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1809680",
+   "cats": [
+    "lv"
+   ],
+   "name": "جرجير (شدة)",
+   "name_en": "Rocket bunch 100 g",
+   "price": 0.25,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "39caea1dc5f5556106745536389ea168.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1871210",
+   "cats": [
+    "lv"
+   ],
+   "name": "اكليل جبل 100 غرام",
+   "name_en": "Rosemary 100 g",
+   "price": 0.75,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "57ddef2e32d0afb93276a0c293d284b1.jpg",
+   "in_stock": false,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1867067",
+   "cats": [
+    "lv"
+   ],
+   "name": "زعتر 100 غرام",
+   "name_en": "Thyme 100 g",
+   "price": 0.15,
+   "old": 0.0,
+   "origin": "الكويت",
+   "origin_en": "Kuwait",
+   "note": "",
+   "note_en": "",
+   "img": "5bfc7d50c8f016b1c3f021a8c240c600.jpg",
+   "in_stock": false,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1872259",
+   "cats": [
+    "dt"
+   ],
+   "name": "تمر سكري رطب ملكي 1 كج",
+   "name_en": "Royal Sukkari Rutab Dates – 1 kg",
+   "price": 2.35,
+   "old": 0.0,
+   "origin": "المملكة العربية السعودية",
+   "origin_en": "Saudi Arabia",
+   "note": "",
+   "note_en": "",
+   "img": "613dca3154308dde1ee6cbd18eaea868.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  },
+  {
+   "id": "1884159",
+   "cats": [
+    "sp"
+   ],
+   "name": "هيل غواتيمالا جامبو 160 غرام",
+   "name_en": "Jumbo Green Cardamom 160 g",
+   "price": 2.9,
+   "old": 0.0,
+   "origin": "غواتيمالا",
+   "origin_en": "Guatemala",
+   "note": "",
+   "note_en": "",
+   "img": "80007bb3df1f28c4e8acf8d7db2a04b1.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null
+  }
+ ]
+}

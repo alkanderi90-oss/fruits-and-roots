@@ -11,9 +11,19 @@ async function load(key, fallback) {
 }
 function save(key, value) { AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {}); }
 
-// Cart keys: "fr1" for a normal item, "pk1|fr1.vg2..." for a bundle the customer built
-export const lineId = key => key.split('|')[0];
-export const lineChoices = key => (key.split('|')[1] || '').split('.').filter(Boolean);
+// Cart keys: "<id>" plain product · "<id>:<variant id>" a size · "<id>|<choice>.<choice>" chosen items
+export function parseKey(byId, key) {
+  const m = /^(\d+)(?:([:|])(.*))?$/.exec(key) || [];
+  const p = byId[m[1]];
+  const variant = p && m[2] === ':' ? p.variants.find(v => v.id === m[3]) : null;
+  const choices = p && m[2] === '|' && p.options
+    ? m[3].split('.').filter(Boolean).map(id => p.options.choices.find(c => c.id === id)).filter(Boolean) : [];
+  return { p, sep: m[2] || '', variant, choices, raw: m[3] || '' };
+}
+export function linePrice(l) {
+  if (l.variant) return l.variant.price;
+  return Math.round((l.p.price + l.choices.reduce((s, c) => s + c.price, 0)) * 1000) / 1000;
+}
 
 export function StoreProvider({ children }) {
   const [data, setData] = useState(null);
@@ -52,12 +62,15 @@ export function StoreProvider({ children }) {
   const byId = useMemo(() => Object.fromEntries((data?.products || []).map(p => [p.id, p])), [data]);
 
   const validLine = useCallback(key => {
-    const p = byId[lineId(key)];
-    if (!p || !p.in_stock) return false;
-    if (!p.builder) return !key.includes('|');
-    const ch = lineChoices(key);
-    return ch.length === p.builder.pick && new Set(ch).size === ch.length &&
-      ch.every(id => byId[id] && byId[id].in_stock && p.builder.from.includes(byId[id].cat));
+    const l = parseKey(byId, key);
+    if (!l.p || !l.p.in_stock) return false;
+    if (l.p.variants.length) return !!(l.variant && l.variant.in_stock);
+    if (l.p.options) {
+      const ids = l.raw.split('.').filter(Boolean), o = l.p.options;
+      return l.sep === '|' && l.choices.length === ids.length && new Set(ids).size === ids.length &&
+        ids.length >= o.min && ids.length <= (o.max || ids.length);
+    }
+    return !l.sep;
   }, [byId]);
 
   // drop lines that are no longer valid once the catalog loads
@@ -81,9 +94,9 @@ export function StoreProvider({ children }) {
   const clearCart = useCallback(() => { setCart({}); save('cart', {}); }, []);
 
   const totals = useMemo(() => {
-    const keys = Object.keys(cart).filter(k => byId[lineId(k)]);
+    const keys = Object.keys(cart).filter(k => parseKey(byId, k).p);
     const count = keys.reduce((s, k) => s + cart[k], 0);
-    const sub = Math.round(keys.reduce((s, k) => s + byId[lineId(k)].price * cart[k], 0) * 1000) / 1000;
+    const sub = Math.round(keys.reduce((s, k) => s + linePrice(parseKey(byId, k)) * cart[k], 0) * 1000) / 1000;
     const st = data?.settings || { fee: 0, freeOver: 0, minOrder: 0 };
     const del = sub === 0 || sub >= st.freeOver ? 0 : st.fee;
     return { keys, count, sub, del, total: sub + del, belowMin: sub > 0 && sub < st.minOrder, settings: st };
