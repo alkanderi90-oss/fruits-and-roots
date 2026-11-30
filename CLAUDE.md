@@ -25,6 +25,8 @@ Expo SDK 58 (React Native), one codebase for iOS + Android, forced RTL. Node liv
 - Screens: home, shop, cart, checkout (area picker), order tracking (polls + push on admin status change), my orders, 20-item bundle builder.
 - IDs: bundle `com.fruitsandroots.kw`. Expo project `@madawdols-team/fruits-and-roots` (team account; partner invited as member).
 - Share test builds: `eas update --branch preview --environment preview --message "..."` (EXPO_PUBLIC_API_URL is an EAS env var). Testers open it in Expo Go signed in with an account in madawdols-team.
+  Testers use the channel link (always latest): `exp://u.expo.dev/b5b6991c-3c7c-4821-b0b6-41bbf54e787a?channel-name=preview`.
+- Languages: Arabic (default) and English. Website texts in `i18n.py` + English names in `catalog.py` (NAME_EN, AREA_EN, SLOTS_EN…); app texts in `mobile/src/i18n.js`. The app sets native RTL/LTR at runtime and reloads once when the language changes.
 - Not yet done: EAS build, store listings/screenshots, Apple/Google developer accounts (owner).
 
 ## Hosting (test)
