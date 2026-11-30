@@ -6,12 +6,18 @@ Paused 2026-11-30 while the owners decide. The approved design is saved as git t
 ## Run
 `.venv/bin/python app.py` → http://localhost:5000 (`/admin` uses ADMIN_PASSWORD from `.env`).
 
+## Products
+106 products imported from the original Ordable store (fruitsandrootskw.com). To refresh after the owner changes products there:
+`.venv/bin/python tools/import_ordable.py && .venv/bin/python tools/build_catalog.py` — then add any names it reports as missing to `data/english.json` and rebuild.
+- Product ids are Ordable ids. Cart keys: `<id>`, `<id>:<variant id>` (a size), `<id>|<choice>.<choice>` (choice lists).
+- Choice lists: custom box 1843102 (pick exactly 20 of 31, price = sum), custom basket 1881966 (5.5 + extras, pick 10–15), watermelon tray 1881816 (pick 1 weight).
+- Featured ids for home/offers in `catalog.FEATURED`.
+
 ## Decisions already made
 - UI is Arabic, right-to-left, mobile-first. Talk to the owner in Kuwaiti Arabic.
 - Delivery: fee 1.500 KWD, free from 20 KWD, minimum order 4.500 KWD. Delivery time slots in `catalog.py` are still placeholders.
 - Payments: MyFatoorah (`payments.py`, modes mock/test/live). The owner adds API keys to `.env` themselves; never ask for keys in chat.
 - Prices are recalculated on the server from `catalog.py`; never trust client prices.
-- Bundle `pk1` «مجموعة مخصصة من اختيارك»: customer picks exactly 20 different items from vegetables, Kuwaiti vegetables, fruits and leafy greens (`BUILDERS` in `catalog.py`, validated in `app.py`).
 - Product photos live in `static/img/` (downloaded from Ordable, resized). Category images are 3D-style SVGs from `tools/category_art.py` — owner wants realistic/3D looks, not flat drawings.
 
 ## Shareable preview
