@@ -3,7 +3,7 @@
   "1843102": {
     "options": {
       "min": 12,
-      "max": 0,
+      "max": 20,
       "repeat": true,
       "min_total": 10
     }

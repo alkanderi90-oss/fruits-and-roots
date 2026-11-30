@@ -256,7 +256,8 @@ function openBuilder(id) {
   const o = bp.options;
   $('#bTitle').textContent = bp.name;
   $('#bSub').textContent = o.max === 1 ? f('o_one', { t: o.title })
-    : o.repeat && o.max ? f('o_exact_repeat', { n: ar(o.min) })
+    : o.repeat && o.max === o.min ? f('o_exact_repeat', { n: ar(o.min) })
+    : o.repeat && o.max ? f('o_range_repeat', { min: ar(o.min), max: ar(o.max) }) + (o.min_total ? f('o_min_total', { v: kd(o.min_total) }) : '')
     : o.repeat ? f('o_min_repeat', { n: ar(o.min), v: kd(o.min_total) })
     : o.min === o.max ? f('o_exact', { n: ar(o.min) }) : f('o_range', { min: ar(o.min), max: ar(o.max) });
   $('#bTabs').innerHTML = '';
@@ -311,7 +312,8 @@ $('#bRandom').onclick = () => {
   const o = bp.options, minTotal = o.min_total || 0;
   const pool = o.choices.filter(c => o.repeat || !picks[c.id]).sort(() => Math.random() - .5);
   let i = 0;
-  while ((pickCount() < o.min || builderPrice() < minTotal) && pool.length && i < 200) {
+  const cap = o.max || 50;
+  while ((pickCount() < o.min || builderPrice() < minTotal) && pickCount() < cap && pool.length && i < 200) {
     const c = pool[i % pool.length]; i++;
     if (!o.repeat && picks[c.id]) continue;
     picks[c.id] = (picks[c.id] || 0) + 1;

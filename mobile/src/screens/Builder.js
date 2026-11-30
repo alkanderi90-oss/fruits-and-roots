@@ -25,7 +25,8 @@ export default function Builder({ onAdded }) {
   const total = Math.round((p.price + o.choices.reduce((s, c) => s + c.price * (picks[c.id] || 0), 0)) * 1000) / 1000;
   const full = n >= max, ok = n >= o.min && n <= max && total >= minTotal;
   const subtitle = one ? t('oOne', { t: ot(o) })
-    : o.repeat && o.max ? t('oExactRepeat', { n: num(o.min) })
+    : o.repeat && o.max === o.min ? t('oExactRepeat', { n: num(o.min) })
+    : o.repeat && o.max ? t('oRangeRepeat', { min: num(o.min), max: num(o.max) }) + (minTotal ? t('oMinTotal', { v: kd(minTotal) }) : '')
     : o.repeat ? t('oMinRepeat', { n: num(o.min), v: kd(minTotal) })
     : o.min === o.max ? t('oExact', { n: num(o.min) }) : t('oRange', { min: num(o.min), max: num(o.max) });
 
@@ -40,7 +41,7 @@ export default function Builder({ onAdded }) {
     const count = () => Object.values(next).reduce((a, b) => a + b, 0);
     const price = () => p.price + o.choices.reduce((acc, c) => acc + c.price * (next[c.id] || 0), 0);
     const pool = o.choices.filter(c => o.repeat || !next[c.id]).sort(() => Math.random() - 0.5);
-    for (let i = 0; (count() < o.min || price() < minTotal) && pool.length && i < 200; i++) {
+    for (let i = 0; (count() < o.min || price() < minTotal) && count() < max && pool.length && i < 200; i++) {
       const c = pool[i % pool.length];
       if (!o.repeat && next[c.id]) continue;
       next[c.id] = (next[c.id] || 0) + 1;
