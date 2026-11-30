@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { C, T, shadow } from './theme';
-import { useStore } from './store';
+import { useStore, applyDiscount } from './store';
 import { useT } from './i18n';
 
 export function Button({ title, onPress, kind = 'primary', disabled, loading, style, icon }) {
@@ -45,14 +45,15 @@ export function ProductCard({ p, width }) {
   const q = cart[key] || 0;
   const canBuy = p.in_stock && (!variant || variant.in_stock);
   const pct = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
+  const boxOff = p.options && p.options.discount_pct;
   const tag = !p.in_stock ? [t('out'), '#555', C.white]
-    : pct ? [t('off', { n: num(pct) }), C.red, C.white]
+    : pct || boxOff ? [t('off', { n: num(pct || boxOff) }), C.red, C.white]
     : p.origin_en === 'Kuwait' ? [t('kwTag'), C.white, C.green800] : null;
   const openBuilder = () => setBuilderFor(p.id);
   const name = pn(p);
   // boxes priced by what you pick: show the lowest possible price
   const fromPrice = p.options && !p.price
-    ? p.options.choices.map(c => c.price).sort((a, b) => a - b).slice(0, Math.max(1, p.options.min)).reduce((a, b) => a + b, 0) : null;
+    ? applyDiscount(p, p.options.choices.map(c => c.price).sort((a, b) => a - b).slice(0, Math.max(1, p.options.min)).reduce((a, b) => a + b, 0)) : null;
   const sub = p.options ? t('pickN') : po(p) ? t('origin', { o: po(p) }) : (p.note ? (en && p.note_en ? p.note_en : p.note) : '');
 
   return (

@@ -7,7 +7,7 @@ prices from the browser.
 """
 import json
 import os
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 CDN = "/static/img/"  # product photos are stored in the project
 
@@ -63,6 +63,8 @@ def _load():
             # repeat: the same item may be picked more than once · min_total: least the box may cost
             p["options"].setdefault("repeat", False)
             p["options"]["min_total"] = Decimal(str(p["options"].get("min_total") or 0))
+            # percent off the box price (e.g. 5 = 5%); the minimum applies to the price before the discount
+            p["options"]["discount_pct"] = Decimal(str(p["options"].get("discount_pct") or 0))
         out[p["id"]] = p
     return out
 
@@ -122,6 +124,7 @@ def _json_safe(p):
     q["variants"] = [{**v, "price": float(v["price"])} for v in p["variants"]]
     if p["options"]:
         q["options"] = {**p["options"], "min_total": float(p["options"]["min_total"]),
+                        "discount_pct": float(p["options"]["discount_pct"]),
                         "choices": [{**c, "price": float(c["price"])} for c in p["options"]["choices"]]}
     return q
 
@@ -149,8 +152,16 @@ def delivery_fee(subtotal: Decimal) -> Decimal:
     return Decimal("0") if subtotal >= FREE_DELIVERY_OVER else DELIVERY_FEE
 
 
+def line_price_before_discount(p, choices=()):
+    return p["price"] + sum((c["price"] for c in choices), Decimal("0"))
+
+
 def line_price(p, variant=None, choices=()):
-    """Unit price of a cart line: the size's price, or base + chosen options."""
+    """Unit price of a cart line: the size's price, or base + chosen options, less any box discount."""
     if variant is not None:
         return variant["price"]
-    return p["price"] + sum((c["price"] for c in choices), Decimal("0"))
+    price = line_price_before_discount(p, choices)
+    pct = (p["options"] or {}).get("discount_pct") or Decimal("0")
+    if pct:
+        price = (price * (Decimal("100") - pct) / Decimal("100")).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
+    return price

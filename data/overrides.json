@@ -5,7 +5,8 @@
       "min": 12,
       "max": 20,
       "repeat": true,
-      "min_total": 10
+      "min_total": 10,
+      "discount_pct": 5
     }
   },
   "1881966": {

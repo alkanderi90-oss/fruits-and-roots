@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { C, T } from '../theme';
 import { useT } from '../i18n';
-import { useStore } from '../store';
+import { useStore, applyDiscount } from '../store';
 import { Button, Stepper } from '../components';
 
 // Choice list for products like «مجموعة مخصصة من اختيارك» (12+ items, repeats allowed,
@@ -14,7 +14,7 @@ export default function Builder({ onAdded }) {
   const p = builderFor ? byId[builderFor] : null;
   const [picks, setPicks] = useState({});   // choice id -> times picked
   const insets = useSafeAreaInsets();
-  const { t, kd, num, pn, ch, ot, dir } = useT();
+  const { t, kd, num, pn, ch, ot, dir, sep } = useT();
 
   useEffect(() => { setPicks({}); }, [builderFor]);
   if (!p || !p.options) return null;
@@ -22,8 +22,10 @@ export default function Builder({ onAdded }) {
   const o = p.options, max = o.max || (o.repeat ? 50 : o.choices.length), one = max === 1;
   const minTotal = o.min_total || 0;
   const n = Object.values(picks).reduce((a, b) => a + b, 0);
-  const total = Math.round((p.price + o.choices.reduce((s, c) => s + c.price * (picks[c.id] || 0), 0)) * 1000) / 1000;
-  const full = n >= max, ok = n >= o.min && n <= max && total >= minTotal;
+  const before = Math.round((p.price + o.choices.reduce((s, c) => s + c.price * (picks[c.id] || 0), 0)) * 1000) / 1000;
+  const total = applyDiscount(p, before);
+  const full = n >= max, ok = n >= o.min && n <= max && before >= minTotal;
+  const off = o.discount_pct && n ? ` (${t('off', { n: num(o.discount_pct) })}${sep}${t('was', { p: kd(before) })})` : '';
   const subtitle = one ? t('oOne', { t: ot(o) })
     : o.repeat && o.max === o.min ? t('oExactRepeat', { n: num(o.min) })
     : o.repeat && o.max ? t('oRangeRepeat', { min: num(o.min), max: num(o.max) }) + (minTotal ? t('oMinTotal', { v: kd(minTotal) }) : '')
@@ -41,7 +43,7 @@ export default function Builder({ onAdded }) {
     const count = () => Object.values(next).reduce((a, b) => a + b, 0);
     const price = () => p.price + o.choices.reduce((acc, c) => acc + c.price * (next[c.id] || 0), 0);
     const pool = o.choices.filter(c => o.repeat || !next[c.id]).sort(() => Math.random() - 0.5);
-    for (let i = 0; (count() < o.min || price() < minTotal) && count() < max && pool.length && i < 200; i++) {
+    for (let i = 0; (count() < o.min || price() < minTotal) && count() < max && pool.length && i < 200; i++) {  // price() = before discount
       const c = pool[i % pool.length];
       if (!o.repeat && next[c.id]) continue;
       next[c.id] = (next[c.id] || 0) + 1;
@@ -57,8 +59,8 @@ export default function Builder({ onAdded }) {
   };
   const addLabel = ok ? t('bAdd', { p: kd(total) })
     : n < o.min ? (one ? subtitle : t('bMinLeft', { n: num(o.min - n) }))
-    : t('bNeedTotal', { v: kd(minTotal), left: kd(minTotal - total) });
-  const progress = Math.min(1, Math.max(n / (o.repeat ? o.min : max), minTotal ? total / minTotal : 0));
+    : t('bNeedTotal', { v: kd(minTotal), left: kd(minTotal - before) });
+  const progress = Math.min(1, Math.max(n / (o.repeat ? o.min : max), minTotal ? before / minTotal : 0));
 
   return (
     <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setBuilderFor(null)}>
@@ -102,7 +104,7 @@ export default function Builder({ onAdded }) {
         <View style={[st.foot, { paddingBottom: 14 + insets.bottom }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <T w="m">{one ? t('bTotal', { p: kd(total) })
-              : `${o.repeat && !o.max ? t('bPicked', { n: num(n) }) : ok ? t('bDone', { n: num(n) }) : t('bCount', { n: num(n), max: num(max) })} · ${t('bTotal', { p: kd(total) })}`}</T>
+              : `${o.repeat && !o.max ? t('bPicked', { n: num(n) }) : ok ? t('bDone', { n: num(n) }) : t('bCount', { n: num(n), max: num(max) })} · ${t('bTotal', { p: kd(total) })}${off}`}</T>
             {n && !one ? <Pressable onPress={() => setPicks({})} hitSlop={8}><T w="sb" style={{ color: C.red, fontSize: 13.5 }}>{t('bClear')}</T></Pressable> : null}
           </View>
           {!one ? <View style={st.bar}><View style={[st.barFill, { width: `${progress * 100}%` }]} /></View> : null}
