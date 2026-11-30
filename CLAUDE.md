@@ -23,8 +23,9 @@ Expo SDK 58 (React Native), one codebase for iOS + Android, forced RTL. Node liv
 - Run web preview: `cd mobile && npx expo start --web --port 8081` (server on :5050; `PAYMENT_MODE=mock` for testing without a key).
 - Talks to the Flask server through `/api/store`, `/api/checkout`, `/api/order/<id>`, `/api/order/<id>/pay`, `/api/push-token`. Server address: `EXPO_PUBLIC_API_URL` (default http://localhost:5050).
 - Screens: home, shop, cart, checkout (area picker), order tracking (polls + push on admin status change), my orders, 20-item bundle builder.
-- IDs: bundle `com.fruitsandroots.kw`. Push needs an EAS project id (`extra.eas.projectId`) — not set yet.
-- Not yet done: testing on a real phone, EAS build, store listings/screenshots, Apple/Google developer accounts (owner).
+- IDs: bundle `com.fruitsandroots.kw`. Expo project `@madawdols-team/fruits-and-roots` (team account; partner invited as member).
+- Share test builds: `eas update --branch preview --environment preview --message "..."` (EXPO_PUBLIC_API_URL is an EAS env var). Testers open it in Expo Go signed in with an account in madawdols-team.
+- Not yet done: EAS build, store listings/screenshots, Apple/Google developer accounts (owner).
 
 ## Hosting (test)
 Live on Render free plan: https://fruits-and-roots-sltv.onrender.com (service `fruits-and-roots`, Frankfurt, from GitHub `alkanderi90-oss/fruits-and-roots`, branch main — pushing to main redeploys).
