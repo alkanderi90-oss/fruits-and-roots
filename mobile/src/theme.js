@@ -24,7 +24,10 @@ export const F = {
 // Text with the store font; w = r | m | sb | b
 export function T({ w = 'r', style, ...rest }) {
   const en = useStore()?.lang === 'en';
-  return <RNText {...rest} style={[{ fontFamily: F[w], color: C.ink, fontSize: 15, textAlign: en ? 'left' : 'right' }, style]} />;
+  // On phones, text alignment is mirrored inside a right-to-left view, so 'left'
+  // already means "start" (right for Arabic). The web takes it literally.
+  const align = Platform.OS === 'web' ? (en ? 'left' : 'right') : 'left';
+  return <RNText {...rest} style={[{ fontFamily: F[w], color: C.ink, fontSize: 15, textAlign: align }, style]} />;
 }
 
 export const shadow = {
