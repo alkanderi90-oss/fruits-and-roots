@@ -3,11 +3,11 @@ import { FlatList, Modal, Pressable, ScrollView, View, StyleSheet, useWindowDime
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { C, T, kd, ar } from '../theme';
+import { C, T } from '../theme';
+import { useT } from '../i18n';
 import { useStore } from '../store';
 import { Button } from '../components';
 
-const TAB_NAMES = { vg: 'خضار', kw: 'خضروات كويتية', fr: 'فواكه', lv: 'ورقيات' };
 
 // "Pick N items" sheet for bundles such as «مجموعة مخصصة من اختيارك»
 export default function Builder({ onAdded }) {
@@ -16,6 +16,7 @@ export default function Builder({ onAdded }) {
   const [chosen, setChosen] = useState(new Set());
   const [tab, setTab] = useState('all');
   const insets = useSafeAreaInsets();
+  const { t, d, kd, num: ar, pn, po } = useT();
   const { width } = useWindowDimensions();
   const cols = width >= 600 ? 5 : 3;
   const tileW = (Math.min(width, 760) - 28 - (cols - 1) * 8) / cols;
@@ -37,7 +38,7 @@ export default function Builder({ onAdded }) {
     const key = p.id + '|' + [...chosen].sort().join('.');
     setQty(key, (cart[key] || 0) + 1);
     setBuilderFor(null);
-    onAdded?.('انضافت المجموعة للسلة ✓');
+    onAdded?.(t('bundleAdded'));
   };
 
   return (
@@ -45,17 +46,17 @@ export default function Builder({ onAdded }) {
       <View style={{ flex: 1, backgroundColor: C.white, paddingTop: insets.top ? 8 : 0 }}>
         <View style={st.head}>
           <View style={{ flex: 1 }}>
-            <T w="b" style={{ fontSize: 20, color: C.green900 }}>{p.name}</T>
-            <T style={{ color: C.muted, fontSize: 13.5 }}>اختر {ar(max)} صنف مختلف — السعر {kd(p.price)}</T>
+            <T w="b" style={{ fontSize: 20, color: C.green900 }}>{pn(p)}</T>
+            <T style={{ color: C.muted, fontSize: 13.5 }}>{t('bSub', { n: ar(max), p: kd(p.price) })}</T>
           </View>
-          <Pressable onPress={() => setBuilderFor(null)} style={st.close} accessibilityLabel="إغلاق"><Ionicons name="close" size={22} color={C.ink} /></Pressable>
+          <Pressable onPress={() => setBuilderFor(null)} style={st.close} accessibilityLabel={t('close')}><Ionicons name="close" size={22} color={C.ink} /></Pressable>
         </View>
 
         <View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingVertical: 8 }}>
-            {['all', ...p.builder.from].map(t => (
-              <Pressable key={t} onPress={() => setTab(t)} style={[st.tab, tab === t && st.tabOn]}>
-                <T w="m" style={{ fontSize: 14, color: tab === t ? C.white : C.ink }}>{t === 'all' ? 'الكل' : TAB_NAMES[t] || t}</T>
+            {['all', ...p.builder.from].map(k => (
+              <Pressable key={k} onPress={() => setTab(k)} style={[st.tab, tab === k && st.tabOn]}>
+                <T w="m" style={{ fontSize: 14, color: tab === k ? C.white : C.ink }}>{k === 'all' ? d.all : d.bTabs[k] || k}</T>
               </Pressable>
             ))}
           </ScrollView>
@@ -75,8 +76,8 @@ export default function Builder({ onAdded }) {
                 style={[st.pick, { width: tileW }, on && st.pickOn, off && { opacity: 0.4 }]}>
                 <View style={[st.chk, on && st.chkOn]}>{on ? <Ionicons name="checkmark" size={15} color={C.white} /> : null}</View>
                 <Image source={item.img} style={{ width: '100%', aspectRatio: 1, borderRadius: 10 }} contentFit="contain" />
-                <T w="sb" style={{ fontSize: 12.5, textAlign: 'center', lineHeight: 18 }} numberOfLines={2}>{item.name}</T>
-                {item.origin ? <T style={{ fontSize: 11, color: C.muted, textAlign: 'center' }} numberOfLines={1}>{item.origin}</T> : null}
+                <T w="sb" style={{ fontSize: 12.5, textAlign: 'center', lineHeight: 18 }} numberOfLines={2}>{pn(item)}</T>
+                {po(item) ? <T style={{ fontSize: 11, color: C.muted, textAlign: 'center' }} numberOfLines={1}>{po(item)}</T> : null}
               </Pressable>
             );
           }}
@@ -84,13 +85,13 @@ export default function Builder({ onAdded }) {
 
         <View style={[st.foot, { paddingBottom: 14 + insets.bottom }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <T w="m">{full ? `✅ اخترت ${ar(max)} صنف` : `اخترت ${ar(n)} من ${ar(max)}`}</T>
-            {n ? <Pressable onPress={() => setChosen(new Set())} hitSlop={8}><T w="sb" style={{ color: C.red, fontSize: 13.5 }}>مسح الاختيار</T></Pressable> : null}
+            <T w="m">{full ? t('bDone', { n: ar(max) }) : t('bCount', { n: ar(n), max: ar(max) })}</T>
+            {n ? <Pressable onPress={() => setChosen(new Set())} hitSlop={8}><T w="sb" style={{ color: C.red, fontSize: 13.5 }}>{t('bClear')}</T></Pressable> : null}
           </View>
           <View style={st.bar}><View style={[st.barFill, { width: `${(n / max) * 100}%` }]} /></View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button kind="outline" title="🎲 كمّل لي الباقي" onPress={fillRest} disabled={full} style={{ paddingHorizontal: 14 }} />
-            <Button title={full ? `أضف للسلة — ${kd(p.price)}` : `باقي ${ar(max - n)} صنف`} onPress={add} disabled={!full} style={{ flex: 1 }} />
+            <Button kind="outline" title={t('bFill')} onPress={fillRest} disabled={full} style={{ paddingHorizontal: 14 }} />
+            <Button title={full ? t('bAdd', { p: kd(p.price) }) : t('bLeft', { n: ar(max - n) })} onPress={add} disabled={!full} style={{ flex: 1 }} />
           </View>
         </View>
       </View>

@@ -20,8 +20,7 @@
       "infoPlist": {
         "CFBundleDevelopmentRegion": "ar",
         "CFBundleAllowMixedLocalizations": true,
-        "ITSAppUsesNonExemptEncryption": false,
-        "ExpoLocalization_forcesRTL": true
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -51,7 +50,7 @@
         "expo-localization",
         {
           "supportsRTL": true,
-          "forcesRTL": true
+          "forcesRTL": false
         }
       ],
       "expo-font",
@@ -64,7 +63,6 @@
     ],
     "extra": {
       "supportsRTL": true,
-      "forcesRTL": true,
       "eas": {
         "projectId": "b5b6991c-3c7c-4821-b0b6-41bbf54e787a"
       }

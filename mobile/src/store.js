@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from './api';
+import { applyDirection } from './i18n';
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -22,6 +23,7 @@ export function StoreProvider({ children }) {
   const [customer, setCustomer] = useState({});
   const [ready, setReady] = useState(false);
   const [builderFor, setBuilderFor] = useState(null); // product id of the bundle being built
+  const [lang, setLangState] = useState('ar');
 
   const refresh = useCallback(async () => {
     setError(null);
@@ -39,6 +41,9 @@ export function StoreProvider({ children }) {
       setCart(await load('cart', {}));
       setOrders(await load('orders', []));
       setCustomer(await load('customer', {}));
+      const l = await load('lang', 'ar');
+      setLangState(l);
+      await applyDirection(l);   // may reload the app once so the layout matches the language
       setReady(true);
     })();
     refresh();
@@ -95,9 +100,15 @@ export function StoreProvider({ children }) {
     if (o?.cart && JSON.stringify(o.cart) === JSON.stringify(cart)) clearCart();
   }, [orders, cart, clearCart]);
 
+  const setLang = useCallback(async l => {
+    setLangState(l); save('lang', l);
+    await AsyncStorage.setItem('lang', JSON.stringify(l)).catch(() => {});
+    await applyDirection(l);
+  }, []);
+
   const value = {
     data, error, refresh, byId, cart, setQty, clearCart, totals, orders, addOrder,
-    customer, saveCustomer, builderFor, setBuilderFor, ready, orderPaid,
+    customer, saveCustomer, builderFor, setBuilderFor, ready, orderPaid, lang, setLang,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

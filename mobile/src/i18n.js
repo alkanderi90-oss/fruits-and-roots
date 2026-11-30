@@ -1,0 +1,138 @@
+import { DevSettings, I18nManager, Platform } from 'react-native';
+import * as Updates from 'expo-updates';
+import { useStore } from './store';
+
+// App texts. {placeholders} are filled by t('key', {name: value}).
+const S = {
+  ar: {
+    announce: '🥬 مجموعة خضار كاملة بـ ', announceEnd: ' فقط', brand: 'فروتس اند روتس', tagline: 'تذوّق الفرق، تذوّق الطازج',
+    searchPh: 'دوّر على طماطم، مانجو، سلة فواكه…', searchShort: 'دوّر على منتج…',
+    heroPill: '🇰🇼 من مزارع الكويت لباب بيتك', heroA: 'خضار وفواكه ', heroFresh: 'طازجة', heroB: '\nتوصلك لين البيت',
+    heroP: 'عشرات الأصناف، سلات فواكه، وأطباق ضيافة لمناسباتك.', shopNow: 'تسوّق الحين',
+    trust: [['🚚', 'توصيل لكل الكويت'], ['🌱', 'طازج يومياً'], ['💳', 'كي نت · Apple Pay'], ['↩️', 'ضمان الجودة']],
+    catsH: 'تسوّق حسب القسم', offersH: 'عروض وباقات التوفير', vegOffer: 'مجموعة الخضار الأسبوعية',
+    added: 'انضافت ✓', addToCart: 'أضف للسلة', buildH: 'سوّ سلتك بنفسك 🧺',
+    buildP: 'اختر ٢٠ صنف من الخضار والفواكه والورقيات بـ {p}', buildBtn: 'ابدأ الاختيار', off: 'خصم {n}٪',
+    kwH: 'خضروات كويتية طازجة 🇰🇼', seeAll: 'عرض الكل', deliveryH: '🚚 التوصيل',
+    deliveryFee: 'رسوم التوصيل {fee} — مجاني للطلبات فوق {free}', minOrder: 'الحد الأدنى للطلب {v}',
+    all: 'الكل', products: '{n} منتج', noResults: 'ما لقينا نتائج', tryOther: 'جرّب كلمة ثانية بدل «{q}»',
+    origin: 'المنشأ: {o}', out: 'غير متوفر', kwTag: '🇰🇼 كويتي', pickN: '🧺 اختر {n} صنف', pick: 'اختر',
+    tabs: { home: 'الرئيسية', shop: 'المتجر', cart: 'السلة', orders: 'طلباتي' },
+    titles: { cart: 'سلتك', orders: 'طلباتي', checkout: 'إتمام الطلب', order: 'تفاصيل الطلب', shop: 'المتجر' },
+    emptyCart: 'سلتك فاضية', emptyCartP: 'ابدأ بإضافة منتجاتك من المتجر', leftFree: 'باقي {v} وتحصل توصيل مجاني 🚚',
+    freeOk: '🎉 طلبك عليه توصيل مجاني', subtotal: 'المجموع الفرعي', delivery: 'التوصيل', free: 'مجاني', total: 'الإجمالي',
+    minWarn: 'الحد الأدنى للطلب {min} — باقي {left}', continue: 'متابعة الطلب',
+    yourDetails: 'بياناتك', name: 'الاسم', phone: 'رقم الهاتف', addressH: 'عنوان التوصيل', area: 'المنطقة',
+    chooseArea: 'اختار المنطقة', searchArea: 'دوّر على منطقتك…', block: 'القطعة', street: 'الشارع', avenue: 'الجادة (اختياري)',
+    house: 'المنزل / الشقة', slotH: 'وقت التوصيل', notes: 'ملاحظات (اختياري)', notesPh: 'مثلاً: اتصل قبل لا توصل',
+    payNow: 'ادفع الحين 🔒', modeLive: 'دفع آمن عن طريق MyFatoorah — كي نت · Apple Pay · فيزا',
+    modeTest: 'بيئة اختبار MyFatoorah', modeMock: 'وضع التجربة — ما راح ينخصم أي مبلغ',
+    errName: 'اكتب الاسم', errPhone: 'رقم الهاتف لازم يكون ٨ أرقام', errArea: 'اختار المنطقة', errReq: 'مطلوب',
+    errGeneric: 'صار خطأ، حاول مرة ثانية', errNet: 'تأكد من اتصال الإنترنت وحاول مرة ثانية',
+    steps: [['new', 'استلمنا طلبك'], ['preparing', 'قيد التجهيز'], ['out', 'مع المندوب'], ['delivered', 'تم التوصيل']],
+    paidH: 'شكراً {name}! طلبك وصل', paidP: 'بنجهز طلبك ونوصله في الوقت اللي اخترته.',
+    failedH: 'ما تم الدفع', failedP: 'العملية ما اكتملت وما انخصم شي. تقدر تحاول مرة ثانية.',
+    pendingH: 'بانتظار الدفع', pendingP: 'كمّل الدفع في الصفحة اللي انفتحت، وبتتحدث الحالة هني تلقائياً.',
+    payAgain: 'حاول الدفع مرة ثانية', status: 'حالة الطلب', cancelled: 'هذا الطلب ملغي', orderNo: 'رقم الطلب',
+    whatsapp: 'تواصل معنا بالواتساب', waText: 'استفسار عن طلب رقم {n}', orderErr: 'ما قدرنا نجيب حالة الطلب. اسحب للتحديث.',
+    payDown: 'بوابة الدفع ما ترد، حاول بعد شوي', noOrders: 'ما عندك طلبات للحين',
+    noOrdersP: 'طلباتك من التطبيق بتطلع هني وتقدر تتابع حالتها', order: 'طلب', orderN: 'طلب #{n}',
+    pay: { paid: 'مدفوع', pending: 'بانتظار الدفع', failed: 'ما تم الدفع' },
+    bSub: 'اختر {n} صنف مختلف — السعر {p}', bDone: '✅ اخترت {n} صنف', bCount: 'اخترت {n} من {max}', bClear: 'مسح الاختيار',
+    bFill: '🎲 كمّل لي الباقي', bAdd: 'أضف للسلة — {p}', bLeft: 'باقي {n} صنف', bundleAdded: 'انضافت المجموعة للسلة ✓',
+    bTabs: { vg: 'خضار', kw: 'خضروات كويتية', fr: 'فواكه', lv: 'ورقيات' },
+    loadErr: 'ما قدرنا نوصل للمتجر. تأكد من الإنترنت وحاول مرة ثانية.', retry: 'حاول مرة ثانية',
+    back: 'رجوع', close: 'إغلاق', inc: 'زيادة', dec: 'نقص', add: 'أضف {name}', langBtn: 'EN', langName: 'English',
+    shopKw: 'تسوّق الخضار الكويتية',
+  },
+  en: {
+    announce: '🥬 A full vegetable box for just ', announceEnd: '', brand: 'Fruits & Roots', tagline: 'Taste the difference, taste fresh',
+    searchPh: 'Search tomatoes, mango, fruit baskets…', searchShort: 'Search products…',
+    heroPill: '🇰🇼 From Kuwaiti farms to your door', heroA: '', heroFresh: 'Fresh', heroB: ' fruit & vegetables\ndelivered home',
+    heroP: 'Dozens of products, fruit baskets and platters for your occasions.', shopNow: 'Shop now',
+    trust: [['🚚', 'Delivery across Kuwait'], ['🌱', 'Fresh daily'], ['💳', 'KNET · Apple Pay'], ['↩️', 'Quality guarantee']],
+    catsH: 'Shop by category', offersH: 'Offers & value boxes', vegOffer: 'Weekly vegetable box',
+    added: 'Added ✓', addToCart: 'Add to cart', buildH: 'Build your own box 🧺',
+    buildP: 'Pick 20 vegetables, fruits and greens for {p}', buildBtn: 'Start picking', off: '{n}% off',
+    kwH: 'Fresh Kuwaiti vegetables 🇰🇼', seeAll: 'See all', deliveryH: '🚚 Delivery',
+    deliveryFee: 'Delivery fee {fee} — free on orders over {free}', minOrder: 'Minimum order {v}',
+    all: 'All', products: '{n} products', noResults: 'No results', tryOther: 'Try another word instead of “{q}”',
+    origin: 'Origin: {o}', out: 'Out of stock', kwTag: '🇰🇼 Kuwaiti', pickN: '🧺 Pick {n} items', pick: 'Pick',
+    tabs: { home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'My orders' },
+    titles: { cart: 'Your cart', orders: 'My orders', checkout: 'Checkout', order: 'Order details', shop: 'Shop' },
+    emptyCart: 'Your cart is empty', emptyCartP: 'Start adding products from the shop', leftFree: '{v} more for free delivery 🚚',
+    freeOk: '🎉 Your order gets free delivery', subtotal: 'Subtotal', delivery: 'Delivery', free: 'Free', total: 'Total',
+    minWarn: 'Minimum order is {min} — {left} to go', continue: 'Continue',
+    yourDetails: 'Your details', name: 'Name', phone: 'Phone number', addressH: 'Delivery address', area: 'Area',
+    chooseArea: 'Choose your area', searchArea: 'Search your area…', block: 'Block', street: 'Street', avenue: 'Avenue (optional)',
+    house: 'House / Apartment', slotH: 'Delivery time', notes: 'Notes (optional)', notesPh: 'e.g. Call before you arrive',
+    payNow: 'Pay now 🔒', modeLive: 'Secure payment by MyFatoorah — KNET · Apple Pay · Visa',
+    modeTest: 'MyFatoorah test environment', modeMock: 'Test mode — you will not be charged',
+    errName: 'Enter your name', errPhone: 'Phone number must be 8 digits', errArea: 'Choose your area', errReq: 'Required',
+    errGeneric: 'Something went wrong, please try again', errNet: 'Check your internet connection and try again',
+    steps: [['new', 'Order received'], ['preparing', 'Preparing'], ['out', 'Out for delivery'], ['delivered', 'Delivered']],
+    paidH: 'Thank you {name}! Your order is in', paidP: "We'll prepare your order and deliver it in the time you chose.",
+    failedH: 'Payment not completed', failedP: "The payment didn't go through and nothing was charged. You can try again.",
+    pendingH: 'Waiting for payment', pendingP: 'Complete the payment in the page that opened; this updates automatically.',
+    payAgain: 'Try paying again', status: 'Order status', cancelled: 'This order was cancelled', orderNo: 'Order no.',
+    whatsapp: 'Contact us on WhatsApp', waText: 'Question about order no. {n}', orderErr: "Couldn't load the order. Pull to refresh.",
+    payDown: "The payment gateway isn't responding, try again shortly", noOrders: 'No orders yet',
+    noOrdersP: 'Your orders from the app appear here so you can track them', order: 'Order', orderN: 'Order #{n}',
+    pay: { paid: 'Paid', pending: 'Awaiting payment', failed: 'Not paid' },
+    bSub: 'Pick {n} different items — price {p}', bDone: '✅ {n} items picked', bCount: 'Picked {n} of {max}', bClear: 'Clear selection',
+    bFill: '🎲 Fill the rest', bAdd: 'Add to cart — {p}', bLeft: '{n} more to pick', bundleAdded: 'Box added to cart ✓',
+    bTabs: { vg: 'Vegetables', kw: 'Kuwaiti', fr: 'Fruits', lv: 'Greens' },
+    loadErr: "Couldn't reach the store. Check your internet and try again.", retry: 'Try again',
+    back: 'Back', close: 'Close', inc: 'Increase', dec: 'Decrease', add: 'Add {name}', langBtn: 'ع', langName: 'العربية',
+    shopKw: 'Shop Kuwaiti vegetables',
+  },
+};
+
+const fill = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k]) : s);
+
+// Everything a screen needs for the current language
+export function useT() {
+  const { lang, data } = useStore();
+  const en = lang === 'en';
+  const dict = S[lang] || S.ar;
+  const slotIndex = s => (data?.slots || []).indexOf(s);
+  return {
+    lang, en,
+    t: (key, vars) => fill(dict[key] ?? key, vars),
+    d: dict,
+    num: n => Number(n).toLocaleString(en ? 'en-US' : 'ar-KW'),
+    kd: n => en
+      ? 'KD ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+      : Number(n).toLocaleString('ar-KW', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' د.ك',
+    pn: p => (en ? p.name_en : p.name) || p.name,          // product name
+    po: p => (en ? p.origin_en : p.origin) || '',          // product origin
+    cn: c => (en ? c.name_en : c.name) || c.name,          // category name
+    area: a => (en ? data?.areasEn?.[a] : a) || a,
+    gov: g => (en ? data?.govEn?.[g] : g) || g,
+    slot: s => (en ? data?.slotsEn?.[slotIndex(s)] : s) || s,
+    sep: en ? ', ' : '، ',
+    // icons that point "back"/"forward" swap with the reading direction
+    backIcon: en ? 'arrow-back' : 'arrow-forward',
+    nextIcon: en ? 'chevron-forward' : 'chevron-back',
+  };
+}
+
+// Native layout direction must match the language; switching it needs one reload.
+export async function applyDirection(lang) {
+  const rtl = lang !== 'en';
+  if (Platform.OS === 'web') {
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+      document.documentElement.setAttribute('lang', lang);
+    }
+    return;
+  }
+  if (I18nManager.isRTL !== rtl) {
+    I18nManager.allowRTL(rtl);
+    I18nManager.forceRTL(rtl);
+    try { await Updates.reloadAsync(); } catch (e) {
+      // during development (Expo Go + computer) fall back to the developer reload
+      try { DevSettings.reload(); } catch (e2) { /* applies on next launch */ }
+    }
+  }
+}

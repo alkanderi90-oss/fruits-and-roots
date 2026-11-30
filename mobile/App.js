@@ -8,7 +8,8 @@ import {
   useFonts, IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium,
   IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold,
 } from '@expo-google-fonts/ibm-plex-sans-arabic';
-import { C, T, ar } from './src/theme';
+import { C, T } from './src/theme';
+import { useT } from './src/i18n';
 import { StoreProvider, useStore } from './src/store';
 import { Button, Header } from './src/components';
 import Home from './src/screens/Home';
@@ -19,22 +20,11 @@ import Order from './src/screens/Order';
 import Orders from './src/screens/Orders';
 import Builder from './src/screens/Builder';
 
-// The web preview has no native RTL switch: set the document direction instead.
-if (Platform.OS === 'web' && typeof document !== 'undefined') {
-  document.documentElement.setAttribute('dir', 'rtl');
-  document.documentElement.setAttribute('lang', 'ar');
-}
-
-const TABS = [
-  ['home', 'الرئيسية', 'home'],
-  ['shop', 'المتجر', 'storefront'],
-  ['cart', 'السلة', 'basket'],
-  ['orders', 'طلباتي', 'receipt'],
-];
-const TITLES = { cart: 'سلتك', orders: 'طلباتي', checkout: 'إتمام الطلب', order: 'تفاصيل الطلب', shop: 'المتجر' };
+const TABS = [['home', 'home'], ['shop', 'storefront'], ['cart', 'basket'], ['orders', 'receipt']];
 
 function Main() {
-  const { data, error, refresh, totals } = useStore();
+  const { data, error, refresh, totals, ready } = useStore();
+  const { t, d, num } = useT();
   const [tab, setTab] = useState({ name: 'home', params: null });
   const [stack, setStack] = useState([]); // screens opened on top of the tabs
   const [toastMsg, setToastMsg] = useState('');
@@ -72,14 +62,14 @@ function Main() {
     return () => sub.remove();
   }, [go]);
 
-  if (!data) {
+  if (!data || !ready) {
     return (
       <View style={st.center}>
         {error ? (
           <>
             <T style={{ fontSize: 40 }}>📶</T>
-            <T w="b" style={{ fontSize: 17, textAlign: 'center' }}>{error}</T>
-            <Button title="حاول مرة ثانية" onPress={refresh} style={{ marginTop: 10 }} />
+            <T w="b" style={{ fontSize: 17, textAlign: 'center' }}>{t('loadErr')}</T>
+            <Button title={t('retry')} onPress={refresh} style={{ marginTop: 10 }} />
           </>
         ) : <ActivityIndicator size="large" color={C.green700} />}
       </View>
@@ -96,18 +86,18 @@ function Main() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.cream, overflow: 'hidden' }}>
-      {screen.name !== 'home' ? <Header title={TITLES[screen.name]} onBack={top ? back : null} /> : null}
+      {screen.name !== 'home' ? <Header title={d.titles[screen.name]} onBack={top ? back : null} /> : null}
       <View style={{ flex: 1 }}>{body}</View>
 
       {!top ? (
         <View style={[st.tabs, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-          {TABS.map(([name, label, icon]) => {
-            const on = tab.name === name;
+          {TABS.map(([name, icon]) => {
+            const on = tab.name === name, label = d.tabs[name];
             return (
               <Pressable key={name} onPress={() => go(name)} style={st.tabBtn} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}>
                 <View>
                   <Ionicons name={on ? icon : `${icon}-outline`} size={24} color={on ? C.green800 : C.muted} />
-                  {name === 'cart' && totals.count ? <View style={st.badge}><T w="b" style={{ color: C.white, fontSize: 11 }}>{ar(totals.count)}</T></View> : null}
+                  {name === 'cart' && totals.count ? <View style={st.badge}><T w="b" style={{ color: C.white, fontSize: 11 }}>{num(totals.count)}</T></View> : null}
                 </View>
                 <T w={on ? 'sb' : 'r'} style={{ fontSize: 11.5, color: on ? C.green800 : C.muted }}>{label}</T>
               </Pressable>

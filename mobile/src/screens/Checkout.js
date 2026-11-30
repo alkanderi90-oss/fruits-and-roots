@@ -3,7 +3,8 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, SectionLi
 import * as WebBrowser from 'expo-web-browser';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { C, T, F, kd, inputDir } from '../theme';
+import { C, T, F, inputDir } from '../theme';
+import { useT } from '../i18n';
 import { useStore } from '../store';
 import { api } from '../api';
 import { Button } from '../components';
@@ -13,6 +14,7 @@ const FIELDS = ['name', 'phone', 'area', 'block', 'street', 'avenue', 'house'];
 
 export default function Checkout({ go, replace }) {
   const { data, cart, totals, customer, saveCustomer, addOrder } = useStore();
+  const { t, en, kd, area: areaLabel, slot: slotLabel } = useT();
   const [f, setF] = useState(() => ({ ...Object.fromEntries(FIELDS.map(k => [k, customer[k] || ''])), notes: '', slot: data.slots[0] }));
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -21,24 +23,24 @@ export default function Checkout({ go, replace }) {
 
   const submit = async () => {
     const e = {};
-    if (f.name.trim().length < 2) e.name = 'اكتب الاسم';
-    if (!/^[4569]\d{7}$/.test(f.phone)) e.phone = 'رقم الهاتف لازم يكون ٨ أرقام';
-    if (!f.area) e.area = 'اختار المنطقة';
-    ['block', 'street', 'house'].forEach(k => { if (!f[k].trim()) e[k] = 'مطلوب'; });
+    if (f.name.trim().length < 2) e.name = t('errName');
+    if (!/^[4569]\d{7}$/.test(f.phone)) e.phone = t('errPhone');
+    if (!f.area) e.area = t('errArea');
+    ['block', 'street', 'house'].forEach(k => { if (!f[k].trim()) e[k] = t('errReq'); });
     setErrors(e);
     if (Object.keys(e).length) return;
 
     setBusy(true);
     try {
-      const r = await api.checkout({ ...f, cart });
-      if (!r.ok || !r.data?.ok) { setErrors(r.data?.errors || { payment: 'صار خطأ، حاول مرة ثانية' }); return; }
+      const r = await api.checkout({ ...f, cart, lang: en ? 'en' : 'ar' });
+      if (!r.ok || !r.data?.ok) { setErrors(r.data?.errors || { payment: t('errGeneric') }); return; }
       saveCustomer(Object.fromEntries(FIELDS.map(k => [k, f[k]])));
       addOrder({ publicId: r.data.publicId, total: r.data.total, createdAt: new Date().toISOString(), cart });
       registerForOrderUpdates(r.data.publicId);
       await WebBrowser.openBrowserAsync(r.data.url, { toolbarColor: C.green800, controlsColor: C.white });
       replace('order', { publicId: r.data.publicId, fromCheckout: true });
     } catch (err) {
-      setErrors({ payment: 'تأكد من اتصال الإنترنت وحاول مرة ثانية' });
+      setErrors({ payment: t('errNet') });
     } finally {
       setBusy(false);
     }
@@ -49,48 +51,48 @@ export default function Checkout({ go, replace }) {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.cream }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled">
-        <T w="b" style={st.h}>بياناتك</T>
-        <Field label="الاسم" error={errors.name}><Input value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" /></Field>
-        <Field label="رقم الهاتف" error={errors.phone}>
-          <View style={{ flexDirection: 'row-reverse', gap: 6 }}>
+        <T w="b" style={st.h}>{t('yourDetails')}</T>
+        <Field label={t('name')} error={errors.name}><Input en={en} value={f.name} onChangeText={set('name')} autoComplete="name" textContentType="name" /></Field>
+        <Field label={t('phone')} error={errors.phone}>
+          <View style={{ flexDirection: en ? 'row' : 'row-reverse', gap: 6 }}>
             <View style={st.prefix}><T w="sb">+965</T></View>
-            <Input value={f.phone} onChangeText={set('phone')} keyboardType="number-pad" placeholder="5xxxxxxx" style={{ flex: 1, textAlign: 'left', writingDirection: 'ltr' }} />
+            <Input en value={f.phone} onChangeText={set('phone')} keyboardType="number-pad" placeholder="5xxxxxxx" style={{ flex: 1, textAlign: 'left', writingDirection: 'ltr' }} />
           </View>
         </Field>
 
-        <T w="b" style={st.h}>عنوان التوصيل</T>
-        <Field label="المنطقة" error={errors.area}>
+        <T w="b" style={st.h}>{t('addressH')}</T>
+        <Field label={t('area')} error={errors.area}>
           <Pressable onPress={() => setAreaOpen(true)} style={[st.input, st.select]}>
-            <T style={{ color: f.area ? C.ink : C.muted }}>{f.area || 'اختار المنطقة'}</T>
+            <T style={{ color: f.area ? C.ink : C.muted }}>{f.area ? areaLabel(f.area) : t('chooseArea')}</T>
             <Ionicons name="chevron-down" size={18} color={C.muted} />
           </Pressable>
         </Field>
         <View style={st.two}>
-          <Field label="القطعة" error={errors.block} half><Input value={f.block} onChangeText={set('block')} /></Field>
-          <Field label="الشارع" error={errors.street} half><Input value={f.street} onChangeText={set('street')} /></Field>
-          <Field label="الجادة (اختياري)" half><Input value={f.avenue} onChangeText={set('avenue')} /></Field>
-          <Field label="المنزل / الشقة" error={errors.house} half><Input value={f.house} onChangeText={set('house')} /></Field>
+          <Field label={t('block')} error={errors.block} half><Input en={en} value={f.block} onChangeText={set('block')} /></Field>
+          <Field label={t('street')} error={errors.street} half><Input en={en} value={f.street} onChangeText={set('street')} /></Field>
+          <Field label={t('avenue')} half><Input en={en} value={f.avenue} onChangeText={set('avenue')} /></Field>
+          <Field label={t('house')} error={errors.house} half><Input en={en} value={f.house} onChangeText={set('house')} /></Field>
         </View>
 
-        <T w="b" style={st.h}>وقت التوصيل</T>
+        <T w="b" style={st.h}>{t('slotH')}</T>
         {data.slots.map(s => (
           <Pressable key={s} onPress={() => set('slot')(s)} style={[st.slot, f.slot === s && st.slotOn]} accessibilityRole="radio" accessibilityState={{ checked: f.slot === s }}>
             <View style={[st.radio, f.slot === s && st.radioOn]} />
-            <T>{s}</T>
+            <T>{slotLabel(s)}</T>
           </Pressable>
         ))}
 
-        <Field label="ملاحظات (اختياري)"><Input value={f.notes} onChangeText={set('notes')} multiline placeholder="مثلاً: اتصل قبل لا توصل" style={{ height: 80, paddingTop: 10, textAlignVertical: 'top' }} /></Field>
+        <Field label={t('notes')}><Input en={en} value={f.notes} onChangeText={set('notes')} multiline placeholder={t('notesPh')} style={{ height: 80, paddingTop: 10, textAlignVertical: 'top' }} /></Field>
       </ScrollView>
 
       <View style={st.foot}>
         {general ? <View style={st.err}><T style={{ color: C.red, fontSize: 14 }}>{general}</T></View> : null}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <T w="b" style={{ fontSize: 18 }}>الإجمالي</T><T w="b" style={{ fontSize: 18 }}>{kd(totals.total)}</T>
+          <T w="b" style={{ fontSize: 18 }}>{t('total')}</T><T w="b" style={{ fontSize: 18 }}>{kd(totals.total)}</T>
         </View>
-        <Button title="ادفع الحين 🔒" onPress={submit} loading={busy} />
+        <Button title={t('payNow')} onPress={submit} loading={busy} />
         <T style={{ color: C.muted, fontSize: 12, textAlign: 'center' }}>
-          {data.paymentMode === 'live' ? 'دفع آمن عن طريق MyFatoorah — كي نت · Apple Pay · فيزا' : data.paymentMode === 'test' ? 'بيئة اختبار MyFatoorah' : 'وضع التجربة — ما راح ينخصم أي مبلغ'}
+          {data.paymentMode === 'live' ? t('modeLive') : data.paymentMode === 'test' ? t('modeTest') : t('modeMock')}
         </T>
       </View>
 
@@ -109,25 +111,27 @@ function Field({ label, error, children, half }) {
   );
 }
 
-function Input({ style, ...rest }) {
-  return <TextInput placeholderTextColor={C.muted} {...rest} style={[st.input, inputDir, style]} />;
+function Input({ style, en, ...rest }) {
+  return <TextInput placeholderTextColor={C.muted} {...rest} style={[st.input, inputDir(en), style]} />;
 }
 
 function AreaPicker({ visible, areas, onClose, onPick }) {
   const [q, setQ] = useState('');
   const insets = useSafeAreaInsets();
+  const { t, en, area: label, gov: govLabel } = useT();
+  const term = q.trim().toLowerCase();
   const sections = useMemo(() => Object.entries(areas)
-    .map(([gov, list]) => ({ title: gov, data: list.filter(a => a.includes(q.trim())) }))
-    .filter(s => s.data.length), [areas, q]);
+    .map(([gov, list]) => ({ title: govLabel(gov), data: list.filter(a => a.includes(q.trim()) || label(a).toLowerCase().includes(term)) }))
+    .filter(s => s.data.length), [areas, q, en]);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: C.white, paddingBottom: insets.bottom }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 }}>
-          <T w="b" style={{ fontSize: 19, flex: 1 }}>اختار المنطقة</T>
-          <Pressable onPress={onClose} style={st.close} accessibilityLabel="إغلاق"><Ionicons name="close" size={22} color={C.ink} /></Pressable>
+          <T w="b" style={{ fontSize: 19, flex: 1 }}>{t('chooseArea')}</T>
+          <Pressable onPress={onClose} style={st.close} accessibilityLabel={t('close')}><Ionicons name="close" size={22} color={C.ink} /></Pressable>
         </View>
         <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-          <TextInput value={q} onChangeText={setQ} placeholder="دوّر على منطقتك…" placeholderTextColor={C.muted} style={[st.input, inputDir]} />
+          <TextInput value={q} onChangeText={setQ} placeholder={t('searchArea')} placeholderTextColor={C.muted} style={[st.input, inputDir(en)]} />
         </View>
         <SectionList
           sections={sections}
@@ -135,7 +139,7 @@ function AreaPicker({ visible, areas, onClose, onPick }) {
           keyboardShouldPersistTaps="handled"
           renderSectionHeader={({ section }) => <T w="b" style={st.gov}>{section.title}</T>}
           renderItem={({ item }) => (
-            <Pressable onPress={() => onPick(item)} style={({ pressed }) => [st.area, pressed && { backgroundColor: C.green50 }]}><T>{item}</T></Pressable>
+            <Pressable onPress={() => onPick(item)} style={({ pressed }) => [st.area, pressed && { backgroundColor: C.green50 }]}><T>{label(item)}</T></Pressable>
           )}
         />
       </View>

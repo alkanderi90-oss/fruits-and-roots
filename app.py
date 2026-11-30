@@ -17,6 +17,7 @@ from flask import (Flask, Response, abort, g, jsonify, redirect, render_template
 load_dotenv()
 
 import catalog  # noqa: E402
+import i18n  # noqa: E402
 import payments  # noqa: E402
 
 app = Flask(__name__)
@@ -28,6 +29,7 @@ DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "ord
 os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
 MAX_QTY = 50
 FULFILMENT = {"new": "جديد", "preparing": "قيد التجهيز", "out": "مع المندوب", "delivered": "تم التوصيل", "cancelled": "ملغي"}
+FULFILMENT_EN = {"new": "Received", "preparing": "Preparing", "out": "Out for delivery", "delivered": "Delivered", "cancelled": "Cancelled"}
 
 
 # ---------------- database ----------------
@@ -62,6 +64,8 @@ def init_db():
         cols = {r[1] for r in c.execute("PRAGMA table_info(orders)")}
         if "push_token" not in cols:
             c.execute("ALTER TABLE orders ADD COLUMN push_token TEXT")
+        if "lang" not in cols:
+            c.execute("ALTER TABLE orders ADD COLUMN lang TEXT NOT NULL DEFAULT 'ar'")
 
 
 init_db()
@@ -71,11 +75,43 @@ def base_url():
     return (os.environ.get("BASE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or request.host_url).rstrip("/")
 
 
-def kd(v) -> str:
-    return f"{Decimal(v):.3f} د.ك"
+def get_lang() -> str:
+    """Language for this visit: ?lang=… wins, then the saved cookie, then Arabic."""
+    q = request.args.get("lang")
+    if q in i18n.LANGS:
+        return q
+    c = request.cookies.get("lang")
+    return c if c in i18n.LANGS else "ar"
+
+
+@app.after_request
+def remember_lang(resp):
+    q = request.args.get("lang")
+    if q in i18n.LANGS:
+        resp.set_cookie("lang", q, max_age=365 * 24 * 3600, samesite="Lax")
+    return resp
+
+
+def kd(v, lang=None) -> str:
+    lang = lang or (get_lang() if request else "ar")
+    return f"KD {Decimal(v):.3f}" if lang == "en" else f"{Decimal(v):.3f} د.ك"
+
+
+def item_name(item, lang):
+    """Order line name in the page language (orders store the Arabic name)."""
+    p = catalog.PRODUCTS.get(item.get("id"))
+    return p["name_en"] if lang == "en" and p else item["name"]
+
+
+def item_choices(item, lang):
+    if lang == "en" and item.get("choice_ids"):
+        return [catalog.PRODUCTS[c]["name_en"] for c in item["choice_ids"] if c in catalog.PRODUCTS]
+    return item.get("choices") or []
 
 
 app.jinja_env.filters["kd"] = kd
+app.jinja_env.globals.update(item_name=item_name, item_choices=item_choices,
+                             area_en=lambda a: catalog.AREA_EN.get(a, a))
 
 
 @app.get("/healthz")
@@ -102,6 +138,7 @@ def api_store():
     cats = [{**c, "icon": f"{b}/static/cats/{c['icon']}.svg"} for c in catalog.CATEGORIES]
     return jsonify(
         products=products, categories=cats, areas=catalog.AREAS, slots=catalog.DELIVERY_SLOTS,
+        areasEn=catalog.AREA_EN, govEn=catalog.GOV_EN, slotsEn=catalog.SLOTS_EN,
         settings={"fee": float(catalog.DELIVERY_FEE), "freeOver": float(catalog.FREE_DELIVERY_OVER),
                   "minOrder": float(catalog.MIN_ORDER)},
         whatsapp=catalog.STORE_WHATSAPP, phone=catalog.STORE_PHONE, paymentMode=payments.mode(),
@@ -116,6 +153,10 @@ def _order_json(row):
         "subtotal": row["subtotal"], "delivery": row["delivery"], "total": row["total"],
         "paymentStatus": row["payment_status"], "fulfilment": row["fulfilment"],
         "fulfilmentLabel": FULFILMENT.get(row["fulfilment"], row["fulfilment"]),
+        "fulfilmentLabelEn": FULFILMENT_EN.get(row["fulfilment"], row["fulfilment"]),
+        "areaEn": catalog.AREA_EN.get(row["area"], row["area"]),
+        "slotEn": dict(zip(catalog.DELIVERY_SLOTS, catalog.SLOTS_EN)).get(row["slot"], row["slot"]),
+        "itemsEn": [{**i, "name": item_name(i, "en"), "choices": item_choices(i, "en")} for i in json.loads(row["items"])],
     }
 
 
@@ -163,10 +204,12 @@ def notify_order(row, status):
     token = row["push_token"]
     if not token or status not in ("preparing", "out", "delivered"):
         return
-    body = {"preparing": "طلبك قيد التجهيز 🧺", "out": "طلبك طلع مع المندوب 🚚", "delivered": "تم توصيل طلبك، بالعافية 🍏"}[status]
+    en = row["lang"] == "en"
+    body = ({"preparing": "Your order is being prepared 🧺", "out": "Your order is out for delivery 🚚", "delivered": "Your order was delivered, enjoy 🍏"}
+            if en else {"preparing": "طلبك قيد التجهيز 🧺", "out": "طلبك طلع مع المندوب 🚚", "delivered": "تم توصيل طلبك، بالعافية 🍏"})[status]
     try:
         requests.post("https://exp.host/--/api/v2/push/send", timeout=10, json={
-            "to": token, "title": f"طلب رقم #{row['id']}", "body": body,
+            "to": token, "title": f"Order #{row['id']}" if en else f"طلب رقم #{row['id']}", "body": body,
             "data": {"publicId": row["public_id"]}, "sound": "default",
         })
     except requests.RequestException as e:
@@ -176,13 +219,18 @@ def notify_order(row, status):
 # ---------------- storefront ----------------
 @app.get("/")
 def index():
+    lang = get_lang()
+    en = lang == "en"
     return render_template(
         "index.html",
-        products=catalog.public_products(),
-        categories=catalog.CATEGORIES,
+        lang=lang, t=i18n.S[lang], js_text=i18n.JS[lang],
+        products=catalog.localized_products(lang),
+        categories=[{**c, "name": c["name_en"]} if en else c for c in catalog.CATEGORIES],
         cdn=catalog.CDN,
-        areas=catalog.AREAS,
-        slots=catalog.DELIVERY_SLOTS,
+        # (label, [(value, label)]) — values stay Arabic so orders read the same for staff
+        areas=[(catalog.GOV_EN[g] if en else g, [(a, catalog.AREA_EN[a] if en else a) for a in lst])
+               for g, lst in catalog.AREAS.items()],
+        slots=list(zip(catalog.DELIVERY_SLOTS, catalog.SLOTS_EN if en else catalog.DELIVERY_SLOTS)),
         settings={
             "fee": float(catalog.DELIVERY_FEE),
             "freeOver": float(catalog.FREE_DELIVERY_OVER),
@@ -200,27 +248,32 @@ def _clean(s, n):
     return re.sub(r"\s+", " ", str(s or "")).strip()[:n]
 
 
-def _check_bundle(p, picked):
-    """Validate a customer-built bundle. Returns (choice names, error message)."""
+def _check_bundle(p, picked, E, en):
+    """Validate a customer-built bundle. Returns (choice names, choice ids, error message)."""
     rule = p["builder"]
+    pname = p["name_en"] if en else p["name"]
     ids = [x for x in picked.split(".") if x]
     if len(ids) != rule["pick"] or len(set(ids)) != len(ids):
-        return [], f"«{p['name']}» لازم تختار فيها {rule['pick']} صنف مختلف"
+        return [], [], E["bundle_n"].format(n=pname, k=rule["pick"])
     names = []
     for cid in ids:
         c = catalog.PRODUCTS.get(cid)
         if not c or c["cat"] not in rule["from"]:
-            return [], f"اختيار غير صحيح في «{p['name']}»"
+            return [], [], E["bundle_bad"].format(n=pname)
         if not c["in_stock"]:
-            return [], f"«{c['name']}» في {p['name']} غير متوفر حالياً، غيّره بصنف ثاني"
+            return [], [], E["bundle_out"].format(c=c["name_en"] if en else c["name"], n=pname)
+        # stored in Arabic with origin, for the staff who pack the order
         names.append(c["name"] + (f" ({c['origin']})" if c["origin"] and c["origin"] != "متعدد الدول" else ""))
-    return names, None
+    return names, ids, None
 
 
 @app.post("/api/checkout")
 def checkout():
     data = request.get_json(silent=True) or {}
     errors = {}
+    lang = data.get("lang") if data.get("lang") in i18n.LANGS else "ar"
+    en = lang == "en"
+    E = i18n.ERR[lang]
 
     # cart — recalculated from the server catalog, never from client prices
     items, subtotal = [], Decimal("0")
@@ -236,11 +289,11 @@ def checkout():
         if not p or qty < 1:
             continue
         if not p["in_stock"]:
-            errors["cart"] = f"«{p['name']}» غير متوفر حالياً"
+            errors["cart"] = E["out"].format(n=p["name_en"] if en else p["name"])
             continue
-        choices = []
+        choices, choice_ids = [], []
         if p["builder"]:
-            choices, err = _check_bundle(p, picked)
+            choices, choice_ids, err = _check_bundle(p, picked, E, en)
             if err:
                 errors["cart"] = err
                 continue
@@ -250,12 +303,13 @@ def checkout():
         line = {"id": pid, "name": p["name"], "qty": qty, "price": str(p["price"])}
         if choices:
             line["choices"] = choices
+            line["choice_ids"] = choice_ids
         items.append(line)
         subtotal += p["price"] * qty
     if not items:
-        errors["cart"] = errors.get("cart") or "السلة فاضية"
+        errors["cart"] = errors.get("cart") or E["empty"]
     elif subtotal < catalog.MIN_ORDER:
-        errors["cart"] = f"الحد الأدنى للطلب {kd(catalog.MIN_ORDER)}"
+        errors["cart"] = E["min"].format(v=kd(catalog.MIN_ORDER, lang))
 
     name = _clean(data.get("name"), 80)
     phone = re.sub(r"\D", "", str(data.get("phone") or ""))[-8:]
@@ -268,31 +322,34 @@ def checkout():
     notes = _clean(data.get("notes"), 300)
 
     if len(name) < 2:
-        errors["name"] = "اكتب الاسم"
+        errors["name"] = E["name"]
     if not PHONE_RE.match(phone):
-        errors["phone"] = "رقم الهاتف لازم يكون ٨ أرقام"
+        errors["phone"] = E["phone"]
     if area not in catalog.ALL_AREAS:
-        errors["area"] = "اختار المنطقة"
+        errors["area"] = E["area"]
     if not block:
-        errors["block"] = "مطلوب"
+        errors["block"] = E["req"]
     if not street:
-        errors["street"] = "مطلوب"
+        errors["street"] = E["req"]
     if not house:
-        errors["house"] = "مطلوب"
+        errors["house"] = E["req"]
     if slot not in catalog.DELIVERY_SLOTS:
-        errors["slot"] = "اختار وقت التوصيل"
+        errors["slot"] = E["slot"]
     if errors:
         return jsonify(ok=False, errors=errors), 400
 
     delivery = catalog.delivery_fee(subtotal)
     total = subtotal + delivery
-    address = f"قطعة {block}، شارع {street}" + (f"، جادة {avenue}" if avenue else "") + f"، منزل {house}"
+    if en:
+        address = f"Block {block}, Street {street}" + (f", Avenue {avenue}" if avenue else "") + f", House {house}"
+    else:
+        address = f"قطعة {block}، شارع {street}" + (f"، جادة {avenue}" if avenue else "") + f"، منزل {house}"
     order = {
         "public_id": secrets.token_urlsafe(10),
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "name": name, "phone": phone, "area": area, "address": address,
         "slot": slot, "notes": notes, "items": json.dumps(items, ensure_ascii=False),
-        "subtotal": str(subtotal), "delivery": str(delivery), "total": str(total),
+        "subtotal": str(subtotal), "delivery": str(delivery), "total": str(total), "lang": lang,
     }
     c = db()
     c.execute(f"INSERT INTO orders ({','.join(order)}) VALUES ({','.join('?' * len(order))})", list(order.values()))
@@ -304,7 +361,7 @@ def checkout():
         app.logger.error("Payment init failed for %s: %s", order["public_id"], e)
         c.execute("UPDATE orders SET payment_status='failed' WHERE public_id=?", (order["public_id"],))
         c.commit()
-        return jsonify(ok=False, errors={"payment": "صار خطأ بالاتصال ببوابة الدفع، حاول مرة ثانية"}), 502
+        return jsonify(ok=False, errors={"payment": E["payment"]}), 502
     return jsonify(ok=True, url=url, publicId=order["public_id"], total=order["total"])
 
 
@@ -350,7 +407,8 @@ def mock_pay(public_id):
                       ("paid" if ok else "failed", "MOCK-" + str(row["id"]), row["id"]))
             c.commit()
         return redirect(url_for("order_page", public_id=public_id))
-    return render_template("mock_pay.html", o=row)
+    lang = get_lang()
+    return render_template("mock_pay.html", o=row, lang=lang, t=i18n.ORDER[lang])
 
 
 @app.get("/order/<public_id>")
@@ -358,7 +416,10 @@ def order_page(public_id):
     row = db().execute("SELECT * FROM orders WHERE public_id=?", (public_id,)).fetchone()
     if not row:
         abort(404)
-    return render_template("order.html", o=row, items=json.loads(row["items"]), whatsapp=catalog.STORE_WHATSAPP)
+    lang = get_lang()
+    return render_template("order.html", o=row, items=json.loads(row["items"]), whatsapp=catalog.STORE_WHATSAPP,
+                           lang=lang, t=i18n.ORDER[lang],
+                           slot=dict(zip(catalog.DELIVERY_SLOTS, catalog.SLOTS_EN)).get(row["slot"], row["slot"]) if lang == "en" else row["slot"])
 
 
 @app.post("/api/retry/<public_id>")
@@ -423,7 +484,8 @@ def admin_update(oid):
 
 @app.errorhandler(404)
 def not_found(_):
-    return render_template("message.html", title="الصفحة مو موجودة", body="ارجع للمتجر وكمّل تسوقك."), 404
+    t = i18n.ORDER[get_lang()]
+    return render_template("message.html", title=t["nf_title"], body=t["nf_body"], lang=get_lang()), 404
 
 
 if __name__ == "__main__":

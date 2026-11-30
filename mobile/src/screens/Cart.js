@@ -1,15 +1,17 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
-import { C, T, kd } from '../theme';
+import { C, T } from '../theme';
+import { useT } from '../i18n';
 import { useStore, lineId, lineChoices } from '../store';
 import { Button, Stepper, Empty } from '../components';
 
 export default function Cart({ go }) {
   const { byId, cart, setQty, totals } = useStore();
   const { keys, sub, del, total, belowMin, settings } = totals;
+  const { t, kd, pn, sep } = useT();
 
   if (!keys.length) {
-    return <Empty title="سلتك فاضية" body="ابدأ بإضافة منتجاتك من المتجر" action={<Button title="تسوّق الحين" onPress={() => go('shop')} style={{ marginTop: 10 }} />} />;
+    return <Empty title={t('emptyCart')} body={t('emptyCartP')} action={<Button title={t('shopNow')} onPress={() => go('shop')} style={{ marginTop: 10 }} />} />;
   }
   const left = settings.freeOver - sub;
 
@@ -17,7 +19,7 @@ export default function Cart({ go }) {
     <View style={{ flex: 1, backgroundColor: C.cream }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
         <View style={st.progress}>
-          <T style={{ fontSize: 14 }}>{left > 0 ? <>باقي <T w="b" style={{ fontSize: 14 }}>{kd(left)}</T> وتحصل توصيل مجاني 🚚</> : '🎉 طلبك عليه توصيل مجاني'}</T>
+          <T style={{ fontSize: 14 }}>{left > 0 ? t('leftFree', { v: kd(left) }) : t('freeOk')}</T>
           <View style={st.bar}><View style={[st.barFill, { width: `${Math.min(100, (sub / settings.freeOver) * 100)}%` }]} /></View>
         </View>
 
@@ -28,9 +30,9 @@ export default function Cart({ go }) {
               <View key={k} style={[st.item, i > 0 && { borderTopWidth: 1, borderColor: C.line }]}>
                 <Image source={p.img} style={st.img} contentFit="cover" />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <T w="sb" style={{ fontSize: 14.5 }}>{p.name}</T>
+                  <T w="sb" style={{ fontSize: 14.5 }}>{pn(p)}</T>
                   <T style={{ color: C.muted, fontSize: 13 }}>{kd(p.price * cart[k])}</T>
-                  {ch.length ? <T style={{ color: C.muted, fontSize: 12, lineHeight: 18 }}>{ch.map(c => byId[c]?.name).join('، ')}</T> : null}
+                  {ch.length ? <T style={{ color: C.muted, fontSize: 12, lineHeight: 18 }}>{ch.map(c => byId[c] && pn(byId[c])).join(sep)}</T> : null}
                 </View>
                 <Stepper small qty={cart[k]} onInc={() => setQty(k, cart[k] + 1)} onDec={() => setQty(k, cart[k] - 1)} />
               </View>
@@ -40,11 +42,11 @@ export default function Cart({ go }) {
       </ScrollView>
 
       <View style={st.foot}>
-        <Row label="المجموع الفرعي" value={kd(sub)} />
-        <Row label="التوصيل" value={del ? kd(del) : 'مجاني'} />
-        <Row label="الإجمالي" value={kd(total)} bold />
-        {belowMin ? <T style={{ color: C.red, textAlign: 'center', fontSize: 13 }}>الحد الأدنى للطلب {kd(settings.minOrder)} — باقي {kd(settings.minOrder - sub)}</T> : null}
-        <Button title="متابعة الطلب" onPress={() => go('checkout')} disabled={belowMin} />
+        <Row label={t('subtotal')} value={kd(sub)} />
+        <Row label={t('delivery')} value={del ? kd(del) : t('free')} />
+        <Row label={t('total')} value={kd(total)} bold />
+        {belowMin ? <T style={{ color: C.red, textAlign: 'center', fontSize: 13 }}>{t('minWarn', { min: kd(settings.minOrder), left: kd(settings.minOrder - sub) })}</T> : null}
+        <Button title={t('continue')} onPress={() => go('checkout')} disabled={belowMin} />
       </View>
     </View>
   );

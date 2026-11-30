@@ -1,8 +1,15 @@
 // Storefront: product grid, search, cart drawer and checkout.
 // PRODUCTS, CATS, CDN and S (delivery settings) are injected by the page.
 const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
-const ar = n => n.toLocaleString('ar-KW');
-const kd = n => n.toLocaleString('ar-KW', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' د.ك';
+// LANG ('ar' | 'en') and L (this language's texts) come from the page
+const EN = LANG === 'en';
+const ar = n => n.toLocaleString(EN ? 'en-US' : 'ar-KW');
+const kd = n => EN
+  ? 'KD ' + n.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+  : n.toLocaleString('ar-KW', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' د.ك';
+// fill {placeholders} in a text: f('b_count', {n: 3})
+const f = (key, vars = {}) => L[key].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+const SEP = EN ? ', ' : '، ';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -26,7 +33,7 @@ for (const k of Object.keys(cart)) if (!validLine(k)) delete cart[k];
 // ---- static sections ----
 $('#catGrid').innerHTML = CATS.map(c => `<a class="cat" href="#shop" data-tab="${c.id}"><div class="ph-img"><img src="static/cats/${c.icon}.svg" alt="${esc(c.name)}"></div><b>${esc(c.name)}</b></a>`).join('');
 $('#fcats').innerHTML = CATS.map(c => `<li><a href="#shop" data-tab="${c.id}">${esc(c.name)}</a></li>`).join('');
-$('#tabs').innerHTML = `<button class="tab active" data-t="all">الكل</button>` + CATS.map(c => `<button class="tab" data-t="${c.id}">${esc(c.name)}</button>`).join('');
+$('#tabs').innerHTML = `<button class="tab active" data-t="all">${L.all}</button>` + CATS.map(c => `<button class="tab" data-t="${c.id}">${esc(c.name)}</button>`).join('');
 $('#kwPics').innerHTML = PRODUCTS.filter(p => p.cat === 'kw').slice(0, 6).map(p => `<img loading="lazy" src="${p.img}" alt="${esc(p.name)}">`).join('');
 
 function pickTab(id, scroll = true) {
@@ -38,27 +45,28 @@ function pickTab(id, scroll = true) {
 window.pickTab = pickTab;
 
 function control(p) {
-  if (!p.in_stock) return `<button class="add" disabled aria-label="غير متوفر">+</button>`;
-  if (p.builder) return `<button class="add build" data-build="${p.id}">اختر</button>`;
+  if (!p.in_stock) return `<button class="add" disabled aria-label="${L.out}">+</button>`;
+  if (p.builder) return `<button class="add build" data-build="${p.id}">${L.pick}</button>`;
   const q = cart[p.id] || 0;
   return q
-    ? `<div class="stepper"><button data-inc="${p.id}" aria-label="زيادة">+</button><span>${ar(q)}</span><button data-dec="${p.id}" aria-label="نقص">−</button></div>`
-    : `<button class="add" data-add="${p.id}" aria-label="أضف ${esc(p.name)}">+</button>`;
+    ? `<div class="stepper"><button data-inc="${p.id}" aria-label="${L.inc}">+</button><span>${ar(q)}</span><button data-dec="${p.id}" aria-label="${L.dec}">−</button></div>`
+    : `<button class="add" data-add="${p.id}" aria-label="${L.add} ${esc(p.name)}">+</button>`;
 }
 
 function renderGrid() {
-  const q = query.trim();
-  const list = PRODUCTS.filter(p => (active === 'all' || p.cat === active) && (!q || p.name.includes(q)));
-  $('#countTxt').textContent = ar(list.length) + ' منتج';
+  const q = query.trim().toLowerCase();
+  const hit = p => [p.name, p.name_en, p.name_ar].some(n => n && n.toLowerCase().includes(q));
+  const list = PRODUCTS.filter(p => (active === 'all' || p.cat === active) && (!q || hit(p)));
+  $('#countTxt').textContent = ar(list.length) + ' ' + L.products;
   $('#grid').innerHTML = list.length ? list.map(p => {
     const pct = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
-    const tag = !p.in_stock ? '<span class="tag out">غير متوفر</span>'
-      : pct ? `<span class="tag sale">خصم ${ar(pct)}٪</span>`
-      : p.origin === 'الكويت' ? '<span class="tag kw">🇰🇼 كويتي</span>' : '';
+    const tag = !p.in_stock ? `<span class="tag out">${L.out}</span>`
+      : pct ? `<span class="tag sale">${f('off', { n: ar(pct) })}</span>`
+      : p.origin_en === 'Kuwait' ? `<span class="tag kw">${L.kw_tag}</span>` : '';
     return `<article class="card"><div class="img"${p.builder ? ` data-build="${p.id}" style="cursor:pointer"` : ''}>${tag}<img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></div>
-      <div class="body"><h4>${esc(p.name)}</h4>${p.builder ? `<div class="origin build-hint">🧺 اختر ${ar(p.builder.pick)} صنف من الخضار والفواكه والورقيات</div>` : p.origin ? `<div class="origin">المنشأ: ${esc(p.origin)}</div>` : ''}
+      <div class="body"><h4>${esc(p.name)}</h4>${p.builder ? `<div class="origin build-hint">${f('pick_hint', { n: ar(p.builder.pick) })}</div>` : p.origin ? `<div class="origin">${L.origin}: ${esc(p.origin)}</div>` : ''}
       <div class="foot"><div class="price">${p.old ? `<span class="old">${kd(p.old)}</span>` : ''}${kd(p.price)}</div><div data-ctl="${p.id}">${control(p)}</div></div></div></article>`;
-  }).join('') : `<div class="empty">ما لقينا نتائج لـ «${esc(q)}» 🥲</div>`;
+  }).join('') : `<div class="empty">${f('no_results', { q: esc(query.trim()) })}</div>`;
 }
 
 function setQty(id, q) {
@@ -80,20 +88,20 @@ function renderCart() {
   const { ids, count, sub, del, total } = totals();
   $('#badge').textContent = ar(count); $('#badge').classList.toggle('show', count > 0);
   $('#mbar').classList.toggle('show', count > 0);
-  $('#mbarCount').textContent = ar(count) + ' منتجات'; $('#mbarTotal').textContent = kd(total);
+  $('#mbarCount').textContent = f('items_n', { n: ar(count) }); $('#mbarTotal').textContent = kd(total);
   $('#items').innerHTML = ids.length ? ids.map(id => {
     const p = lineProduct(id), ch = lineChoices(id);
-    const picks = ch.length ? `<small class="picks">${ch.map(c => esc(byId[c].name)).join('، ')}</small>` : '';
+    const picks = ch.length ? `<small class="picks">${ch.map(c => esc(byId[c].name)).join(SEP)}</small>` : '';
     return `<div class="item"><img src="${p.img}" alt=""><div class="t">${esc(p.name)}<span>${kd(p.price * cart[id])}</span>${picks}</div><div class="stepper"><button data-inc="${id}">+</button><span>${ar(cart[id])}</span><button data-dec="${id}">−</button></div></div>`;
-  }).join('') : `<div class="empty">سلتك فاضية 🧺<br>ابدأ بإضافة منتجاتك</div>`;
+  }).join('') : `<div class="empty">${L.empty_cart}</div>`;
   const left = S.freeOver - sub;
-  $('#prog').innerHTML = sub === 0 ? '🚚 توصيل مجاني للطلبات فوق ' + kd(S.freeOver)
-    : left > 0 ? `باقي <b>${kd(left)}</b> وتحصل توصيل مجاني 🚚<div class="bar"><i style="width:${sub / S.freeOver * 100}%"></i></div>`
-    : `🎉 طلبك عليه توصيل مجاني<div class="bar"><i style="width:100%"></i></div>`;
-  $('#sub').textContent = kd(sub); $('#del').textContent = del ? kd(del) : 'مجاني';
+  $('#prog').innerHTML = sub === 0 ? f('free_over', { v: kd(S.freeOver) })
+    : left > 0 ? `${f('left_free', { v: kd(left) })}<div class="bar"><i style="width:${sub / S.freeOver * 100}%"></i></div>`
+    : `${L.free_ok}<div class="bar"><i style="width:100%"></i></div>`;
+  $('#sub').textContent = kd(sub); $('#del').textContent = del ? kd(del) : L.free;
   $('#tot').textContent = kd(total); $('#tot2').textContent = kd(total);
   const belowMin = sub > 0 && sub < S.minOrder;
-  $('#minWarn').textContent = belowMin ? `الحد الأدنى للطلب ${kd(S.minOrder)} — باقي ${kd(S.minOrder - sub)}` : '';
+  $('#minWarn').textContent = belowMin ? f('min_warn', { min: kd(S.minOrder), left: kd(S.minOrder - sub) }) : '';
   $('#toCheckout').disabled = sub === 0 || belowMin;
   if (!ids.length) showView('vCart');
 }
@@ -104,7 +112,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-tab]'), tab = e.target.closest('.tab[data-t]'), c = e.target.closest('[data-close]');
   const b = e.target.closest('[data-build]');
   if (b) { openBuilder(b.dataset.build); return; }
-  if (a) { setQty(a.dataset.add, (cart[a.dataset.add] || 0) + 1); toast('انضاف للسلة ✓'); }
+  if (a) { setQty(a.dataset.add, (cart[a.dataset.add] || 0) + 1); toast(L.added); }
   if (i) setQty(i.dataset.inc, cart[i.dataset.inc] + 1);
   if (d) setQty(d.dataset.dec, cart[d.dataset.dec] - 1);
   if (t) { e.preventDefault(); pickTab(t.dataset.tab); }
@@ -158,38 +166,38 @@ form.addEventListener('submit', async e => {
   const data = Object.fromEntries(new FormData(form).entries());
   // quick client checks; the server validates everything again
   const errs = {};
-  if ((data.name || '').trim().length < 2) errs.name = 'اكتب الاسم';
-  if (!/^[4569]\d{7}$/.test(data.phone || '')) errs.phone = 'رقم الهاتف لازم يكون ٨ أرقام';
-  if (!data.area) errs.area = 'اختار المنطقة';
-  ['block', 'street', 'house'].forEach(k => { if (!(data[k] || '').trim()) errs[k] = 'مطلوب'; });
-  if (!data.slot) errs.slot = 'اختار وقت التوصيل';
+  if ((data.name || '').trim().length < 2) errs.name = L.err_name;
+  if (!/^[4569]\d{7}$/.test(data.phone || '')) errs.phone = L.err_phone;
+  if (!data.area) errs.area = L.err_area;
+  ['block', 'street', 'house'].forEach(k => { if (!(data[k] || '').trim()) errs[k] = L.err_req; });
+  if (!data.slot) errs.slot = L.err_slot;
   showErrors(errs);
   if (Object.keys(errs).length) return;
 
-  const btn = $('#payBtn'); btn.disabled = true; btn.textContent = 'جاري التحويل لصفحة الدفع…';
+  const btn = $('#payBtn'); btn.disabled = true; btn.textContent = L.redirecting;
   try {
-    const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, cart }) });
+    const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, cart, lang: LANG }) });
     const out = await res.json();
-    if (!out.ok) { showErrors(out.errors || { payment: 'صار خطأ، حاول مرة ثانية' }); return; }
+    if (!out.ok) { showErrors(out.errors || { payment: L.err_generic }); return; }
     const keep = {}; FIELDS.forEach(f => { if (f !== 'notes') keep[f] = data[f]; });
     localStorage.setItem('fr_customer', JSON.stringify(keep));
     localStorage.setItem('fr_pending_cart', JSON.stringify(cart));
     window.location.href = out.url;
   } catch (err) {
-    showErrors({ payment: 'تأكد من اتصال الإنترنت وحاول مرة ثانية' });
+    showErrors({ payment: L.err_net });
   } finally {
-    btn.disabled = false; btn.textContent = 'ادفع الحين 🔒';
+    btn.disabled = false; btn.textContent = L.pay_now;
   }
 });
 
 // ---- bundle builder ("pick 20 items") ----
-const BT = { vg: 'خضار', kw: 'خضروات كويتية', fr: 'فواكه', lv: 'ورقيات' };
+const BT = { vg: L.cat_vg, kw: L.cat_kw, fr: L.cat_fr, lv: L.cat_lv };
 let bp = null, chosen = new Set(), bTab = 'all';
 function openBuilder(id) {
   bp = byId[id]; chosen = new Set(); bTab = 'all';
   $('#bTitle').textContent = bp.name;
-  $('#bSub').textContent = `اختر ${ar(bp.builder.pick)} صنف مختلف — السعر ${kd(bp.price)}`;
-  $('#bTabs').innerHTML = `<button class="tab active" data-bt="all">الكل</button>` +
+  $('#bSub').textContent = f('b_sub', { n: ar(bp.builder.pick), p: kd(bp.price) });
+  $('#bTabs').innerHTML = `<button class="tab active" data-bt="all">${L.all}</button>` +
     bp.builder.from.map(c => `<button class="tab" data-bt="${c}">${BT[c] || c}</button>`).join('');
   renderBuilder();
   $('#builder').classList.add('open'); $('#bOverlay').classList.add('open');
@@ -208,10 +216,10 @@ function renderBuilder() {
     return `<button class="pick${on ? ' on' : ''}" data-pick="${p.id}" ${!on && full ? 'disabled' : ''} aria-pressed="${on}">
       <span class="chk">✓</span><img src="${p.img}" alt="" loading="lazy"><b>${esc(p.name)}</b>${p.origin ? `<small>${esc(p.origin)}</small>` : ''}</button>`;
   }).join('');
-  $('#bCount').innerHTML = full ? `✅ اخترت ${ar(max)} صنف` : `اخترت <b>${ar(n)}</b> من ${ar(max)}`;
+  $('#bCount').innerHTML = full ? f('b_done', { n: ar(max) }) : f('b_count', { n: ar(n), max: ar(max) });
   $('#bBar').style.width = (n / max * 100) + '%';
   $('#bAdd').disabled = !full;
-  $('#bAdd').textContent = full ? `أضف للسلة — ${kd(bp.price)}` : `باقي ${ar(max - n)} صنف`;
+  $('#bAdd').textContent = full ? f('b_add', { p: kd(bp.price) }) : f('b_left', { n: ar(max - n) });
   $('#bClear').hidden = n === 0;
 }
 $('#bTabs').addEventListener('click', e => {
@@ -231,7 +239,7 @@ $('#bClear').onclick = () => { chosen.clear(); renderBuilder(); };
 $('#bAdd').onclick = () => {
   if (chosen.size !== bp.builder.pick) return;
   const key = bp.id + '|' + [...chosen].sort().join('.');
-  setQty(key, (cart[key] || 0) + 1); closeBuilder(); toast('انضافت المجموعة للسلة ✓');
+  setQty(key, (cart[key] || 0) + 1); closeBuilder(); toast(L.bundle_added);
 };
 $('#bClose').onclick = closeBuilder; $('#bOverlay').onclick = closeBuilder;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBuilder(); });

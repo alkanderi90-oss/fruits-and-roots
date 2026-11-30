@@ -136,3 +136,89 @@ def public_products():
 
 def delivery_fee(subtotal: Decimal) -> Decimal:
     return Decimal("0") if subtotal >= FREE_DELIVERY_OVER else DELIVERY_FEE
+
+
+# ------------------------------------------------------------------ English
+NAME_EN = {
+    "fb1": "Celebration Fruit Platter", "fb2": "Al Deera Basket (3.5 kg)", "fb3": "Safinat Al Khair Basket",
+    "fb4": "The King's Basket (5.5 kg)", "fb5": "Al Mubarakiya Platter (19–20 kg)", "fb6": "Royal Hospitality Basket",
+    "pk1": "Build Your Own Box", "pk2": "Athlete's Box", "pk3": "Single Person Box", "pk4": "Fruit Box",
+    "pk5": "Fruit, Vegetable & Greens Box", "pk6": "Vegetable Box",
+    "pl1": "Pomegranate & Pomelo Cup – 150 g", "pl2": "Sliced Mango Cup", "pl3": "Cut Pineapple Cup",
+    "pl4": "Sliced Red Apple – 450 g", "pl5": "Fruit Lunch Box for Giveaways", "pl6": "Green Grapes Cup – 450 g",
+    "pl7": "Mini Fruit Hospitality Set", "pl8": "Cantaloupe Cup – 450 g", "pl9": "Pomegranate Cup",
+    "pl10": "Deluxe Mixed Fruit Platter with Cream", "pl11": "Pro Max Fruit Platter", "pl12": "Red Grapes Cup – 450 g",
+    "pl13": "Cut Watermelon – 500 g", "pl14": "Strawberries with Nutella Sauce",
+    "kw1": "Cherry Tomatoes", "kw2": "Cucumber Box 1.7 kg", "kw3": "Baby Cucumbers 250 g", "kw4": "Eggplant",
+    "kw5": "Fresh Kuwaiti Squash (approx. 1 kg)", "kw6": "Kuwaiti Green Chili", "kw7": "Kuwaiti Green Bell Pepper – 1 kg",
+    "kw8": "Okra", "kw9": "Kuwaiti Iceberg Lettuce",
+    "vg1": "Yellow Lemon – 1 kg", "vg2": "Broccoli", "vg3": "Brown Mushrooms", "vg4": "Carrots", "vg5": "Carrots 2.5 kg",
+    "vg6": "Cauliflower", "vg7": "Fresh Green Lime – 1 kg", "vg8": "White Cabbage",
+    "fr1": "Red Apples", "fr2": "Avocado", "fr3": "Avocado", "fr4": "Bananas", "fr5": "Bananas",
+    "fr6": "Blackberries 125 g", "fr7": "Blueberries 125 g", "fr8": "Coconut", "fr9": "Custard Apple (Ishta)",
+    "fr10": "Yemeni Mango (approx. 1 kg)", "fr11": "Sweet Apples", "fr12": "Golden Apples", "fr13": "Mixed Grapes",
+    "fr14": "Green Apples",
+    "lv1": "Dutch Basil – 100 g bunch", "lv2": "Purslane – 100 g bunch", "lv3": "Coriander – 100 g bunch",
+    "lv4": "Curry Leaves", "lv5": "Spring Onions – 150 g", "lv6": "Mint – 100 g bunch", "lv7": "Parsley – 100 g bunch",
+    "lv8": "Rocket (Arugula) – 100 g bunch", "lv9": "Rosemary 100 g", "lv10": "Thyme 100 g",
+    "dt1": "Royal Sukkari Rutab Dates – 1 kg",
+}
+ORIGIN_EN = {
+    "الكويت": "Kuwait", "متعدد الدول": "Various countries", "تركيا": "Turkey", "إسبانيا": "Spain", "سلطنة عمان": "Oman",
+    "الصين": "China", "السعودية": "Saudi Arabia", "الأردن": "Jordan", "فيتنام": "Vietnam", "لبنان": "Lebanon",
+    "كينيا": "Kenya", "الإكوادور": "Ecuador", "الفلبين": "Philippines", "هولندا": "Netherlands",
+    "جنوب أفريقيا": "South Africa", "الهند": "India", "اليمن": "Yemen", "إيطاليا": "Italy",
+}
+CAT_EN = {"fb": "Fruit Baskets", "pk": "Value Boxes", "pl": "Fruit Platters", "kw": "Kuwaiti Vegetables",
+          "vg": "Vegetables", "fr": "Fruits", "lv": "Leafy Greens & Herbs", "dt": "Dates"}
+GOV_EN = {"العاصمة": "Capital", "حولي": "Hawalli", "الفروانية": "Farwaniya", "مبارك الكبير": "Mubarak Al-Kabeer",
+          "الأحمدي": "Ahmadi", "الجهراء": "Jahra"}
+AREA_EN = {
+    "الكويت العاصمة": "Kuwait City", "الشرق": "Sharq", "القبلة": "Qibla", "الدسمة": "Dasma", "بنيد القار": "Bneid Al-Qar",
+    "الدعية": "Daiya", "المنصورية": "Mansouriya", "عبدالله السالم": "Abdullah Al-Salem", "النزهة": "Nuzha",
+    "الفيحاء": "Faiha", "الشامية": "Shamiya", "الروضة": "Rawda", "العديلية": "Adailiya", "الخالدية": "Khaldiya",
+    "كيفان": "Kaifan", "القادسية": "Qadsiya", "قرطبة": "Qurtuba", "السرة": "Surra", "اليرموك": "Yarmouk",
+    "الشويخ": "Shuwaikh", "غرناطة": "Granada", "الصليبيخات": "Sulaibikhat", "الدوحة": "Doha", "النهضة": "Nahda",
+    "جابر الأحمد": "Jaber Al-Ahmad", "القيروان": "Qairawan", "شمال غرب الصليبيخات": "North West Sulaibikhat",
+    "حولي": "Hawalli", "الشعب": "Shaab", "السالمية": "Salmiya", "الرميثية": "Rumaithiya", "الجابرية": "Jabriya",
+    "مشرف": "Mishref", "بيان": "Bayan", "البدع": "Bidaa", "سلوى": "Salwa", "النقرة": "Nugra",
+    "ميدان حولي": "Maidan Hawalli", "مبارك العبدالله": "Mubarak Al-Abdullah", "الزهراء": "Zahra",
+    "الصديق": "Siddiq", "حطين": "Hittin", "السلام": "Salam", "الشهداء": "Shuhada",
+    "الفروانية": "Farwaniya", "خيطان": "Khaitan", "الأندلس": "Andalus", "إشبيلية": "Ishbiliya", "الرابية": "Rabiya",
+    "العارضية": "Ardiya", "الرحاب": "Rehab", "العمرية": "Omariya", "الفردوس": "Firdous", "الضجيج": "Dhajeej",
+    "جليب الشيوخ": "Jleeb Al-Shuyoukh", "عبدالله المبارك": "Abdullah Al-Mubarak", "صباح الناصر": "Sabah Al-Nasser",
+    "الرقعي": "Riggae", "غرب عبدالله المبارك": "West Abdullah Al-Mubarak",
+    "مبارك الكبير": "Mubarak Al-Kabeer", "القرين": "Qurain", "القصور": "Qusour", "العدان": "Adan",
+    "صباح السالم": "Sabah Al-Salem", "المسيلة": "Messila", "أبو فطيرة": "Abu Fatira", "الفنيطيس": "Fnaitees",
+    "المسايل": "Masayel", "أبو الحصانية": "Abu Al-Hasaniya", "الفنطاس": "Fintas",
+    "الأحمدي": "Ahmadi", "الفحيحيل": "Fahaheel", "المنقف": "Mangaf", "أبو حليفة": "Abu Halifa", "الرقة": "Riqqa",
+    "هدية": "Hadiya", "الصباحية": "Sabahiya", "الظهر": "Dhaher", "العقيلة": "Egaila", "المهبولة": "Mahboula",
+    "جابر العلي": "Jaber Al-Ali", "فهد الأحمد": "Fahad Al-Ahmad", "الوفرة": "Wafra", "صباح الأحمد": "Sabah Al-Ahmad City",
+    "الخيران": "Khiran",
+    "الجهراء": "Jahra", "سعد العبدالله": "Saad Al-Abdullah", "القصر": "Qasr", "العيون": "Oyoun", "النعيم": "Naeem",
+    "الواحة": "Waha", "تيماء": "Taima", "النسيم": "Naseem", "الصليبية": "Sulaibiya", "أمغرة": "Amghara",
+    "المطلاع": "Mutlaa",
+}
+# Same order as DELIVERY_SLOTS — keep them in step when the times change
+SLOTS_EN = ["9 AM – 12 PM", "12 PM – 4 PM", "4 PM – 9 PM"]
+
+for _p in PRODUCTS.values():
+    _p["name_en"] = NAME_EN.get(_p["id"], _p["name"])
+    _p["origin_en"] = ORIGIN_EN.get(_p["origin"], _p["origin"])
+for _c in CATEGORIES:
+    _c["name_en"] = CAT_EN[_c["id"]]
+
+_missing = [a for a in ALL_AREAS if a not in AREA_EN] + [p for p in PRODUCTS if p not in NAME_EN]
+assert not _missing, f"missing English names: {_missing}"
+assert len(SLOTS_EN) == len(DELIVERY_SLOTS)
+
+
+def localized_products(lang):
+    """Products for the storefront in one language (name/origin swapped for English)."""
+    out = []
+    for p in public_products():
+        p = {**p, "name_ar": p["name"]}
+        if lang == "en":
+            p = {**p, "name": p["name_en"], "origin": p["origin_en"]}
+        out.append(p)
+    return out

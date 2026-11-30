@@ -342,3 +342,19 @@ footer a:hover{color:#fff}
 }
 .ord ol.choices{columns:2;font-size:13px;color:var(--muted);margin:4px 18px 6px 0;padding:0}
 .lines .picks{max-width:420px}
+
+/* ---------- English (left-to-right) layout ---------- */
+[dir=ltr] .search input{padding:0 18px 0 46px}
+[dir=ltr] .search svg{right:auto;left:16px}
+[dir=ltr] .badge{left:auto;right:-4px}
+[dir=ltr] .tag{right:auto;left:10px}
+[dir=ltr] .wa{left:auto;right:20px}
+[dir=ltr] .drawer{left:auto;right:0;transform:translateX(100%)}
+[dir=ltr] .drawer.open{transform:none}
+[dir=ltr] .pick .chk{right:auto;left:8px}
+[dir=ltr] .dir-arrow{transform:scaleX(-1)}
+[dir=ltr] .lines .picks, [dir=ltr] .picks{text-align:left}
+.lang{display:inline-grid;place-items:center;text-decoration:none;color:var(--ink)}
+.lang:hover{background:var(--green-50)}
+@media (max-width:640px){ .lang{display:inline-grid;padding:0 12px;height:42px;font-size:13px} }
+.lines div span:last-child{white-space:nowrap}

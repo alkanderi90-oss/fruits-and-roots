@@ -1,12 +1,12 @@
-{% set title = 'صفحة دفع تجريبية' %}{% include "_head.html" %}
+{% set title = t.mock_title %}{% include "_head.html" %}
 <div class="page"><div class="box">
-  <div class="mock-banner">🧪 صفحة دفع <b>تجريبية</b> — هذي تتبدل بصفحة MyFatoorah لما تحط مفتاح الـ API</div>
+  <div class="mock-banner">{{ t.mock_banner|safe }}</div>
   <div class="status-ic wait">💳</div>
-  <h1>ادفع {{ o.total|kd }}</h1>
-  <p class="sub">طلب رقم #{{ o.id }} — {{ o.name }}</p>
+  <h1>{{ t.mock_pay.format(v=o.total|kd) }}</h1>
+  <p class="sub">{{ t.mock_order.format(n=o.id, name=o.name) }}</p>
   <form method="post" class="actions">
-    <button class="btn btn-green" name="result" value="paid">✅ نجاح الدفع</button>
-    <button class="btn btn-outline" name="result" value="failed">❌ فشل الدفع</button>
+    <button class="btn btn-green" name="result" value="paid">{{ t.mock_ok }}</button>
+    <button class="btn btn-outline" name="result" value="failed">{{ t.mock_fail }}</button>
   </form>
 </div></div>
 </body></html>

@@ -16,9 +16,6 @@ export const F = {
   b: 'IBMPlexSansArabic_700Bold',
 };
 
-export const kd = n =>
-  Number(n).toLocaleString('ar-KW', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' د.ك';
-export const ar = n => Number(n).toLocaleString('ar-KW');
 
 // Text with the store font; w = r | m | sb | b
 export function T({ w = 'r', style, ...rest }) {
@@ -29,5 +26,7 @@ export const shadow = {
   shadowColor: '#10281a', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2,
 };
 
-// Arabic text inputs: right-aligned on web; native RTL layout already aligns to the right
-export const inputDir = Platform.OS === 'web' ? { textAlign: 'right', outlineStyle: 'none' } : { writingDirection: 'rtl' };
+// Text inputs follow the language: Arabic starts on the right, English on the left
+export const inputDir = en => Platform.OS === 'web'
+  ? { textAlign: en ? 'left' : 'right', outlineStyle: 'none' }
+  : { writingDirection: en ? 'ltr' : 'rtl' };  // native layout direction already aligns the text

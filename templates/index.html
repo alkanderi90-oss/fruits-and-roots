@@ -1,34 +1,36 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="{{ lang }}" dir="{{ t.dir }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فروتس اند روتس | توصيل خضار وفواكه طازجة في الكويت</title>
-<meta name="description" content="فروتس اند روتس – خضار وفواكه طازجة توصلك لين باب البيت في الكويت. خضروات كويتية، سلات فواكه، وأطباق ضيافة للمناسبات. اطلب أونلاين الحين!">
-<meta property="og:title" content="فروتس اند روتس – من المزرعة لبابك 🥬🍎">
-<meta property="og:description" content="اطلب خضارك وفواكهك الطازجة أونلاين، وتوصلك لين البيت. خضروات كويتية، سلات فواكه، وأطباق ضيافة للمناسبات.">
+<title>{{ t.title }}</title>
+<meta name="description" content="{{ t.meta_desc }}">
+<meta property="og:title" content="{{ t.og_title }}">
+<meta property="og:description" content="{{ t.meta_desc }}">
 <meta property="og:image" content="{{ url_for('static', filename='img/logo.jpg', _external=True) }}">
 <link rel="icon" href="{{ url_for('static', filename='img/logo.jpg', _external=True) }}">
+<link rel="alternate" hreflang="ar" href="{{ url_for('index', lang='ar', _external=True) }}">
+<link rel="alternate" hreflang="en" href="{{ url_for('index', lang='en', _external=True) }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-<div class="announce">🥬 مجموعة خضار كاملة بـ <b>١١.٩٠٠ د.ك</b> فقط — اطلبها الحين!</div>
+<div class="announce">{{ t.announce|safe }}</div>
 
 <header>
   <div class="wrap nav">
     <a href="#" class="brand">
-      <img src="/static/img/logo.jpg" alt="شعار فروتس اند روتس">
-      <div>فروتس اند روتس<small>تذوّق الفرق، تذوّق الطازج</small></div>
+      <img src="/static/img/logo.jpg" alt="{{ t.logo_alt }}">
+      <div>{{ t.brand }}<small>{{ t.tagline }}</small></div>
     </a>
     <label class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="دوّر على طماطم، مانجو، سلة فواكه…">
+      <input id="q" type="search" placeholder="{{ t.search_ph }}">
     </label>
-    <button class="lang">EN</button>
-    <button class="icon-btn" id="cartBtn" aria-label="السلة">
+    <a class="lang" href="?lang={{ 'ar' if lang == 'en' else 'en' }}" hreflang="{{ 'ar' if lang == 'en' else 'en' }}" aria-label="{{ t.other_lang_name }}">{{ t.other_lang }}</a>
+    <button class="icon-btn" id="cartBtn" aria-label="{{ t.cart }}">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
       <span class="badge" id="badge">0</span>
     </button>
@@ -40,58 +42,55 @@
   <div class="hero">
     <div class="hero-card">
       <div class="hero-content">
-        <div class="pill">🇰🇼 من مزارع الكويت لباب بيتك</div>
-        <h1>خضار وفواكه <span>طازجة</span><br>توصلك لين البيت</h1>
-        <p>اختار من عشرات الأصناف، سلات فواكه، وأطباق ضيافة جاهزة لمناسباتك.</p>
+        <div class="pill">{{ t.hero_pill }}</div>
+        <h1>{{ t.hero_h1|safe }}</h1>
+        <p>{{ t.hero_p }}</p>
         <div class="cta-row">
-          <a href="#shop" class="btn btn-primary">تسوّق الحين
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 6l-6 6 6 6"/></svg></a>
-          <a href="#offers" class="btn btn-ghost">شوف العروض</a>
+          <a href="#shop" class="btn btn-primary">{{ t.shop_now }}
+            <svg class="dir-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 6l-6 6 6 6"/></svg></a>
+          <a href="#offers" class="btn btn-ghost">{{ t.see_offers }}</a>
         </div>
       </div>
       <div class="collage">
-        <img src="/static/img/ebd7a7744ff4b18e4be2cd4453b2c669.jpg" alt="طبق فواكه مشكّلة">
-        <img src="/static/img/b91b778b62e95f6b4e82c8a1b5d90887.jpg" alt="خضروات كويتية">
-        <img src="/static/img/2e56ba234b35d0873de14ecfd7a195cf.jpg" alt="سلات فواكه">
+        <img src="/static/img/ebd7a7744ff4b18e4be2cd4453b2c669.jpg" alt="">
+        <img src="/static/img/b91b778b62e95f6b4e82c8a1b5d90887.jpg" alt="">
+        <img src="/static/img/2e56ba234b35d0873de14ecfd7a195cf.jpg" alt="">
       </div>
     </div>
     <div class="trust">
-      <div><div class="ic">🚚</div><div><b>توصيل سريع</b><span>لكل مناطق الكويت</span></div></div>
-      <div><div class="ic">🌱</div><div><b>طازج يومياً</b><span>خضروات كويتية محلية</span></div></div>
-      <div><div class="ic">💳</div><div><b>دفع آمن</b><span>كي نت · Apple Pay · فيزا</span></div></div>
-      <div><div class="ic">↩️</div><div><b>ضمان الجودة</b><span>استبدال إذا مو عاجبك</span></div></div>
+      {% for ic, h, p in t.trust %}<div><div class="ic">{{ ic }}</div><div><b>{{ h }}</b><span>{{ p }}</span></div></div>{% endfor %}
     </div>
   </div>
 
   <section id="cats">
-    <div class="sec-head"><div><h2>تسوّق حسب القسم</h2><p>كل اللي تحتاجه لمطبخك في مكان واحد</p></div></div>
+    <div class="sec-head"><div><h2>{{ t.cats_h }}</h2><p>{{ t.cats_p }}</p></div></div>
     <div class="cats" id="catGrid"></div>
   </section>
 
   <section id="offers">
-    <div class="sec-head"><div><h2>عروض وباقات التوفير</h2><p>وفّر أكثر مع باقاتنا الجاهزة</p></div></div>
+    <div class="sec-head"><div><h2>{{ t.offers_h }}</h2><p>{{ t.offers_p }}</p></div></div>
     <div class="offers">
       <div class="offer green">
         <div>
-          <h3>مجموعة الخضار الأسبوعية<br>بـ <span class="price-tag">١١.٩٠٠ د.ك</span></h3>
-          <p>كل الخضار الأساسية لبيتك في طلب واحد.</p>
-          <button class="btn btn-sm btn-white" data-add="pk6">أضف للسلة</button>
+          <h3>{{ t.veg_offer_h|safe }}</h3>
+          <p>{{ t.veg_offer_p }}</p>
+          <button class="btn btn-sm btn-white" data-add="pk6">{{ t.add_to_cart }}</button>
         </div>
-        <img src="/static/img/75201c003c940d98775dd5133419ea2c.jpg" alt="مجموعة الخضار">
+        <img src="/static/img/75201c003c940d98775dd5133419ea2c.jpg" alt="">
       </div>
       <div class="offer sand">
         <div>
-          <h3>صحن الأفراح<br><span style="color:var(--red)">خصم ٢٧٪</span></h3>
-          <p>للمناسبات والأعراس — ١١٠ د.ك بدل ١٥٠</p>
-          <button class="btn btn-sm btn-green" data-add="fb1">أضف للسلة</button>
+          <h3>{{ t.wed_offer_h|safe }}</h3>
+          <p>{{ t.wed_offer_p }}</p>
+          <button class="btn btn-sm btn-green" data-add="fb1">{{ t.add_to_cart }}</button>
         </div>
-        <img src="/static/img/9fc77f9d56bd313ea84f3c637a5e6a7f.jpg" alt="صحن الأفراح">
+        <img src="/static/img/9fc77f9d56bd313ea84f3c637a5e6a7f.jpg" alt="">
       </div>
     </div>
   </section>
 
   <section id="shop">
-    <div class="sec-head"><div><h2>المنتجات</h2><p id="countTxt"></p></div></div>
+    <div class="sec-head"><div><h2>{{ t.products_h }}</h2><p id="countTxt"></p></div></div>
     <div class="tabs-bar"><div class="tabs" id="tabs"></div></div>
     <div class="grid" id="grid"></div>
   </section>
@@ -99,27 +98,25 @@
   <section>
     <div class="feature">
       <div>
-        <div class="pill">🇰🇼 منتج محلي</div>
-        <h2>خضروات كويتية طازجة،<br>من المزرعة لسفرتك</h2>
-        <p>طماطم، خيار، باذنجان، بامية، وخس كويتي — نقطفها ونوصلها بنفس طزاجتها. ادعم المزارع الكويتي وتذوّق الفرق.</p>
-        <button class="btn btn-primary" onclick="pickTab('kw')">تسوّق الخضار الكويتية</button>
+        <div class="pill">{{ t.kw_pill }}</div>
+        <h2>{{ t.kw_h|safe }}</h2>
+        <p>{{ t.kw_p }}</p>
+        <button class="btn btn-primary" onclick="pickTab('kw')">{{ t.kw_btn }}</button>
       </div>
       <div class="pics" id="kwPics"></div>
     </div>
   </section>
 
   <section id="how">
-    <div class="sec-head"><div><h2>كيف تطلب؟</h2><p>ثلاث خطوات وطلبك عند الباب</p></div></div>
+    <div class="sec-head"><div><h2>{{ t.how_h }}</h2><p>{{ t.how_p }}</p></div></div>
     <div class="steps">
-      <div class="step"><div class="n">١</div><h3>اختار منتجاتك</h3><p>تصفح الأقسام أو دوّر على اللي تبيه وأضفه للسلة.</p></div>
-      <div class="step"><div class="n">٢</div><h3>حدد منطقتك والوقت</h3><p>اختار منطقتك ووقت التوصيل اللي يناسبك.</p></div>
-      <div class="step"><div class="n">٣</div><h3>ادفع واستلم</h3><p>ادفع بكي نت أو Apple Pay أو فيزا، ويوصلك طلبك طازج.</p></div>
+      {% for n, h, p in t.steps %}<div class="step"><div class="n">{{ n }}</div><h3>{{ h }}</h3><p>{{ p }}</p></div>{% endfor %}
     </div>
     <div class="delivery">
-      <div><span>رسوم التوصيل</span><b>١.٥٠٠ د.ك</b></div>
-      <div><span>توصيل مجاني فوق</span><b>٢٠ د.ك</b></div>
-      <div><span>الحد الأدنى للطلب</span><b>٤.٥٠٠ د.ك</b></div>
-      <div><span>أوقات التوصيل</span><b>{{ slots|length }} فترات يومياً</b></div>
+      <div><span>{{ t.fee }}</span><b>{{ settings.fee|kd }}</b></div>
+      <div><span>{{ t.free_over }}</span><b>{{ settings.freeOver|kd }}</b></div>
+      <div><span>{{ t.min_order }}</span><b>{{ settings.minOrder|kd }}</b></div>
+      <div><span>{{ t.times }}</span><b>{{ t.slots_daily.format(n=slots|length) }}</b></div>
     </div>
   </section>
 </main>
@@ -130,72 +127,73 @@
       <div>
         <div class="brand" style="color:#fff;margin-bottom:12px">
           <img src="/static/img/logo.jpg" alt="">
-          فروتس اند روتس
+          {{ t.brand }}
         </div>
-        <p style="font-size:15px;max-width:320px">خضار وفواكه طازجة توصلك لين البيت في الكويت. تذوّق الفرق، تذوّق الطازج.</p>
+        <p style="font-size:15px;max-width:320px">{{ t.footer_p }}</p>
         <div class="pay"><span>KNET</span><span>Apple Pay</span><span>VISA</span><span>Mastercard</span></div>
       </div>
-      <div><h4>الأقسام</h4><ul id="fcats"></ul></div>
-      <div><h4>معلومات</h4><ul><li><a href="#how">طريقة الطلب</a></li><li><a href="#how">التوصيل</a></li><li><a href="https://wa.me/{{ whatsapp }}">سياسة الإرجاع والاستبدال</a></li></ul></div>
-      <div><h4>تواصل معنا</h4><ul>
+      <div><h4>{{ t.f_cats }}</h4><ul id="fcats"></ul></div>
+      <div><h4>{{ t.f_info }}</h4><ul><li><a href="#how">{{ t.f_how }}</a></li><li><a href="#how">{{ t.f_delivery }}</a></li><li><a href="https://wa.me/{{ whatsapp }}">{{ t.f_returns }}</a></li></ul></div>
+      <div><h4>{{ t.f_contact }}</h4><ul>
         <li>📞 <a dir="ltr" href="tel:+96567747079">+965 6774 7079</a></li>
-        <li>📍 <a href="https://maps.google.com/?q=Shuwaikh+Industrial+Area+3+Block+D+Street+38" target="_blank" rel="noopener">الشويخ الصناعية ٣، قطعة D، شارع 38، قسيمة 33</a></li>
+        <li>📍 <a href="https://maps.google.com/?q=Shuwaikh+Industrial+Area+3+Block+D+Street+38" target="_blank" rel="noopener">{{ t.address }}</a></li>
+        <li>🌐 <a href="?lang={{ 'ar' if lang == 'en' else 'en' }}">{{ t.other_lang_name }}</a></li>
       </ul></div>
     </div>
-    <div class="copy">© ٢٠٢٦ فروتس اند روتس </div>
+    <div class="copy">{{ t.copy }}</div>
   </div>
 </footer>
 
-<a class="wa" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener" aria-label="واتساب">
+<a class="wa" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener" aria-label="{{ t.whatsapp }}">
   <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.4.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg>
 </a>
 
-<button class="mbar" id="mbar"><span id="mbarCount">٠ منتجات</span><span>عرض السلة ←</span><span id="mbarTotal"></span></button>
+<button class="mbar" id="mbar"><span id="mbarCount"></span><span>{{ t.view_cart }}</span><span id="mbarTotal"></span></button>
 
 <div class="overlay" id="overlay"></div>
-<aside class="drawer" id="drawer" aria-label="السلة">
+<aside class="drawer" id="drawer" aria-label="{{ t.cart }}">
   <!-- step 1: cart -->
   <div class="view on" id="vCart">
-    <div class="dh"><h3>سلتك</h3><button class="icon-btn" data-close aria-label="إغلاق">✕</button></div>
+    <div class="dh"><h3>{{ t.your_cart }}</h3><button class="icon-btn" data-close aria-label="{{ t.close }}">✕</button></div>
     <div class="progress" id="prog"></div>
     <div class="items" id="items"></div>
     <div class="df">
-      <div class="row"><span>المجموع الفرعي</span><span id="sub"></span></div>
-      <div class="row"><span>التوصيل</span><span id="del"></span></div>
-      <div class="row total"><span>الإجمالي</span><span id="tot"></span></div>
+      <div class="row"><span>{{ t.subtotal }}</span><span id="sub"></span></div>
+      <div class="row"><span>{{ t.delivery }}</span><span id="del"></span></div>
+      <div class="row total"><span>{{ t.total }}</span><span id="tot"></span></div>
       <div class="min-warn" id="minWarn"></div>
-      <button class="btn btn-primary checkout" id="toCheckout">متابعة الطلب</button>
+      <button class="btn btn-primary checkout" id="toCheckout">{{ t.continue }}</button>
     </div>
   </div>
   <!-- step 2: details + pay -->
   <form class="view" id="vForm" novalidate>
-    <div class="dh"><button type="button" class="back" id="backToCart">→ رجوع للسلة</button><button type="button" class="icon-btn" data-close aria-label="إغلاق">✕</button></div>
+    <div class="dh"><button type="button" class="back" id="backToCart">{{ t.back_to_cart }}</button><button type="button" class="icon-btn" data-close aria-label="{{ t.close }}">✕</button></div>
     <div class="form">
-      <h4>بياناتك</h4>
-      <div class="field" data-f="name"><label for="f-name">الاسم</label><input id="f-name" name="name" autocomplete="name" required><div class="msg"></div></div>
-      <div class="field" data-f="phone"><label for="f-phone">رقم الهاتف</label><div class="phone"><span>+965</span><input id="f-phone" name="phone" inputmode="numeric" maxlength="8" autocomplete="tel-national" placeholder="5xxxxxxx" required></div><div class="msg"></div></div>
-      <h4>عنوان التوصيل</h4>
-      <div class="field" data-f="area"><label for="f-area">المنطقة</label>
-        <select id="f-area" name="area" required><option value="">اختار المنطقة</option>
-          {% for gov, list in areas.items() %}<optgroup label="{{ gov }}">{% for a in list %}<option>{{ a }}</option>{% endfor %}</optgroup>{% endfor %}
+      <h4>{{ t.your_details }}</h4>
+      <div class="field" data-f="name"><label for="f-name">{{ t.name }}</label><input id="f-name" name="name" autocomplete="name" required><div class="msg"></div></div>
+      <div class="field" data-f="phone"><label for="f-phone">{{ t.phone }}</label><div class="phone"><span>+965</span><input id="f-phone" name="phone" inputmode="numeric" maxlength="8" autocomplete="tel-national" placeholder="5xxxxxxx" required></div><div class="msg"></div></div>
+      <h4>{{ t.address_h }}</h4>
+      <div class="field" data-f="area"><label for="f-area">{{ t.area }}</label>
+        <select id="f-area" name="area" required><option value="">{{ t.choose_area }}</option>
+          {% for gov, list in areas %}<optgroup label="{{ gov }}">{% for value, label in list %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</optgroup>{% endfor %}
         </select><div class="msg"></div></div>
       <div class="two">
-        <div class="field" data-f="block"><label for="f-block">القطعة</label><input id="f-block" name="block" required><div class="msg"></div></div>
-        <div class="field" data-f="street"><label for="f-street">الشارع</label><input id="f-street" name="street" required><div class="msg"></div></div>
-        <div class="field" data-f="avenue"><label for="f-avenue">الجادة (اختياري)</label><input id="f-avenue" name="avenue"><div class="msg"></div></div>
-        <div class="field" data-f="house"><label for="f-house">المنزل / الشقة</label><input id="f-house" name="house" required><div class="msg"></div></div>
+        <div class="field" data-f="block"><label for="f-block">{{ t.block }}</label><input id="f-block" name="block" required><div class="msg"></div></div>
+        <div class="field" data-f="street"><label for="f-street">{{ t.street }}</label><input id="f-street" name="street" required><div class="msg"></div></div>
+        <div class="field" data-f="avenue"><label for="f-avenue">{{ t.avenue }}</label><input id="f-avenue" name="avenue"><div class="msg"></div></div>
+        <div class="field" data-f="house"><label for="f-house">{{ t.house }}</label><input id="f-house" name="house" required><div class="msg"></div></div>
       </div>
-      <h4>وقت التوصيل</h4>
+      <h4>{{ t.slot_h }}</h4>
       <div class="field" data-f="slot"><div class="slots">
-        {% for s in slots %}<label><input type="radio" name="slot" value="{{ s }}" {% if loop.first %}checked{% endif %}> {{ s }}</label>{% endfor %}
+        {% for value, label in slots %}<label><input type="radio" name="slot" value="{{ value }}" {% if loop.first %}checked{% endif %}> {{ label }}</label>{% endfor %}
       </div><div class="msg"></div></div>
-      <div class="field" data-f="notes"><label for="f-notes">ملاحظات (اختياري)</label><textarea id="f-notes" name="notes" placeholder="مثلاً: اتصل قبل لا توصل"></textarea></div>
+      <div class="field" data-f="notes"><label for="f-notes">{{ t.notes }}</label><textarea id="f-notes" name="notes" placeholder="{{ t.notes_ph }}"></textarea></div>
     </div>
     <div class="form-err" id="formErr"></div>
     <div class="df">
-      <div class="row total"><span>الإجمالي</span><span id="tot2"></span></div>
-      <button class="btn btn-primary checkout" id="payBtn" type="submit">ادفع الحين 🔒</button>
-      <div class="demo-note">{% if payment_mode == 'mock' %}وضع التجربة — ما راح ينخصم أي مبلغ{% elif payment_mode == 'test' %}بيئة اختبار MyFatoorah — استخدم بطاقات الاختبار{% else %}دفع آمن عن طريق MyFatoorah — كي نت · Apple Pay · فيزا{% endif %}</div>
+      <div class="row total"><span>{{ t.total }}</span><span id="tot2"></span></div>
+      <button class="btn btn-primary checkout" id="payBtn" type="submit">{{ t.pay_now }}</button>
+      <div class="demo-note">{{ t['mode_' + payment_mode] }}</div>
     </div>
   </form>
 </aside>
@@ -203,14 +201,14 @@
 <div class="builder" id="builder" role="dialog" aria-modal="true" aria-labelledby="bTitle">
   <div class="bh">
     <div><h3 id="bTitle"></h3><p id="bSub"></p></div>
-    <button class="icon-btn" id="bClose" aria-label="إغلاق">✕</button>
+    <button class="icon-btn" id="bClose" aria-label="{{ t.close }}">✕</button>
   </div>
   <div class="tabs btabs" id="bTabs"></div>
   <div class="bgrid" id="bGrid"></div>
   <div class="bf">
-    <div class="bcount"><div class="bcount-row"><span id="bCount"></span><button type="button" class="link-btn" id="bClear">مسح الاختيار</button></div><div class="bar"><i id="bBar"></i></div></div>
+    <div class="bcount"><div class="bcount-row"><span id="bCount"></span><button type="button" class="link-btn" id="bClear">{{ t.clear_pick }}</button></div><div class="bar"><i id="bBar"></i></div></div>
     <div class="bactions">
-      <button type="button" class="btn btn-outline" id="bRandom">🎲 كمّل لي الباقي</button>
+      <button type="button" class="btn btn-outline" id="bRandom">{{ t.fill_rest }}</button>
       <button type="button" class="btn btn-primary" id="bAdd" disabled></button>
     </div>
   </div>
@@ -218,6 +216,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
+const LANG = {{ lang|tojson }};
+const L = {{ js_text|tojson }};
 const PRODUCTS = {{ products|tojson }};
 const CATS = {{ categories|tojson }};
 const CDN = {{ cdn|tojson }};

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { C, T, F, ar, inputDir } from '../theme';
+import { C, T, F, inputDir } from '../theme';
+import { useT } from '../i18n';
 import { useStore } from '../store';
 import { ProductCard, Empty } from '../components';
 
 export default function Shop({ params }) {
   const { data } = useStore();
+  const { t, en, num, cn } = useT();
   const [cat, setCat] = useState(params?.cat || 'all');
   const [q, setQ] = useState('');
   const input = useRef(null);
@@ -18,11 +20,12 @@ export default function Shop({ params }) {
   useEffect(() => { if (params?.focusSearch) setTimeout(() => input.current?.focus(), 250); }, [params?.focusSearch]);
 
   const list = useMemo(() => {
-    const term = q.trim();
-    return data.products.filter(p => (cat === 'all' || term || p.cat === cat) && (!term || p.name.includes(term)));
+    const term = q.trim().toLowerCase();
+    const hit = p => [p.name, p.name_en].some(n => n && n.toLowerCase().includes(term));
+    return data.products.filter(p => (cat === 'all' || term || p.cat === cat) && (!term || hit(p)));
   }, [data, cat, q]);
 
-  const tabs = [{ id: 'all', name: 'الكل' }, ...data.categories];
+  const tabs = [{ id: 'all', name: t('all'), name_en: t('all') }, ...data.categories];
 
   return (
     <View style={{ flex: 1, backgroundColor: C.cream }}>
@@ -30,14 +33,14 @@ export default function Shop({ params }) {
         <View style={st.search}>
           <Ionicons name="search" size={20} color={C.muted} />
           <TextInput
-            ref={input} value={q} onChangeText={setQ} placeholder="دوّر على منتج…" placeholderTextColor={C.muted}
-            style={[st.input, inputDir]} returnKeyType="search" clearButtonMode="while-editing" accessibilityLabel="بحث"
+            ref={input} value={q} onChangeText={setQ} placeholder={t('searchShort')} placeholderTextColor={C.muted}
+            style={[st.input, inputDir(en)]} returnKeyType="search" clearButtonMode="while-editing" accessibilityLabel={t('searchShort')}
           />
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
-          {tabs.map(t => (
-            <Pressable key={t.id} onPress={() => { setCat(t.id); setQ(''); }} style={[st.tab, cat === t.id && !q && st.tabOn]}>
-              <T w="m" style={{ fontSize: 14, color: cat === t.id && !q ? C.white : C.ink }}>{t.name}</T>
+          {tabs.map(tb => (
+            <Pressable key={tb.id} onPress={() => { setCat(tb.id); setQ(''); }} style={[st.tab, cat === tb.id && !q && st.tabOn]}>
+              <T w="m" style={{ fontSize: 14, color: cat === tb.id && !q ? C.white : C.ink }}>{cn(tb)}</T>
             </Pressable>
           ))}
         </ScrollView>
@@ -49,8 +52,8 @@ export default function Shop({ params }) {
         keyExtractor={p => p.id}
         contentContainerStyle={{ padding: 16, gap: 10 }}
         columnWrapperStyle={{ gap: 10 }}
-        ListHeaderComponent={<T style={{ color: C.muted, marginBottom: 2 }}>{ar(list.length)} منتج</T>}
-        ListEmptyComponent={<Empty icon="🥲" title="ما لقينا نتائج" body={`جرّب كلمة ثانية بدل «${q}»`} />}
+        ListHeaderComponent={<T style={{ color: C.muted, marginBottom: 2 }}>{t('products', { n: num(list.length) })}</T>}
+        ListEmptyComponent={<Empty icon="🥲" title={t('noResults')} body={t('tryOther', { q })} />}
         renderItem={({ item }) => <ProductCard p={item} width={cardW} />}
         keyboardShouldPersistTaps="handled"
       />

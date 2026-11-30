@@ -1,37 +1,37 @@
-{% set title = 'طلبك' %}{% include "_head.html" %}
+{% set title = t.title %}{% include "_head.html" %}
 <div class="page"><div class="box">
   {% if o.payment_status == 'paid' %}
     <div class="status-ic ok">✅</div>
-    <h1>شكراً {{ o.name }}! طلبك وصل</h1>
-    <p class="sub">انخصم المبلغ بنجاح، وبنجهز طلبك ونوصله لك في الوقت اللي اخترته.</p>
+    <h1>{{ t.paid_h.format(name=o.name) }}</h1>
+    <p class="sub">{{ t.paid_p }}</p>
   {% elif o.payment_status == 'failed' %}
     <div class="status-ic bad">⚠️</div>
-    <h1>ما تم الدفع</h1>
-    <p class="sub">العملية ما اكتملت وما انخصم شي. تقدر تحاول مرة ثانية.</p>
+    <h1>{{ t.failed_h }}</h1>
+    <p class="sub">{{ t.failed_p }}</p>
   {% else %}
     <div class="status-ic wait">⏳</div>
-    <h1>بانتظار الدفع</h1>
-    <p class="sub">طلبك محفوظ، كمّل الدفع عشان نبدأ نجهزه.</p>
+    <h1>{{ t.pending_h }}</h1>
+    <p class="sub">{{ t.pending_p }}</p>
   {% endif %}
 
   <div class="kv">
-    <span>رقم الطلب</span><b>#{{ o.id }}</b>
-    <span>العنوان</span><b>{{ o.area }} — {{ o.address }}</b>
-    <span>وقت التوصيل</span><b>{{ o.slot }}</b>
-    {% if o.notes %}<span>ملاحظات</span><b>{{ o.notes }}</b>{% endif %}
+    <span>{{ t.no }}</span><b>#{{ o.id }}</b>
+    <span>{{ t.addr }}</span><b>{{ area_en(o.area) if lang == 'en' else o.area }} — {{ o.address }}</b>
+    <span>{{ t.slot }}</span><b>{{ slot }}</b>
+    {% if o.notes %}<span>{{ t.notes }}</span><b>{{ o.notes }}</b>{% endif %}
   </div>
   <div class="lines">
-    {% for i in items %}<div><span>{{ i.name }} × {{ i.qty }}{% if i.choices %}<small class="picks">{{ i.choices|join("، ") }}</small>{% endif %}</span><span>{{ (i.price|float * i.qty)|kd }}</span></div>{% endfor %}
-    <div><span>التوصيل</span><span>{% if o.delivery|float == 0 %}مجاني{% else %}{{ o.delivery|kd }}{% endif %}</span></div>
-    <div class="tot"><span>الإجمالي</span><span>{{ o.total|kd }}</span></div>
+    {% for i in items %}<div><span>{{ item_name(i, lang) }} × {{ i.qty }}{% set ch = item_choices(i, lang) %}{% if ch %}<small class="picks">{{ ch|join(", " if lang == "en" else "، ") }}</small>{% endif %}</span><span>{{ (i.price|float * i.qty)|kd }}</span></div>{% endfor %}
+    <div><span>{{ t.delivery }}</span><span>{% if o.delivery|float == 0 %}{{ t.free }}{% else %}{{ o.delivery|kd }}{% endif %}</span></div>
+    <div class="tot"><span>{{ t.total }}</span><span>{{ o.total|kd }}</span></div>
   </div>
 
   <div class="actions">
     {% if o.payment_status != 'paid' %}
-      <form method="post" action="/api/retry/{{ o.public_id }}"><button class="btn btn-primary">حاول الدفع مرة ثانية</button></form>
+      <form method="post" action="/api/retry/{{ o.public_id }}"><button class="btn btn-primary">{{ t.retry }}</button></form>
     {% endif %}
-    <a class="btn btn-outline" href="https://wa.me/{{ whatsapp }}?text={{ ('استفسار عن طلب رقم ' ~ o.id)|urlencode }}" target="_blank" rel="noopener">تواصل بالواتساب</a>
-    <a class="btn btn-green" href="/">ارجع للمتجر</a>
+    <a class="btn btn-outline" href="https://wa.me/{{ whatsapp }}?text={{ t.wa_text.format(n=o.id)|urlencode }}" target="_blank" rel="noopener">{{ t.whatsapp }}</a>
+    <a class="btn btn-green" href="/">{{ t.back }}</a>
   </div>
 </div></div>
 {% if o.payment_status == 'paid' %}
