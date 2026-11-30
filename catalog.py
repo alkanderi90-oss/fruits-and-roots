@@ -63,7 +63,7 @@ def _load():
             # repeat: the same item may be picked more than once · min_total: least the box may cost
             p["options"].setdefault("repeat", False)
             p["options"]["min_total"] = Decimal(str(p["options"].get("min_total") or 0))
-            # percent off the box price (e.g. 5 = 5%); the minimum applies to the price before the discount
+            # percent off the box price (e.g. 5 = 5%); min_total is what the customer pays, after the discount
             p["options"]["discount_pct"] = Decimal(str(p["options"].get("discount_pct") or 0))
         out[p["id"]] = p
     return out

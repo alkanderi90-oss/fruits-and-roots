@@ -23,7 +23,7 @@ function parseKey(key) {
   return { p, sep: m[2] || '', variant, choices, raw: m[3] || '' };
 }
 const r3 = n => Math.round(n * 1000) / 1000;
-// a box's discount (e.g. 5%) comes off after adding up the picks; the box minimum is checked before it
+// a box's discount (e.g. 5%) comes off after adding up the picks; the box minimum is checked after it
 const applyDiscount = (p, price) => (p.options && p.options.discount_pct ? r3(price * (100 - p.options.discount_pct) / 100) : r3(price));
 function linePriceBefore(l) { return r3(l.p.price + l.choices.reduce((s, c) => s + c.price, 0)); }
 function linePrice(l) {
@@ -37,7 +37,7 @@ function validLine(key) {
   if (l.p.options) {
     const ids = l.raw.split('.').filter(Boolean), o = l.p.options;
     return l.sep === '|' && l.choices.length === ids.length && (o.repeat || new Set(ids).size === ids.length) &&
-      ids.length >= o.min && ids.length <= (o.max || 50) && linePriceBefore(l) >= (o.min_total || 0);
+      ids.length >= o.min && ids.length <= (o.max || 50) && linePrice(l) >= (o.min_total || 0);
   }
   return !l.sep;
 }
@@ -281,7 +281,7 @@ function builderPrice() { return applyDiscount(bp, builderPriceBefore()); }
 function renderBuilder() {
   const o = bp.options, n = pickCount(), max = o.max || (o.repeat ? 50 : o.choices.length), one = max === 1;
   const before = builderPriceBefore(), total = builderPrice(), minTotal = o.min_total || 0;
-  const full = n >= max, ok = n >= o.min && n <= max && before >= minTotal;
+  const full = n >= max, ok = n >= o.min && n <= max && total >= minTotal;
   const priceTxt = o.discount_pct && n ? `<s class="was">${kd(before)}</s> ${kd(total)} <span class="off">${f('off', { n: ar(o.discount_pct) })}</span>` : kd(total);
   $('#bGrid').className = 'bgrid blist';
   $('#bGrid').innerHTML = o.choices.map(c => {
@@ -297,11 +297,11 @@ function renderBuilder() {
   const count = one ? '' : (o.repeat && !o.max ? f('b_picked', { n: ar(n) }) : ok ? f('b_done', { n: ar(n) }) : f('b_count', { n: ar(n), max: ar(max) })) + ' · ';
   $('#bCount').innerHTML = count + f('b_total', { p: priceTxt });
   const goal = o.repeat ? o.min : max;
-  $('#bBar').style.width = Math.min(100, Math.max(n / goal, minTotal ? before / minTotal : 0) * 100) + '%';
+  $('#bBar').style.width = Math.min(100, Math.max(n / goal, minTotal ? total / minTotal : 0) * 100) + '%';
   $('#bAdd').disabled = !ok;
   $('#bAdd').textContent = ok ? f('b_add', { p: kd(total) })
     : n < o.min ? (one ? f('o_one', { t: o.title }) : f('b_min_left', { n: ar(o.min - n) }))
-    : f('b_need_total', { v: kd(minTotal), left: kd(minTotal - before) });
+    : f('b_need_total', { v: kd(minTotal), left: kd(minTotal - total) });
   $('#bClear').hidden = n === 0 || one;
   $('#bRandom').hidden = one;
 }
@@ -320,7 +320,7 @@ $('#bRandom').onclick = () => {
   const pool = o.choices.filter(c => o.repeat || !picks[c.id]).sort(() => Math.random() - .5);
   let i = 0;
   const cap = o.max || 50;
-  while ((pickCount() < o.min || builderPriceBefore() < minTotal) && pickCount() < cap && pool.length && i < 200) {
+  while ((pickCount() < o.min || builderPrice() < minTotal) && pickCount() < cap && pool.length && i < 200) {
     const c = pool[i % pool.length]; i++;
     if (!o.repeat && picks[c.id]) continue;
     picks[c.id] = (picks[c.id] || 0) + 1;

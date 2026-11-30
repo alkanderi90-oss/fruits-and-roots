@@ -21,7 +21,7 @@ export function parseKey(byId, key) {
   return { p, sep: m[2] || '', variant, choices, raw: m[3] || '' };
 }
 const r3 = n => Math.round(n * 1000) / 1000;
-// a box's discount (e.g. 5%) comes off after adding up the picks; its minimum is checked before it
+// a box's discount (e.g. 5%) comes off after adding up the picks; its minimum is checked after it
 export const applyDiscount = (p, price) => (p.options && p.options.discount_pct ? r3(price * (100 - p.options.discount_pct) / 100) : r3(price));
 export function linePriceBefore(l) { return r3(l.p.price + l.choices.reduce((s, c) => s + c.price, 0)); }
 export function linePrice(l) {
@@ -72,7 +72,7 @@ export function StoreProvider({ children }) {
     if (l.p.options) {
       const ids = l.raw.split('.').filter(Boolean), o = l.p.options;
       return l.sep === '|' && l.choices.length === ids.length && (o.repeat || new Set(ids).size === ids.length) &&
-        ids.length >= o.min && ids.length <= (o.max || 50) && linePriceBefore(l) >= (o.min_total || 0);
+        ids.length >= o.min && ids.length <= (o.max || 50) && linePrice(l) >= (o.min_total || 0);
     }
     return !l.sep;
   }, [byId]);

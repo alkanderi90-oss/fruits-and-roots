@@ -292,7 +292,7 @@ def _check_line(p, key_rest, sep, E, en):
             k = opt["min"] if opt["min"] == opt["max"] else (f'{opt["min"]}–{opt["max"]}' if opt["max"] else E["at_least"].format(n=opt["min"]))
             return None, [], E["bundle_n"].format(n=pname, k=k)
         chosen = [by[i] for i in ids]
-        if catalog.line_price_before_discount(p, chosen) < opt["min_total"]:
+        if catalog.line_price(p, None, chosen) < opt["min_total"]:  # the customer pays at least this, after the discount
             return None, [], E["box_min"].format(n=pname, v=kd(opt["min_total"], "en" if en else "ar"))
         return None, chosen, None
     if sep:

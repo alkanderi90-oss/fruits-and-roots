@@ -24,7 +24,7 @@ export default function Builder({ onAdded }) {
   const n = Object.values(picks).reduce((a, b) => a + b, 0);
   const before = Math.round((p.price + o.choices.reduce((s, c) => s + c.price * (picks[c.id] || 0), 0)) * 1000) / 1000;
   const total = applyDiscount(p, before);
-  const full = n >= max, ok = n >= o.min && n <= max && before >= minTotal;
+  const full = n >= max, ok = n >= o.min && n <= max && total >= minTotal;
   const off = o.discount_pct && n ? ` (${t('off', { n: num(o.discount_pct) })}${sep}${t('was', { p: kd(before) })})` : '';
   const subtitle = one ? t('oOne', { t: ot(o) })
     : o.repeat && o.max === o.min ? t('oExactRepeat', { n: num(o.min) })
@@ -41,9 +41,9 @@ export default function Builder({ onAdded }) {
   const fillRest = () => setPicks(s => {
     const next = { ...s };
     const count = () => Object.values(next).reduce((a, b) => a + b, 0);
-    const price = () => p.price + o.choices.reduce((acc, c) => acc + c.price * (next[c.id] || 0), 0);
+    const price = () => applyDiscount(p, p.price + o.choices.reduce((acc, c) => acc + c.price * (next[c.id] || 0), 0));
     const pool = o.choices.filter(c => o.repeat || !next[c.id]).sort(() => Math.random() - 0.5);
-    for (let i = 0; (count() < o.min || price() < minTotal) && count() < max && pool.length && i < 200; i++) {  // price() = before discount
+    for (let i = 0; (count() < o.min || price() < minTotal) && count() < max && pool.length && i < 200; i++) {  // price() = what the customer pays
       const c = pool[i % pool.length];
       if (!o.repeat && next[c.id]) continue;
       next[c.id] = (next[c.id] || 0) + 1;
@@ -59,8 +59,8 @@ export default function Builder({ onAdded }) {
   };
   const addLabel = ok ? t('bAdd', { p: kd(total) })
     : n < o.min ? (one ? subtitle : t('bMinLeft', { n: num(o.min - n) }))
-    : t('bNeedTotal', { v: kd(minTotal), left: kd(minTotal - before) });
-  const progress = Math.min(1, Math.max(n / (o.repeat ? o.min : max), minTotal ? before / minTotal : 0));
+    : t('bNeedTotal', { v: kd(minTotal), left: kd(minTotal - total) });
+  const progress = Math.min(1, Math.max(n / (o.repeat ? o.min : max), minTotal ? total / minTotal : 0));
 
   return (
     <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setBuilderFor(null)}>
