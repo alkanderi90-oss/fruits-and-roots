@@ -41,3 +41,4 @@ yarn-error.*
 /android
 
 .env
+expo-go-qr*.png

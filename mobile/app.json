@@ -35,6 +35,8 @@
       },
       "permissions": [
         "POST_NOTIFICATIONS",
+        "POST_NOTIFICATIONS",
+        "POST_NOTIFICATIONS",
         "POST_NOTIFICATIONS"
       ]
     },
@@ -64,15 +66,15 @@
       "supportsRTL": true,
       "forcesRTL": true,
       "eas": {
-        "projectId": "b4e7e559-cc54-48b1-b0ff-579ad7806d96"
+        "projectId": "b5b6991c-3c7c-4821-b0b6-41bbf54e787a"
       }
     },
-    "owner": "madawdol",
+    "owner": "madawdols-team",
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/b4e7e559-cc54-48b1-b0ff-579ad7806d96"
+      "url": "https://u.expo.dev/b5b6991c-3c7c-4821-b0b6-41bbf54e787a"
     }
   }
 }
