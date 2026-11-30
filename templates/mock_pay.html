@@ -1,0 +1,12 @@
+{% set title = 'صفحة دفع تجريبية' %}{% include "_head.html" %}
+<div class="page"><div class="box">
+  <div class="mock-banner">🧪 صفحة دفع <b>تجريبية</b> — هذي تتبدل بصفحة MyFatoorah لما تحط مفتاح الـ API</div>
+  <div class="status-ic wait">💳</div>
+  <h1>ادفع {{ o.total|kd }}</h1>
+  <p class="sub">طلب رقم #{{ o.id }} — {{ o.name }}</p>
+  <form method="post" class="actions">
+    <button class="btn btn-green" name="result" value="paid">✅ نجاح الدفع</button>
+    <button class="btn btn-outline" name="result" value="failed">❌ فشل الدفع</button>
+  </form>
+</div></div>
+</body></html>

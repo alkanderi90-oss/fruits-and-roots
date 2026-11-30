@@ -1,0 +1,231 @@
+<title>متجر فروتس اند روتس</title>
+<meta name="description" content="فروتس اند روتس – خضار وفواكه طازجة توصلك لين باب البيت في الكويت. خضروات كويتية، سلات فواكه، وأطباق ضيافة للمناسبات. اطلب أونلاين الحين!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/style.css">
+<script>document.documentElement.setAttribute('dir','rtl');document.documentElement.setAttribute('lang','ar');</script>
+<style>html,body{direction:rtl}</style>
+<div class="demo-strip" role="note">نسخة عرض للتصميم — تقدر تتصفح وتضيف للسلة، بس الطلب والدفع مو مفعّلين في هالنسخة</div>
+<style>
+.demo-strip{background:#fff6c9;color:#5c4a00;text-align:center;font-size:13px;padding:7px 16px;border-bottom:1px solid #ecd98a}
+</style>
+<div class="announce">🥬 مجموعة خضار كاملة بـ <b>١١.٩٠٠ د.ك</b> فقط — اطلبها الحين!</div>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="brand">
+      <img src="static/img/logo.jpg" alt="شعار فروتس اند روتس">
+      <div>فروتس اند روتس<small>تذوّق الفرق، تذوّق الطازج</small></div>
+    </a>
+    <label class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="دوّر على طماطم، مانجو، سلة فواكه…">
+    </label>
+    <button class="lang">EN</button>
+    <button class="icon-btn" id="cartBtn" aria-label="السلة">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="badge" id="badge">0</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div class="hero-card">
+      <div class="hero-content">
+        <div class="pill">🇰🇼 من مزارع الكويت لباب بيتك</div>
+        <h1>خضار وفواكه <span>طازجة</span><br>توصلك لين البيت</h1>
+        <p>اختار من عشرات الأصناف، سلات فواكه، وأطباق ضيافة جاهزة لمناسباتك.</p>
+        <div class="cta-row">
+          <a href="#shop" class="btn btn-primary">تسوّق الحين
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 6l-6 6 6 6"/></svg></a>
+          <a href="#offers" class="btn btn-ghost">شوف العروض</a>
+        </div>
+      </div>
+      <div class="collage">
+        <img src="static/img/ebd7a7744ff4b18e4be2cd4453b2c669.jpg" alt="طبق فواكه مشكّلة">
+        <img src="static/img/b91b778b62e95f6b4e82c8a1b5d90887.jpg" alt="خضروات كويتية">
+        <img src="static/img/2e56ba234b35d0873de14ecfd7a195cf.jpg" alt="سلات فواكه">
+      </div>
+    </div>
+    <div class="trust">
+      <div><div class="ic">🚚</div><div><b>توصيل سريع</b><span>لكل مناطق الكويت</span></div></div>
+      <div><div class="ic">🌱</div><div><b>طازج يومياً</b><span>خضروات كويتية محلية</span></div></div>
+      <div><div class="ic">💳</div><div><b>دفع آمن</b><span>كي نت · Apple Pay · فيزا</span></div></div>
+      <div><div class="ic">↩️</div><div><b>ضمان الجودة</b><span>استبدال إذا مو عاجبك</span></div></div>
+    </div>
+  </div>
+
+  <section id="cats">
+    <div class="sec-head"><div><h2>تسوّق حسب القسم</h2><p>كل اللي تحتاجه لمطبخك في مكان واحد</p></div></div>
+    <div class="cats" id="catGrid"></div>
+  </section>
+
+  <section id="offers">
+    <div class="sec-head"><div><h2>عروض وباقات التوفير</h2><p>وفّر أكثر مع باقاتنا الجاهزة</p></div></div>
+    <div class="offers">
+      <div class="offer green">
+        <div>
+          <h3>مجموعة الخضار الأسبوعية<br>بـ <span class="price-tag">١١.٩٠٠ د.ك</span></h3>
+          <p>كل الخضار الأساسية لبيتك في طلب واحد.</p>
+          <button class="btn btn-sm btn-white" data-add="pk6">أضف للسلة</button>
+        </div>
+        <img src="static/img/75201c003c940d98775dd5133419ea2c.jpg" alt="مجموعة الخضار">
+      </div>
+      <div class="offer sand">
+        <div>
+          <h3>صحن الأفراح<br><span style="color:var(--red)">خصم ٢٧٪</span></h3>
+          <p>للمناسبات والأعراس — ١١٠ د.ك بدل ١٥٠</p>
+          <button class="btn btn-sm btn-green" data-add="fb1">أضف للسلة</button>
+        </div>
+        <img src="static/img/9fc77f9d56bd313ea84f3c637a5e6a7f.jpg" alt="صحن الأفراح">
+      </div>
+    </div>
+  </section>
+
+  <section id="shop">
+    <div class="sec-head"><div><h2>المنتجات</h2><p id="countTxt"></p></div></div>
+    <div class="tabs-bar"><div class="tabs" id="tabs"></div></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section>
+    <div class="feature">
+      <div>
+        <div class="pill">🇰🇼 منتج محلي</div>
+        <h2>خضروات كويتية طازجة،<br>من المزرعة لسفرتك</h2>
+        <p>طماطم، خيار، باذنجان، بامية، وخس كويتي — نقطفها ونوصلها بنفس طزاجتها. ادعم المزارع الكويتي وتذوّق الفرق.</p>
+        <button class="btn btn-primary" onclick="pickTab('kw')">تسوّق الخضار الكويتية</button>
+      </div>
+      <div class="pics" id="kwPics"></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="sec-head"><div><h2>كيف تطلب؟</h2><p>ثلاث خطوات وطلبك عند الباب</p></div></div>
+    <div class="steps">
+      <div class="step"><div class="n">١</div><h3>اختار منتجاتك</h3><p>تصفح الأقسام أو دوّر على اللي تبيه وأضفه للسلة.</p></div>
+      <div class="step"><div class="n">٢</div><h3>حدد منطقتك والوقت</h3><p>اختار منطقتك ووقت التوصيل اللي يناسبك.</p></div>
+      <div class="step"><div class="n">٣</div><h3>ادفع واستلم</h3><p>ادفع بكي نت أو Apple Pay أو فيزا، ويوصلك طلبك طازج.</p></div>
+    </div>
+    <div class="delivery">
+      <div><span>رسوم التوصيل</span><b>١.٥٠٠ د.ك</b></div>
+      <div><span>توصيل مجاني فوق</span><b>٢٠ د.ك</b></div>
+      <div><span>الحد الأدنى للطلب</span><b>٤.٥٠٠ د.ك</b></div>
+      <div><span>أوقات التوصيل</span><b>3 فترات يومياً</b></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <div class="brand" style="color:#fff;margin-bottom:12px">
+          <img src="static/img/logo.jpg" alt="">
+          فروتس اند روتس
+        </div>
+        <p style="font-size:15px;max-width:320px">خضار وفواكه طازجة توصلك لين البيت في الكويت. تذوّق الفرق، تذوّق الطازج.</p>
+        <div class="pay"><span>KNET</span><span>Apple Pay</span><span>VISA</span><span>Mastercard</span></div>
+      </div>
+      <div><h4>الأقسام</h4><ul id="fcats"></ul></div>
+      <div><h4>معلومات</h4><ul><li><a href="#how">طريقة الطلب</a></li><li><a href="#how">التوصيل</a></li><li><a href="https://wa.me/96567747079">سياسة الإرجاع والاستبدال</a></li></ul></div>
+      <div><h4>تواصل معنا</h4><ul>
+        <li>📞 <a dir="ltr" href="tel:+96567747079">+965 6774 7079</a></li>
+        <li>📍 <a href="https://maps.google.com/?q=Shuwaikh+Industrial+Area+3+Block+D+Street+38" target="_blank" rel="noopener">الشويخ الصناعية ٣، قطعة D، شارع 38، قسيمة 33</a></li>
+      </ul></div>
+    </div>
+    <div class="copy">© ٢٠٢٦ فروتس اند روتس </div>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/96567747079" target="_blank" rel="noopener" aria-label="واتساب">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.4.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg>
+</a>
+
+<button class="mbar" id="mbar"><span id="mbarCount">٠ منتجات</span><span>عرض السلة ←</span><span id="mbarTotal"></span></button>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="السلة">
+  <!-- step 1: cart -->
+  <div class="view on" id="vCart">
+    <div class="dh"><h3>سلتك</h3><button class="icon-btn" data-close aria-label="إغلاق">✕</button></div>
+    <div class="progress" id="prog"></div>
+    <div class="items" id="items"></div>
+    <div class="df">
+      <div class="row"><span>المجموع الفرعي</span><span id="sub"></span></div>
+      <div class="row"><span>التوصيل</span><span id="del"></span></div>
+      <div class="row total"><span>الإجمالي</span><span id="tot"></span></div>
+      <div class="min-warn" id="minWarn"></div>
+      <button class="btn btn-primary checkout" id="toCheckout">متابعة الطلب</button>
+    </div>
+  </div>
+  <!-- step 2: details + pay -->
+  <form class="view" id="vForm" novalidate>
+    <div class="dh"><button type="button" class="back" id="backToCart">→ رجوع للسلة</button><button type="button" class="icon-btn" data-close aria-label="إغلاق">✕</button></div>
+    <div class="form">
+      <h4>بياناتك</h4>
+      <div class="field" data-f="name"><label for="f-name">الاسم</label><input id="f-name" name="name" autocomplete="name" required><div class="msg"></div></div>
+      <div class="field" data-f="phone"><label for="f-phone">رقم الهاتف</label><div class="phone"><span>+965</span><input id="f-phone" name="phone" inputmode="numeric" maxlength="8" autocomplete="tel-national" placeholder="5xxxxxxx" required></div><div class="msg"></div></div>
+      <h4>عنوان التوصيل</h4>
+      <div class="field" data-f="area"><label for="f-area">المنطقة</label>
+        <select id="f-area" name="area" required><option value="">اختار المنطقة</option>
+          <optgroup label="العاصمة"><option>الكويت العاصمة</option><option>الشرق</option><option>القبلة</option><option>الدسمة</option><option>بنيد القار</option><option>الدعية</option><option>المنصورية</option><option>عبدالله السالم</option><option>النزهة</option><option>الفيحاء</option><option>الشامية</option><option>الروضة</option><option>العديلية</option><option>الخالدية</option><option>كيفان</option><option>القادسية</option><option>قرطبة</option><option>السرة</option><option>اليرموك</option><option>الشويخ</option><option>غرناطة</option><option>الصليبيخات</option><option>الدوحة</option><option>النهضة</option><option>جابر الأحمد</option><option>القيروان</option><option>شمال غرب الصليبيخات</option></optgroup><optgroup label="حولي"><option>حولي</option><option>الشعب</option><option>السالمية</option><option>الرميثية</option><option>الجابرية</option><option>مشرف</option><option>بيان</option><option>البدع</option><option>سلوى</option><option>النقرة</option><option>ميدان حولي</option><option>مبارك العبدالله</option><option>الزهراء</option><option>الصديق</option><option>حطين</option><option>السلام</option><option>الشهداء</option></optgroup><optgroup label="الفروانية"><option>الفروانية</option><option>خيطان</option><option>الأندلس</option><option>إشبيلية</option><option>الرابية</option><option>العارضية</option><option>الرحاب</option><option>العمرية</option><option>الفردوس</option><option>الضجيج</option><option>جليب الشيوخ</option><option>عبدالله المبارك</option><option>صباح الناصر</option><option>الرقعي</option><option>غرب عبدالله المبارك</option></optgroup><optgroup label="مبارك الكبير"><option>مبارك الكبير</option><option>القرين</option><option>القصور</option><option>العدان</option><option>صباح السالم</option><option>المسيلة</option><option>أبو فطيرة</option><option>الفنيطيس</option><option>المسايل</option><option>أبو الحصانية</option><option>الفنطاس</option></optgroup><optgroup label="الأحمدي"><option>الأحمدي</option><option>الفحيحيل</option><option>المنقف</option><option>أبو حليفة</option><option>الرقة</option><option>هدية</option><option>الصباحية</option><option>الظهر</option><option>العقيلة</option><option>المهبولة</option><option>جابر العلي</option><option>فهد الأحمد</option><option>الوفرة</option><option>صباح الأحمد</option><option>الخيران</option></optgroup><optgroup label="الجهراء"><option>الجهراء</option><option>سعد العبدالله</option><option>القصر</option><option>العيون</option><option>النعيم</option><option>الواحة</option><option>تيماء</option><option>النسيم</option><option>الصليبية</option><option>أمغرة</option><option>جابر الأحمد</option><option>المطلاع</option></optgroup>
+        </select><div class="msg"></div></div>
+      <div class="two">
+        <div class="field" data-f="block"><label for="f-block">القطعة</label><input id="f-block" name="block" required><div class="msg"></div></div>
+        <div class="field" data-f="street"><label for="f-street">الشارع</label><input id="f-street" name="street" required><div class="msg"></div></div>
+        <div class="field" data-f="avenue"><label for="f-avenue">الجادة (اختياري)</label><input id="f-avenue" name="avenue"><div class="msg"></div></div>
+        <div class="field" data-f="house"><label for="f-house">المنزل / الشقة</label><input id="f-house" name="house" required><div class="msg"></div></div>
+      </div>
+      <h4>وقت التوصيل</h4>
+      <div class="field" data-f="slot"><div class="slots">
+        <label><input type="radio" name="slot" value="٩ صباحاً – ١٢ ظهراً" checked> ٩ صباحاً – ١٢ ظهراً</label><label><input type="radio" name="slot" value="١٢ ظهراً – ٤ عصراً" > ١٢ ظهراً – ٤ عصراً</label><label><input type="radio" name="slot" value="٤ عصراً – ٩ مساءً" > ٤ عصراً – ٩ مساءً</label>
+      </div><div class="msg"></div></div>
+      <div class="field" data-f="notes"><label for="f-notes">ملاحظات (اختياري)</label><textarea id="f-notes" name="notes" placeholder="مثلاً: اتصل قبل لا توصل"></textarea></div>
+    </div>
+    <div class="form-err" id="formErr"></div>
+    <div class="df">
+      <div class="row total"><span>الإجمالي</span><span id="tot2"></span></div>
+      <button class="btn btn-primary checkout" id="payBtn" type="submit">ادفع الحين 🔒</button>
+      <div class="demo-note">وضع التجربة — ما راح ينخصم أي مبلغ</div>
+    </div>
+  </form>
+</aside>
+<div class="overlay" id="bOverlay"></div>
+<div class="builder" id="builder" role="dialog" aria-modal="true" aria-labelledby="bTitle">
+  <div class="bh">
+    <div><h3 id="bTitle"></h3><p id="bSub"></p></div>
+    <button class="icon-btn" id="bClose" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="tabs btabs" id="bTabs"></div>
+  <div class="bgrid" id="bGrid"></div>
+  <div class="bf">
+    <div class="bcount"><div class="bcount-row"><span id="bCount"></span><button type="button" class="link-btn" id="bClear">مسح الاختيار</button></div><div class="bar"><i id="bBar"></i></div></div>
+    <div class="bactions">
+      <button type="button" class="btn btn-outline" id="bRandom">🎲 كمّل لي الباقي</button>
+      <button type="button" class="btn btn-primary" id="bAdd" disabled></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PRODUCTS = [{"builder": null, "cat": "fb", "id": "fb1", "img": "static/img/9fc77f9d56bd313ea84f3c637a5e6a7f.jpg", "in_stock": true, "name": "\u0635\u062d\u0646 \u0627\u0644\u0623\u0641\u0631\u0627\u062d", "old": 150.0, "origin": "", "price": 110.0}, {"builder": null, "cat": "fb", "id": "fb2", "img": "static/img/c6dbca036f64d357dbe32232a146bd38.jpg", "in_stock": true, "name": "\u0633\u0644\u0629 \u0627\u0644\u062f\u064a\u0631\u0629 (3.5 \u0643\u064a\u0644\u0648)", "old": 0.0, "origin": "", "price": 4.9}, {"builder": null, "cat": "fb", "id": "fb3", "img": "static/img/6139c66f6ed7c0e05904343445a7741f.jpg", "in_stock": true, "name": "\u0633\u0644\u0629 \u0633\u0641\u064a\u0646\u0629 \u0627\u0644\u062e\u064a\u0631", "old": 0.0, "origin": "", "price": 12.9}, {"builder": null, "cat": "fb", "id": "fb4", "img": "static/img/6612b95a1c4908c07a338fecf9bdc644.jpg", "in_stock": true, "name": "\u0633\u0644\u0629 \u0627\u0644\u0645\u0644\u0643 (5.5 \u0643\u064a\u0644\u0648)", "old": 0.0, "origin": "", "price": 7.99}, {"builder": null, "cat": "fb", "id": "fb5", "img": "static/img/09a767aaacf27a400bf32b60006ae506.jpg", "in_stock": true, "name": "\u0635\u062d\u0646 \u0627\u0644\u0645\u0628\u0627\u0631\u0643\u064a\u0629 (19\u201320 \u0643\u064a\u0644\u0648)", "old": 35.0, "origin": "", "price": 28.0}, {"builder": null, "cat": "fb", "id": "fb6", "img": "static/img/4da82c0cebe3b2fa0fb9182ba996b74b.jpg", "in_stock": true, "name": "\u0633\u0644\u0629 \u0627\u0644\u0636\u064a\u0627\u0641\u0629 \u0627\u0644\u0645\u0644\u0643\u064a\u0629", "old": 0.0, "origin": "\u0645\u062a\u0639\u062f\u062f \u0627\u0644\u062f\u0648\u0644", "price": 15.99}, {"builder": {"from": ["vg", "kw", "fr", "lv"], "pick": 20}, "cat": "pk", "id": "pk1", "img": "static/img/d225bf3a9fb1df125054073c59cac3e1.jpg", "in_stock": true, "name": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0645\u062e\u0635\u0635\u0629 \u0645\u0646 \u0627\u062e\u062a\u064a\u0627\u0631\u0643", "old": 0.0, "origin": "\u0645\u062a\u0639\u062f\u062f \u0627\u0644\u062f\u0648\u0644", "price": 14.99}, {"builder": null, "cat": "pk", "id": "pk2", "img": "static/img/a2008ff2cf392f04beccef3dc9d1d45b.jpg", "in_stock": true, "name": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0627\u0644\u0631\u064a\u0627\u0636\u064a\u064a\u0646", "old": 0.0, "origin": "\u0645\u062a\u0639\u062f\u062f \u0627\u0644\u062f\u0648\u0644", "price": 8.9}, {"builder": null, "cat": "pk", "id": "pk3", "img": "static/img/1f308bbfe1fde1d139be85e211d7592c.jpg", "in_stock": true, "name": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0627\u0644\u0634\u062e\u0635 \u0627\u0644\u0648\u0627\u062d\u062f", "old": 0.0, "origin": "\u0645\u062a\u0639\u062f\u062f \u0627\u0644\u062f\u0648\u0644", "price": 6.9}, {"builder": null, "cat": "pk", "id": "pk4", "img": "static/img/66bfc3afe600d8514ad56d42aa5e3261.jpg", "in_stock": true, "name": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0627\u0644\u0641\u0648\u0627\u0643\u0647", "old": 0.0, "origin": "\u0645\u062a\u0639\u062f\u062f \u0627\u0644\u062f\u0648\u0644", "price": 11.9}, {"builder": null, "cat": "pk", "id": "pk5", "img": "static/img/569aa6e5949e1f7426233e4e6b4a11ef.jpg", "in_stock": true, "name": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0627\u0644\u0641\u0648\u0627\u0643\u0647 \u0648\u0627\u0644\u062e\u0636\u0627\u0631 \u0648\u0627\u0644\u0648\u0631\u0642\u064a\u0627\u062a", "old": 0.0, "origin": "\u0645\u062a\u0639\u062f\u062f \u0627\u0644\u062f\u0648\u0644", "price": 17.9}, {"builder": null, "cat": "pk", "id": "pk6", "img": "static/img/75201c003c940d98775dd5133419ea2c.jpg", "in_stock": true, "name": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0627\u0644\u062e\u0636\u0627\u0631", "old": 0.0, "origin": "\u0645\u062a\u0639\u062f\u062f \u0627\u0644\u062f\u0648\u0644", "price": 11.9}, {"builder": null, "cat": "pl", "id": "pl1", "img": "static/img/edf85b7cb3fb4ef72ed019d1c7a4bc13.jpg", "in_stock": true, "name": "\u0637\u0628\u0642 \u0631\u0645\u0627\u0646 \u0648\u0628\u0648\u0645\u064a\u0644\u0648 \u2013 150 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "", "price": 1.1}, {"builder": null, "cat": "pl", "id": "pl2", "img": "static/img/9712102771af04357a31365376abe02b.jpg", "in_stock": true, "name": "\u0637\u0628\u0642 \u0645\u0627\u0646\u062c\u0648 \u0645\u0642\u0637\u0651\u0639\u0629", "old": 0.0, "origin": "", "price": 2.5}, {"builder": null, "cat": "pl", "id": "pl3", "img": "static/img/52a59dc48807cbd2949ebcaa6d9f1ba1.jpg", "in_stock": true, "name": "\u0637\u0628\u0642 \u0623\u0646\u0627\u0646\u0627\u0633 \u0645\u0642\u0637\u0651\u0639", "old": 0.0, "origin": "", "price": 3.5}, {"builder": null, "cat": "pl", "id": "pl4", "img": "static/img/4299e952e6fb818f0fc91254c232a7b3.jpg", "in_stock": true, "name": "\u0637\u0628\u0642 \u062a\u0641\u0627\u062d \u0623\u062d\u0645\u0631 \u0645\u0642\u0637\u0651\u0639 \u2013 450 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "", "price": 1.99}, {"builder": null, "cat": "pl", "id": "pl5", "img": "static/img/0fc95d72c1ce887ce59e483c9a7e3051.jpg", "in_stock": true, "name": "\u0644\u0627\u0646\u0634 \u0628\u0648\u0643\u0633 \u0641\u0648\u0627\u0643\u0647 \u0644\u0644\u062a\u0648\u0632\u064a\u0639\u0627\u062a", "old": 0.0, "origin": "", "price": 0.95}, {"builder": null, "cat": "pl", "id": "pl6", "img": "static/img/5df808f50006674e0cc41bc480be011f.jpg", "in_stock": true, "name": "\u0637\u0628\u0642 \u0639\u0646\u0628 \u0623\u062e\u0636\u0631 \u2013 450 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "", "price": 2.25}, {"builder": null, "cat": "pl", "id": "pl7", "img": "static/img/90c1cc33b63cbcf33c07a603e2502dfb.jpg", "in_stock": true, "name": "\u0645\u064a\u0646\u064a \u0636\u064a\u0627\u0641\u0629 \u0641\u0627\u0643\u0647\u0629 \u0635\u063a\u064a\u0631\u0629", "old": 0.0, "origin": "", "price": 7.9}, {"builder": null, "cat": "pl", "id": "pl8", "img": "static/img/34d910493ec5b7d99315ae7850c4b8b1.jpg", "in_stock": true, "name": "\u0637\u0628\u0642 \u0634\u0645\u0627\u0645 \u2013 450 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "", "price": 1.5}, {"builder": null, "cat": "pl", "id": "pl9", "img": "static/img/4e40392524f2ccb6f4b3e42932e75e17.jpg", "in_stock": true, "name": "\u0637\u0628\u0642 \u0631\u0645\u0627\u0646", "old": 0.0, "origin": "", "price": 2.5}, {"builder": null, "cat": "pl", "id": "pl10", "img": "static/img/ebd7a7744ff4b18e4be2cd4453b2c669.jpg", "in_stock": true, "name": "\u0637\u0628\u0642 \u0641\u0648\u0627\u0643\u0647 \u0645\u0634\u0643\u0651\u0644\u0629 \u0641\u0627\u062e\u0631 \u0645\u0639 \u0627\u0644\u0642\u0634\u0637\u0629", "old": 0.0, "origin": "", "price": 9.9}, {"builder": null, "cat": "pl", "id": "pl11", "img": "static/img/3a4b8fec7bbdc5b2517f4efd715a9e4b.jpg", "in_stock": true, "name": "\u064a\u0631\u0648 \u0645\u0627\u0643\u0633 \u0641\u0631\u0648\u062a\u0633 \u0628\u0644\u0627\u062a\u0631", "old": 0.0, "origin": "", "price": 20.9}, {"builder": null, "cat": "pl", "id": "pl12", "img": "static/img/784b4de28a57e9a2090ec17f13f202ed.jpg", "in_stock": true, "name": "\u0637\u0628\u0642 \u0639\u0646\u0628 \u0623\u062d\u0645\u0631 \u2013 450 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "", "price": 2.25}, {"builder": null, "cat": "pl", "id": "pl13", "img": "static/img/2a6e62bd20181a463a5fcde302e2fe32.jpg", "in_stock": true, "name": "\u0631\u0642\u064a \u0645\u0642\u0637\u0651\u0639 \u2013 500 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "", "price": 1.6}, {"builder": null, "cat": "pl", "id": "pl14", "img": "static/img/420b001715cbb57a2248c3fd588fb518.jpg", "in_stock": true, "name": "\u0637\u0628\u0642 \u0641\u0631\u0627\u0648\u0644\u0629 \u0645\u0639 \u0635\u0648\u0635 \u0646\u0648\u062a\u064a\u0644\u0627", "old": 0.0, "origin": "", "price": 16.9}, {"builder": null, "cat": "kw", "id": "kw1", "img": "static/img/4b65822b09233b1e6309c7a03a4a1c25.jpg", "in_stock": true, "name": "\u0637\u0645\u0627\u0637\u0645 \u0634\u064a\u0631\u064a", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.49}, {"builder": null, "cat": "kw", "id": "kw2", "img": "static/img/5d72397fbfe1ec812831bc80f7b5a30f.jpg", "in_stock": true, "name": "\u062e\u064a\u0627\u0631 \u0643\u0631\u062a\u0648\u0646 1.7 \u0643\u064a\u0644\u0648", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.75}, {"builder": null, "cat": "kw", "id": "kw3", "img": "static/img/39f4e7b57ee04f260f91c86e4587026a.jpg", "in_stock": true, "name": "\u062e\u064a\u0627\u0631 \u0628\u064a\u0628\u064a 250 \u062c\u0631\u0627\u0645", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.45}, {"builder": null, "cat": "kw", "id": "kw4", "img": "static/img/c946a4c1de259b2195100cb3090a4323.jpg", "in_stock": true, "name": "\u0628\u0627\u0630\u0646\u062c\u0627\u0646", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.85}, {"builder": null, "cat": "kw", "id": "kw5", "img": "static/img/9762df392c00061dbaa9602bc3aba42a.jpg", "in_stock": true, "name": "\u0642\u0631\u0639 \u0643\u0648\u064a\u062a\u064a \u0637\u0627\u0632\u062c (1 \u0643\u064a\u0644\u0648 \u062a\u0642\u0631\u064a\u0628\u0627\u064b)", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.45}, {"builder": null, "cat": "kw", "id": "kw6", "img": "static/img/6be1811e155005427a17bdd61dfdd233.jpg", "in_stock": true, "name": "\u0641\u0644\u0641\u0644 \u062d\u0627\u0631 \u0623\u062e\u0636\u0631 \u0643\u0648\u064a\u062a\u064a", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.75}, {"builder": null, "cat": "kw", "id": "kw7", "img": "static/img/b8a52cebfee566225f1294892dc9273d.jpg", "in_stock": true, "name": "\u0641\u0644\u0641\u0644 \u062d\u0644\u0648 \u0623\u062e\u0636\u0631 \u0643\u0648\u064a\u062a\u064a \u2013 1 \u0643\u064a\u0644\u0648", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.55}, {"builder": null, "cat": "kw", "id": "kw8", "img": "static/img/15b18062f1057446815ec47bdabfa710.jpg", "in_stock": true, "name": "\u0628\u0627\u0645\u064a\u0629", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.99}, {"builder": null, "cat": "kw", "id": "kw9", "img": "static/img/ec27b858ebf6f92c0a24a41f18d94505.jpg", "in_stock": true, "name": "\u062e\u0633 \u0645\u062f\u0648\u0631 \u0643\u0648\u064a\u062a\u064a", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.9}, {"builder": null, "cat": "vg", "id": "vg1", "img": "static/img/10e99b92ea2c1dc44d893d715d5a040a.jpg", "in_stock": true, "name": "\u0644\u064a\u0645\u0648\u0646 \u0623\u0635\u0641\u0631 \u2013 1 \u0643\u064a\u0644\u0648", "old": 0.0, "origin": "\u062a\u0631\u0643\u064a\u0627", "price": 0.65}, {"builder": null, "cat": "vg", "id": "vg2", "img": "static/img/4b3e60cb35f0fef58b7b1a65b557c582.jpg", "in_stock": true, "name": "\u0628\u0631\u0648\u0643\u0644\u064a", "old": 0.0, "origin": "\u0625\u0633\u0628\u0627\u0646\u064a\u0627", "price": 1.65}, {"builder": null, "cat": "vg", "id": "vg3", "img": "static/img/17c84c8492ccfe5a834e0a00c48caa19.jpg", "in_stock": true, "name": "\u0641\u0637\u0631 \u0628\u0646\u064a", "old": 0.0, "origin": "\u0633\u0644\u0637\u0646\u0629 \u0639\u0645\u0627\u0646", "price": 0.99}, {"builder": null, "cat": "vg", "id": "vg4", "img": "static/img/5d8e648ff45ad101cb93d26d111252c1.jpg", "in_stock": true, "name": "\u062c\u0632\u0631", "old": 0.0, "origin": "\u0627\u0644\u0635\u064a\u0646", "price": 0.65}, {"builder": null, "cat": "vg", "id": "vg5", "img": "static/img/83ea937592df71d26f255796e40a5205.jpg", "in_stock": true, "name": "\u062c\u0632\u0631 2.5 \u0643\u064a\u0644\u0648", "old": 0.0, "origin": "\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629", "price": 0.99}, {"builder": null, "cat": "vg", "id": "vg6", "img": "static/img/7ed8ecc49272022d07b777e06f927e1d.jpg", "in_stock": false, "name": "\u0632\u0647\u0631\u0629", "old": 0.0, "origin": "\u0627\u0644\u0623\u0631\u062f\u0646", "price": 0.55}, {"builder": null, "cat": "vg", "id": "vg7", "img": "static/img/ed4c7d977b1190fc4d4ffc8deff0af2c.jpg", "in_stock": true, "name": "\u0644\u064a\u0645\u0648\u0646 \u0623\u062e\u0636\u0631 \u0637\u0627\u0632\u062c \u2013 1 \u0643\u064a\u0644\u0648", "old": 0.0, "origin": "\u0641\u064a\u062a\u0646\u0627\u0645", "price": 1.2}, {"builder": null, "cat": "vg", "id": "vg8", "img": "static/img/38a91a540ad8df6b09677896c5550c85.jpg", "in_stock": true, "name": "\u0645\u0644\u0641\u0648\u0641 \u0623\u0628\u064a\u0636", "old": 0.0, "origin": "\u0627\u0644\u0623\u0631\u062f\u0646", "price": 0.65}, {"builder": null, "cat": "fr", "id": "fr1", "img": "static/img/28f8d24f0d563f14d4612a931a799634.jpg", "in_stock": true, "name": "\u062a\u0641\u0627\u062d \u0623\u062d\u0645\u0631", "old": 0.0, "origin": "\u0644\u0628\u0646\u0627\u0646", "price": 1.2}, {"builder": null, "cat": "fr", "id": "fr2", "img": "static/img/0aa4c8f19b0e2415c6cb21cf9f9fb2bc.jpg", "in_stock": true, "name": "\u0623\u0641\u0648\u0643\u0627\u062f\u0648", "old": 0.0, "origin": "\u0643\u064a\u0646\u064a\u0627", "price": 2.1}, {"builder": null, "cat": "fr", "id": "fr3", "img": "static/img/367d6a280aedc9786bab644420d22e07.jpg", "in_stock": true, "name": "\u0623\u0641\u0648\u0643\u0627\u062f\u0648", "old": 0.0, "origin": "\u0644\u0628\u0646\u0627\u0646", "price": 2.99}, {"builder": null, "cat": "fr", "id": "fr4", "img": "static/img/5d54e6978e33290ec32c652a4a05c029.jpg", "in_stock": true, "name": "\u0645\u0648\u0632", "old": 0.0, "origin": "\u0627\u0644\u0625\u0643\u0648\u0627\u062f\u0648\u0631", "price": 0.75}, {"builder": null, "cat": "fr", "id": "fr5", "img": "static/img/22857c93ede6aeceb70fabc4c4f32bfe.jpg", "in_stock": true, "name": "\u0645\u0648\u0632", "old": 0.0, "origin": "\u0627\u0644\u0641\u0644\u0628\u064a\u0646", "price": 1.15}, {"builder": null, "cat": "fr", "id": "fr6", "img": "static/img/f766dfdaee8d58d33bee0e2b7d7d10ae.jpg", "in_stock": true, "name": "\u062a\u0648\u062a \u0623\u0633\u0648\u062f 125 \u062c\u0631\u0627\u0645", "old": 0.0, "origin": "\u0647\u0648\u0644\u0646\u062f\u0627", "price": 1.65}, {"builder": null, "cat": "fr", "id": "fr7", "img": "static/img/86d2719afacd1f0c01b733947d08ff67.jpg", "in_stock": true, "name": "\u062a\u0648\u062a \u0623\u0632\u0631\u0642 125 \u062c\u0631\u0627\u0645", "old": 0.0, "origin": "\u062c\u0646\u0648\u0628 \u0623\u0641\u0631\u064a\u0642\u064a\u0627", "price": 1.4}, {"builder": null, "cat": "fr", "id": "fr8", "img": "static/img/f8ae8fbb3576f29ee4275102e626f176.jpg", "in_stock": true, "name": "\u062c\u0648\u0632 \u0627\u0644\u0647\u0646\u062f", "old": 0.0, "origin": "\u0627\u0644\u0647\u0646\u062f", "price": 0.39}, {"builder": null, "cat": "fr", "id": "fr9", "img": "static/img/092d768aa081630d2056766593eaf74a.jpg", "in_stock": true, "name": "\u0642\u0634\u0637\u0629", "old": 0.0, "origin": "\u0644\u0628\u0646\u0627\u0646", "price": 1.75}, {"builder": null, "cat": "fr", "id": "fr10", "img": "static/img/56977b4d5e5537f865e142d9af1c3c49.jpg", "in_stock": true, "name": "\u0645\u0627\u0646\u062c\u0648 \u064a\u0645\u0646\u064a (1 \u0643\u064a\u0644\u0648 \u062a\u0642\u0631\u064a\u0628\u0627\u064b)", "old": 0.0, "origin": "\u0627\u0644\u064a\u0645\u0646", "price": 2.75}, {"builder": null, "cat": "fr", "id": "fr11", "img": "static/img/46543645fac4fd6dfd5049744f341956.jpg", "in_stock": true, "name": "\u062a\u0641\u0627\u062d \u0633\u0643\u0631\u064a", "old": 0.0, "origin": "\u0625\u064a\u0637\u0627\u0644\u064a\u0627", "price": 1.1}, {"builder": null, "cat": "fr", "id": "fr12", "img": "static/img/8b128fbd27f79a9bc16efec33b88778f.jpg", "in_stock": true, "name": "\u062a\u0641\u0627\u062d \u0630\u0647\u0628\u064a", "old": 0.0, "origin": "\u0644\u0628\u0646\u0627\u0646", "price": 0.99}, {"builder": null, "cat": "fr", "id": "fr13", "img": "static/img/9caf3238518c64c1a1d6af5df2958ac0.jpg", "in_stock": true, "name": "\u0639\u0646\u0628 \u0645\u0634\u0643\u0651\u0644", "old": 0.0, "origin": "\u0644\u0628\u0646\u0627\u0646", "price": 1.95}, {"builder": null, "cat": "fr", "id": "fr14", "img": "static/img/9370eb632eb4d5f612c6a5bd46d984ed.jpg", "in_stock": true, "name": "\u062a\u0641\u0627\u062d \u0623\u062e\u0636\u0631", "old": 0.0, "origin": "\u062a\u0631\u0643\u064a\u0627", "price": 1.1}, {"builder": null, "cat": "lv", "id": "lv1", "img": "static/img/833618e1baf575cf3f40928958e8da47.jpg", "in_stock": true, "name": "\u0631\u064a\u062d\u0627\u0646 \u0647\u0648\u0644\u0646\u062f\u064a \u2013 \u0634\u062f\u0629 100 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "\u0647\u0648\u0644\u0646\u062f\u0627", "price": 0.25}, {"builder": null, "cat": "lv", "id": "lv2", "img": "static/img/d3707ab137670cfc33da21478b1c8a67.jpg", "in_stock": true, "name": "\u0628\u0631\u0628\u064a\u0631 \u2013 \u0634\u062f\u0629 100 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.15}, {"builder": null, "cat": "lv", "id": "lv3", "img": "static/img/80cd725afaa8a59cce0a27b578d76974.jpg", "in_stock": true, "name": "\u0643\u0632\u0628\u0631\u0629 \u2013 \u0634\u062f\u0629 100 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.15}, {"builder": null, "cat": "lv", "id": "lv4", "img": "static/img/d370946caeb0cf3f856f71b5da68023d.jpg", "in_stock": false, "name": "\u0643\u0627\u0631\u064a \u0628\u062a\u0647 (\u0648\u0631\u0642 \u063a\u0627\u0631)", "old": 0.0, "origin": "\u0627\u0644\u0647\u0646\u062f", "price": 0.45}, {"builder": null, "cat": "lv", "id": "lv5", "img": "static/img/5f5ab185df1b9222e2eb40315ed64e8b.jpg", "in_stock": true, "name": "\u0628\u0635\u0644 \u0623\u062e\u0636\u0631 \u2013 150 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.28}, {"builder": null, "cat": "lv", "id": "lv6", "img": "static/img/7bc6626ac1413840deac79956111f4af.jpg", "in_stock": true, "name": "\u0646\u0639\u0646\u0627\u0639 \u2013 \u0634\u062f\u0629 100 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.15}, {"builder": null, "cat": "lv", "id": "lv7", "img": "static/img/7b79dbf314d69374e63ae58ce4ba4916.jpg", "in_stock": true, "name": "\u0628\u0642\u062f\u0648\u0646\u0633 \u2013 \u0634\u062f\u0629 100 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.18}, {"builder": null, "cat": "lv", "id": "lv8", "img": "static/img/39caea1dc5f5556106745536389ea168.jpg", "in_stock": true, "name": "\u062c\u0631\u062c\u064a\u0631 \u2013 \u0634\u062f\u0629 100 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.25}, {"builder": null, "cat": "lv", "id": "lv9", "img": "static/img/57ddef2e32d0afb93276a0c293d284b1.jpg", "in_stock": true, "name": "\u0625\u0643\u0644\u064a\u0644 \u0627\u0644\u062c\u0628\u0644 100 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.75}, {"builder": null, "cat": "lv", "id": "lv10", "img": "static/img/5bfc7d50c8f016b1c3f021a8c240c600.jpg", "in_stock": true, "name": "\u0632\u0639\u062a\u0631 100 \u063a\u0631\u0627\u0645", "old": 0.0, "origin": "\u0627\u0644\u0643\u0648\u064a\u062a", "price": 0.15}, {"builder": null, "cat": "dt", "id": "dt1", "img": "static/img/613dca3154308dde1ee6cbd18eaea868.jpg", "in_stock": true, "name": "\u062a\u0645\u0631 \u0633\u0643\u0631\u064a \u0631\u0637\u0628 \u0645\u0644\u0643\u064a \u2013 1 \u0643\u064a\u0644\u0648", "old": 0.0, "origin": "\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629", "price": 2.35}];
+const CATS = [{"icon": "fruit-baskets", "id": "fb", "name": "\u0633\u0644\u0627\u062a \u0641\u0648\u0627\u0643\u0647"}, {"icon": "packages", "id": "pk", "name": "\u0628\u0627\u0642\u0627\u062a \u0627\u0644\u062a\u0648\u0641\u064a\u0631"}, {"icon": "platters", "id": "pl", "name": "\u0623\u0637\u0628\u0627\u0642 \u0627\u0644\u0636\u064a\u0627\u0641\u0629"}, {"icon": "kuwaiti-vegetables", "id": "kw", "name": "\u062e\u0636\u0631\u0648\u0627\u062a \u0643\u0648\u064a\u062a\u064a\u0629"}, {"icon": "vegetables", "id": "vg", "name": "\u062e\u0636\u0627\u0631"}, {"icon": "fruits", "id": "fr", "name": "\u0641\u0648\u0627\u0643\u0647"}, {"icon": "leafy-greens", "id": "lv", "name": "\u0648\u0631\u0642\u064a\u0627\u062a"}, {"icon": "dates", "id": "dt", "name": "\u0627\u0644\u062a\u0645\u0648\u0631"}];
+const CDN = "static/img/";
+const S = {"fee": 1.5, "freeOver": 20.0, "minOrder": 4.5};
+</script>
+<script>
+// Preview only: stop the checkout from calling a server that isn't here.
+document.addEventListener('submit', function (e) {
+  if (e.target && e.target.id === 'vForm') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    var el = document.getElementById('formErr');
+    el.textContent = 'هذي نسخة عرض للتصميم — الدفع يشتغل في الموقع الحقيقي بعد الإطلاق.';
+    el.classList.add('on');
+  }
+}, true);
+</script>
+<script src="static/store.js"></script>
