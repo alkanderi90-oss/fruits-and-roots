@@ -256,6 +256,7 @@ function openBuilder(id) {
   const o = bp.options;
   $('#bTitle').textContent = bp.name;
   $('#bSub').textContent = o.max === 1 ? f('o_one', { t: o.title })
+    : o.repeat && o.max ? f('o_exact_repeat', { n: ar(o.min) })
     : o.repeat ? f('o_min_repeat', { n: ar(o.min), v: kd(o.min_total) })
     : o.min === o.max ? f('o_exact', { n: ar(o.min) }) : f('o_range', { min: ar(o.min), max: ar(o.max) });
   $('#bTabs').innerHTML = '';
@@ -285,7 +286,7 @@ function renderBuilder() {
     return `<button class="pick row${on ? ' on' : ''}${one ? ' radio' : ''}" data-pick="${c.id}" ${!on && full && !one ? 'disabled' : ''} aria-pressed="${on}">
       <span class="chk">✓</span><b>${esc(c.name)}</b><small>${price}</small></button>`;
   }).join('');
-  const count = one ? '' : (o.repeat ? f('b_picked', { n: ar(n) }) : ok ? f('b_done', { n: ar(n) }) : f('b_count', { n: ar(n), max: ar(max) })) + ' · ';
+  const count = one ? '' : (o.repeat && !o.max ? f('b_picked', { n: ar(n) }) : ok ? f('b_done', { n: ar(n) }) : f('b_count', { n: ar(n), max: ar(max) })) + ' · ';
   $('#bCount').innerHTML = count + f('b_total', { p: kd(total) });
   const goal = o.repeat ? o.min : max;
   $('#bBar').style.width = Math.min(100, Math.max(n / goal, minTotal ? total / minTotal : 0) * 100) + '%';

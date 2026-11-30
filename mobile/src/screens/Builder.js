@@ -25,6 +25,7 @@ export default function Builder({ onAdded }) {
   const total = Math.round((p.price + o.choices.reduce((s, c) => s + c.price * (picks[c.id] || 0), 0)) * 1000) / 1000;
   const full = n >= max, ok = n >= o.min && n <= max && total >= minTotal;
   const subtitle = one ? t('oOne', { t: ot(o) })
+    : o.repeat && o.max ? t('oExactRepeat', { n: num(o.min) })
     : o.repeat ? t('oMinRepeat', { n: num(o.min), v: kd(minTotal) })
     : o.min === o.max ? t('oExact', { n: num(o.min) }) : t('oRange', { min: num(o.min), max: num(o.max) });
 
@@ -100,7 +101,7 @@ export default function Builder({ onAdded }) {
         <View style={[st.foot, { paddingBottom: 14 + insets.bottom }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <T w="m">{one ? t('bTotal', { p: kd(total) })
-              : `${o.repeat ? t('bPicked', { n: num(n) }) : ok ? t('bDone', { n: num(n) }) : t('bCount', { n: num(n), max: num(max) })} · ${t('bTotal', { p: kd(total) })}`}</T>
+              : `${o.repeat && !o.max ? t('bPicked', { n: num(n) }) : ok ? t('bDone', { n: num(n) }) : t('bCount', { n: num(n), max: num(max) })} · ${t('bTotal', { p: kd(total) })}`}</T>
             {n && !one ? <Pressable onPress={() => setPicks({})} hitSlop={8}><T w="sb" style={{ color: C.red, fontSize: 13.5 }}>{t('bClear')}</T></Pressable> : null}
           </View>
           {!one ? <View style={st.bar}><View style={[st.barFill, { width: `${progress * 100}%` }]} /></View> : null}

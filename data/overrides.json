@@ -7,5 +7,13 @@
       "repeat": true,
       "min_total": 10
     }
+  },
+  "1881966": {
+    "options": {
+      "min": 7,
+      "max": 7,
+      "repeat": true,
+      "min_total": 0
+    }
   }
 }
