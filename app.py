@@ -9,6 +9,7 @@ from decimal import Decimal
 from functools import wraps
 from urllib.parse import urlparse
 
+import requests
 from dotenv import load_dotenv
 from flask import (Flask, Response, abort, g, jsonify, redirect, render_template,
                    request, url_for)
@@ -19,7 +20,12 @@ import catalog  # noqa: E402
 import payments  # noqa: E402
 
 app = Flask(__name__)
+# Behind a hosting proxy (Render): trust its X-Forwarded-* headers so links use https and the real host
+from werkzeug.middleware.proxy_fix import ProxyFix  # noqa: E402
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+app.json.sort_keys = False  # keep governorates in their natural order for the app
 DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "orders.db"))
+os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
 MAX_QTY = 50
 FULFILMENT = {"new": "جديد", "preparing": "قيد التجهيز", "out": "مع المندوب", "delivered": "تم التوصيل", "cancelled": "ملغي"}
 
@@ -53,13 +59,16 @@ def init_db():
             payment_status TEXT NOT NULL DEFAULT 'pending',
             invoice_id TEXT,
             fulfilment TEXT NOT NULL DEFAULT 'new')""")
+        cols = {r[1] for r in c.execute("PRAGMA table_info(orders)")}
+        if "push_token" not in cols:
+            c.execute("ALTER TABLE orders ADD COLUMN push_token TEXT")
 
 
 init_db()
 
 
 def base_url():
-    return (os.environ.get("BASE_URL") or request.host_url).rstrip("/")
+    return (os.environ.get("BASE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or request.host_url).rstrip("/")
 
 
 def kd(v) -> str:
@@ -67,6 +76,101 @@ def kd(v) -> str:
 
 
 app.jinja_env.filters["kd"] = kd
+
+
+@app.get("/healthz")
+def healthz():
+    return "ok"
+
+
+# ---------------- mobile app API ----------------
+@app.after_request
+def api_cors(resp):
+    # The app (and its web preview) call /api/* from another origin. No cookies are used.
+    if request.path.startswith("/api/"):
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return resp
+
+
+@app.get("/api/store")
+def api_store():
+    """Everything the app needs to show the shop, with absolute image URLs."""
+    b = base_url()
+    products = [{**p, "img": b + p["img"]} for p in catalog.public_products()]
+    cats = [{**c, "icon": f"{b}/static/cats/{c['icon']}.svg"} for c in catalog.CATEGORIES]
+    return jsonify(
+        products=products, categories=cats, areas=catalog.AREAS, slots=catalog.DELIVERY_SLOTS,
+        settings={"fee": float(catalog.DELIVERY_FEE), "freeOver": float(catalog.FREE_DELIVERY_OVER),
+                  "minOrder": float(catalog.MIN_ORDER)},
+        whatsapp=catalog.STORE_WHATSAPP, phone=catalog.STORE_PHONE, paymentMode=payments.mode(),
+    )
+
+
+def _order_json(row):
+    return {
+        "id": row["id"], "publicId": row["public_id"], "createdAt": row["created_at"],
+        "name": row["name"], "area": row["area"], "address": row["address"], "slot": row["slot"],
+        "notes": row["notes"], "items": json.loads(row["items"]),
+        "subtotal": row["subtotal"], "delivery": row["delivery"], "total": row["total"],
+        "paymentStatus": row["payment_status"], "fulfilment": row["fulfilment"],
+        "fulfilmentLabel": FULFILMENT.get(row["fulfilment"], row["fulfilment"]),
+    }
+
+
+@app.get("/api/order/<public_id>")
+def api_order(public_id):
+    row = db().execute("SELECT * FROM orders WHERE public_id=?", (public_id,)).fetchone()
+    if not row:
+        return jsonify(ok=False), 404
+    return jsonify(ok=True, order=_order_json(row))
+
+
+@app.post("/api/order/<public_id>/pay")
+def api_order_pay(public_id):
+    """New payment link for an unpaid order (used by the app's "try again")."""
+    c = db()
+    row = c.execute("SELECT * FROM orders WHERE public_id=?", (public_id,)).fetchone()
+    if not row or row["payment_status"] == "paid":
+        return jsonify(ok=False), 404
+    c.execute("UPDATE orders SET payment_status='pending' WHERE id=?", (row["id"],))
+    c.commit()
+    try:
+        url = payments.create_invoice(dict(row), json.loads(row["items"]), base_url())
+    except payments.PaymentError:
+        return jsonify(ok=False, errors={"payment": "بوابة الدفع ما ترد، حاول بعد شوي"}), 502
+    return jsonify(ok=True, url=url)
+
+
+EXPO_TOKEN_RE = re.compile(r"^(Exponent|Expo)PushToken\[[A-Za-z0-9_-]{10,}\]$")
+
+
+@app.post("/api/push-token")
+def api_push_token():
+    data = request.get_json(silent=True) or {}
+    token = str(data.get("token") or "")
+    if not EXPO_TOKEN_RE.match(token):
+        return jsonify(ok=False), 400
+    c = db()
+    c.execute("UPDATE orders SET push_token=? WHERE public_id=?", (token, str(data.get("publicId") or "")))
+    c.commit()
+    return jsonify(ok=True)
+
+
+def notify_order(row, status):
+    """Send a push notification to the app that placed this order (if any)."""
+    token = row["push_token"]
+    if not token or status not in ("preparing", "out", "delivered"):
+        return
+    body = {"preparing": "طلبك قيد التجهيز 🧺", "out": "طلبك طلع مع المندوب 🚚", "delivered": "تم توصيل طلبك، بالعافية 🍏"}[status]
+    try:
+        requests.post("https://exp.host/--/api/v2/push/send", timeout=10, json={
+            "to": token, "title": f"طلب رقم #{row['id']}", "body": body,
+            "data": {"publicId": row["public_id"]}, "sound": "default",
+        })
+    except requests.RequestException as e:
+        app.logger.warning("Push failed for order %s: %s", row["id"], e)
 
 
 # ---------------- storefront ----------------
@@ -201,7 +305,7 @@ def checkout():
         c.execute("UPDATE orders SET payment_status='failed' WHERE public_id=?", (order["public_id"],))
         c.commit()
         return jsonify(ok=False, errors={"payment": "صار خطأ بالاتصال ببوابة الدفع، حاول مرة ثانية"}), 502
-    return jsonify(ok=True, url=url)
+    return jsonify(ok=True, url=url, publicId=order["public_id"], total=order["total"])
 
 
 @app.get("/payment/callback")
@@ -311,6 +415,9 @@ def admin_update(oid):
     c = db()
     c.execute("UPDATE orders SET fulfilment=? WHERE id=?", (status, oid))
     c.commit()
+    row = c.execute("SELECT * FROM orders WHERE id=?", (oid,)).fetchone()
+    if row:
+        notify_order(row, status)
     return redirect(url_for("admin", show=request.args.get("show", "paid")))
 
 
@@ -320,4 +427,6 @@ def not_found(_):
 
 
 if __name__ == "__main__":
-    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=int(os.environ.get("PORT", 5000)))
+    # HOST=0.0.0.0 lets phones on the same Wi-Fi reach this computer (testing only)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", host=os.environ.get("HOST", "127.0.0.1"),
+            port=int(os.environ.get("PORT", 5000)))

@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "فروتس اند روتس",
+    "slug": "fruits-and-roots",
+    "scheme": "fruitsandroots",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#fbf8f1",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#155232"
+    },
+    "ios": {
+      "bundleIdentifier": "com.fruitsandroots.kw",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "ar",
+        "CFBundleAllowMixedLocalizations": true,
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.fruitsandroots.kw",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#155232",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["POST_NOTIFICATIONS"]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "فروتس اند روتس"
+    },
+    "plugins": [
+      "expo-image",
+      "expo-web-browser",
+      ["expo-localization", { "supportsRTL": true, "forcesRTL": true }],
+      "expo-font",
+      ["expo-notifications", { "color": "#155232" }]
+    ]
+  }
+}

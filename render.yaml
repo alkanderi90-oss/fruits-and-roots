@@ -1,0 +1,20 @@
+# Render "Blueprint": creates the store's web service from this repository.
+# Test setup: free plan, fake (mock) payments, and orders that are NOT kept
+# when the service restarts. Before going live, switch to a paid plan with a
+# disk (see README) and PAYMENT_MODE=test/live with the MyFatoorah key.
+services:
+  - type: web
+    name: fruits-and-roots
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /healthz
+    envVars:
+      - key: PAYMENT_MODE
+        value: mock
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: MYFATOORAH_API_KEY
+        sync: false

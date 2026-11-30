@@ -18,6 +18,14 @@ Paused 2026-11-30 while the owners decide. The approved design is saved as git t
 `.venv/bin/python tools/export_preview.py` builds `preview/index.html` (checkout disabled, forced RTL).
 Published at https://claude.ai/artifact/LXFCJuxMHuaezJeqvkw9V2 — republish `preview/index.html` to update the same link.
 
+## Mobile app (mobile/)
+Expo SDK 58 (React Native), one codebase for iOS + Android, forced RTL. Node lives in `~/.local/node/bin` (add to PATH).
+- Run web preview: `cd mobile && npx expo start --web --port 8081` (server on :5050; `PAYMENT_MODE=mock` for testing without a key).
+- Talks to the Flask server through `/api/store`, `/api/checkout`, `/api/order/<id>`, `/api/order/<id>/pay`, `/api/push-token`. Server address: `EXPO_PUBLIC_API_URL` (default http://localhost:5050).
+- Screens: home, shop, cart, checkout (area picker), order tracking (polls + push on admin status change), my orders, 20-item bundle builder.
+- IDs: bundle `com.fruitsandroots.kw`. Push needs an EAS project id (`extra.eas.projectId`) — not set yet.
+- Not yet done: testing on a real phone, EAS build, store listings/screenshots, Apple/Google developer accounts (owner).
+
 ## Open items
 - Real MyFatoorah test payment (waiting for the owner's test key in `.env`).
 - Inventory / POS integration (Foodics, Odoo, Loyverse or built-in stock) — owner hasn't chosen.
