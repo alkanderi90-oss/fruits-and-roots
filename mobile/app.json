@@ -69,7 +69,7 @@
     },
     "owner": "madawdols-team",
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "sdkVersion"
     },
     "updates": {
       "url": "https://u.expo.dev/b5b6991c-3c7c-4821-b0b6-41bbf54e787a"
