@@ -26,6 +26,11 @@ Expo SDK 58 (React Native), one codebase for iOS + Android, forced RTL. Node liv
 - IDs: bundle `com.fruitsandroots.kw`. Push needs an EAS project id (`extra.eas.projectId`) — not set yet.
 - Not yet done: testing on a real phone, EAS build, store listings/screenshots, Apple/Google developer accounts (owner).
 
+## Hosting (test)
+Live on Render free plan: https://fruits-and-roots-sltv.onrender.com (service `fruits-and-roots`, Frankfurt, from GitHub `alkanderi90-oss/fruits-and-roots`, branch main — pushing to main redeploys).
+Free plan sleeps after 15 min and loses orders on restart; PAYMENT_MODE=mock. Admin password is the ADMIN_PASSWORD env var in Render.
+`mobile/.env` points the app at this URL.
+
 ## Open items
 - Real MyFatoorah test payment (waiting for the owner's test key in `.env`).
 - Inventory / POS integration (Foodics, Odoo, Loyverse or built-in stock) — owner hasn't chosen.

@@ -20,7 +20,8 @@
       "infoPlist": {
         "CFBundleDevelopmentRegion": "ar",
         "CFBundleAllowMixedLocalizations": true,
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "ExpoLocalization_forcesRTL": true
       }
     },
     "android": {
@@ -32,7 +33,10 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "permissions": ["POST_NOTIFICATIONS"]
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "POST_NOTIFICATIONS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -41,9 +45,34 @@
     "plugins": [
       "expo-image",
       "expo-web-browser",
-      ["expo-localization", { "supportsRTL": true, "forcesRTL": true }],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "forcesRTL": true
+        }
+      ],
       "expo-font",
-      ["expo-notifications", { "color": "#155232" }]
-    ]
+      [
+        "expo-notifications",
+        {
+          "color": "#155232"
+        }
+      ]
+    ],
+    "extra": {
+      "supportsRTL": true,
+      "forcesRTL": true,
+      "eas": {
+        "projectId": "b4e7e559-cc54-48b1-b0ff-579ad7806d96"
+      }
+    },
+    "owner": "madawdol",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/b4e7e559-cc54-48b1-b0ff-579ad7806d96"
+    }
   }
 }
