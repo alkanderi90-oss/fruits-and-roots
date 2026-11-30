@@ -10,7 +10,8 @@ Paused 2026-11-30 while the owners decide. The approved design is saved as git t
 106 products imported from the original Ordable store (fruitsandrootskw.com). To refresh after the owner changes products there:
 `.venv/bin/python tools/import_ordable.py && .venv/bin/python tools/build_catalog.py` — then add any names it reports as missing to `data/english.json` and rebuild.
 - Product ids are Ordable ids. Cart keys: `<id>`, `<id>:<variant id>` (a size), `<id>|<choice>.<choice>` (choice lists).
-- Choice lists: custom box 1843102 (pick exactly 20 of 31, price = sum), custom basket 1881966 (5.5 + extras, pick 10–15), watermelon tray 1881816 (pick 1 weight).
+- Owner rules on top of the import live in `data/overrides.json` (kept across re-imports).
+- Choice lists: custom box 1843102 (at least 12 picks, same item may repeat, box must total ≥ 10 KD, price = sum), custom basket 1881966 (5.5 + extras, pick 10–15), watermelon tray 1881816 (pick 1 weight).
 - Featured ids for home/offers in `catalog.FEATURED`.
 
 ## Decisions already made

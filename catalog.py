@@ -37,13 +37,19 @@ CATEGORIES = [
 FEATURED = {"veg_box": "1835462", "celebration": "1833959", "custom_box": "1843102"}
 
 _DATA = os.path.join(os.path.dirname(__file__), "data", "products.json")
+_OVERRIDES = os.path.join(os.path.dirname(__file__), "data", "overrides.json")
+MAX_CHOICES = 50  # cap on picks when a choice list has no maximum
 
 
 def _load():
     raw = json.load(open(_DATA, encoding="utf-8"))["products"]
+    overrides = json.load(open(_OVERRIDES, encoding="utf-8")) if os.path.exists(_OVERRIDES) else {}
     out = {}
     for p in raw:
         p = dict(p)
+        o = overrides.get(p["id"], {})
+        if o.get("options") and p.get("options"):
+            p["options"] = {**p["options"], **o["options"]}
         p["cat"] = p["cats"][0]
         p["price"] = Decimal(str(p["price"]))
         p["old"] = Decimal(str(p["old"]))
@@ -54,6 +60,9 @@ def _load():
         if p["options"]:
             for c in p["options"]["choices"]:
                 c["price"] = Decimal(str(c["price"]))
+            # repeat: the same item may be picked more than once · min_total: least the box may cost
+            p["options"].setdefault("repeat", False)
+            p["options"]["min_total"] = Decimal(str(p["options"].get("min_total") or 0))
         out[p["id"]] = p
     return out
 
@@ -112,7 +121,8 @@ def _json_safe(p):
     q = {**p, "price": float(p["price"]), "old": float(p["old"])}
     q["variants"] = [{**v, "price": float(v["price"])} for v in p["variants"]]
     if p["options"]:
-        q["options"] = {**p["options"], "choices": [{**c, "price": float(c["price"])} for c in p["options"]["choices"]]}
+        q["options"] = {**p["options"], "min_total": float(p["options"]["min_total"]),
+                        "choices": [{**c, "price": float(c["price"])} for c in p["options"]["choices"]]}
     return q
 
 

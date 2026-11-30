@@ -378,3 +378,7 @@ footer a:hover{color:#fff}
 .cats{grid-template-columns:repeat(9,1fr)}
 @media (max-width:1000px){ .cats{grid-template-columns:repeat(5,1fr)} }
 @media (max-width:640px){ .cats{grid-template-columns:repeat(3,1fr)} .cat b{font-size:13px} }
+/* picker rows with a quantity (items that can be picked more than once) */
+.pick.row.qty{cursor:default}
+.pick.row.qty .stepper{flex:none;height:36px}
+.pick.row.qty .stepper button[disabled]{opacity:.3;cursor:not-allowed}

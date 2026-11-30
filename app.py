@@ -110,11 +110,19 @@ def item_name(item, lang):
     return f'{p["name_en"]} – {v["label_en"]}' if v else p["name_en"]
 
 
+def group_names(names):
+    """["موز", "موز", "كيوي"] -> ["موز ×2", "كيوي"], keeping first-seen order."""
+    counts = {}
+    for n in names:
+        counts[n] = counts.get(n, 0) + 1
+    return [f"{n} ×{k}" if k > 1 else n for n, k in counts.items()]
+
+
 def item_choices(item, lang):
     p = catalog.PRODUCTS.get(item.get("id"))
     if lang == "en" and p and p["options"] and item.get("choice_ids"):
         by = {c["id"]: c for c in p["options"]["choices"]}
-        return [by[c]["name_en"] for c in item["choice_ids"] if c in by]
+        return group_names([by[c]["name_en"] for c in item["choice_ids"] if c in by])
     return item.get("choices") or []
 
 
@@ -276,13 +284,17 @@ def _check_line(p, key_rest, sep, E, en):
     if opt:
         ids = [x for x in key_rest.split(".") if x] if sep == "|" else []
         by = {c["id"]: c for c in opt["choices"]}
-        if len(set(ids)) != len(ids) or any(i not in by for i in ids):
+        if any(i not in by for i in ids) or (not opt["repeat"] and len(set(ids)) != len(ids)):
             return None, [], E["bundle_bad"].format(n=pname)
-        if not opt["min"] <= len(ids) <= (opt["max"] or len(ids)):
+        if not opt["min"] <= len(ids) <= (opt["max"] or catalog.MAX_CHOICES):
             if opt["max"] == 1:
                 return None, [], E["choose_one"].format(t=opt["title_en"] if en else opt["title"], n=pname)
-            return None, [], E["bundle_n"].format(n=pname, k=opt["min"] if opt["min"] == opt["max"] else f'{opt["min"]}–{opt["max"]}')
-        return None, [by[i] for i in ids], None
+            k = opt["min"] if opt["min"] == opt["max"] else (f'{opt["min"]}–{opt["max"]}' if opt["max"] else E["at_least"].format(n=opt["min"]))
+            return None, [], E["bundle_n"].format(n=pname, k=k)
+        chosen = [by[i] for i in ids]
+        if catalog.line_price(p, None, chosen) < opt["min_total"]:
+            return None, [], E["box_min"].format(n=pname, v=kd(opt["min_total"], "en" if en else "ar"))
+        return None, chosen, None
     if sep:
         return None, [], E["bundle_bad"].format(n=pname)
     return None, [], None
@@ -325,7 +337,7 @@ def checkout():
         if variant:
             line["variant_id"] = variant["id"]
         if choices:
-            line["choices"] = [c["name"] for c in choices]
+            line["choices"] = group_names([c["name"] for c in choices])
             line["choice_ids"] = [c["id"] for c in choices]
         items.append(line)
         subtotal += unit * qty

@@ -8,7 +8,7 @@ import { Button, Stepper, Empty } from '../components';
 export default function Cart({ go }) {
   const { byId, cart, setQty, totals } = useStore();
   const { keys, sub, del, total, belowMin, settings } = totals;
-  const { t, kd, pn, vl, ch: chName, sep } = useT();
+  const { t, kd, pn, vl, ch: chName, sep, num } = useT();
 
   if (!keys.length) {
     return <Empty title={t('emptyCart')} body={t('emptyCartP')} action={<Button title={t('shopNow')} onPress={() => go('shop')} style={{ marginTop: 10 }} />} />;
@@ -32,7 +32,7 @@ export default function Cart({ go }) {
                 <View style={{ flex: 1, gap: 2 }}>
                   <T w="sb" style={{ fontSize: 14.5 }}>{pn(p)}{l.variant ? ` – ${vl(l.variant)}` : ''}</T>
                   <T style={{ color: C.muted, fontSize: 13 }}>{kd(linePrice(l) * cart[k])}</T>
-                  {l.choices.length ? <T style={{ color: C.muted, fontSize: 12, lineHeight: 18 }}>{l.choices.map(chName).join(sep)}</T> : null}
+                  {l.choices.length ? <T style={{ color: C.muted, fontSize: 12, lineHeight: 18 }}>{groupNames(l.choices.map(chName), sep, num)}</T> : null}
                 </View>
                 <Stepper small qty={cart[k]} onInc={() => setQty(k, cart[k] + 1)} onDec={() => setQty(k, cart[k] - 1)} />
               </View>
@@ -50,6 +50,12 @@ export default function Cart({ go }) {
       </View>
     </View>
   );
+}
+
+// ["موز","موز","كيوي"] -> "موز ×2، كيوي"
+function groupNames(names, sep, num) {
+  const counts = new Map(); names.forEach(n => counts.set(n, (counts.get(n) || 0) + 1));
+  return [...counts].map(([n, k]) => (k > 1 ? `${n} ×${num(k)}` : n)).join(sep);
 }
 
 export function Row({ label, value, bold }) {

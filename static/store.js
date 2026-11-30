@@ -32,12 +32,17 @@ function validLine(key) {
   if (l.p.variants.length) return !!(l.variant && l.variant.in_stock);
   if (l.p.options) {
     const ids = l.raw.split('.').filter(Boolean), o = l.p.options;
-    return l.sep === '|' && l.choices.length === ids.length && new Set(ids).size === ids.length &&
-      ids.length >= o.min && ids.length <= (o.max || ids.length);
+    return l.sep === '|' && l.choices.length === ids.length && (o.repeat || new Set(ids).size === ids.length) &&
+      ids.length >= o.min && ids.length <= (o.max || 50) && linePrice(l) >= (o.min_total || 0);
   }
   return !l.sep;
 }
 function lineName(l) { return l.p.name + (l.variant ? ` – ${l.variant.label}` : ''); }
+// ["موز","موز","كيوي"] -> "موز ×2، كيوي"
+function groupNames(names) {
+  const counts = new Map(); names.forEach(n => counts.set(n, (counts.get(n) || 0) + 1));
+  return [...counts].map(([n, k]) => k > 1 ? `${n} ×${ar(k)}` : n).join(SEP);
+}
 
 let active = 'all', query = '';
 let cart = {};
@@ -136,7 +141,7 @@ function renderCart() {
   $('#mbarCount').textContent = f('items_n', { n: ar(count) }); $('#mbarTotal').textContent = kd(total);
   $('#items').innerHTML = keys.length ? keys.map(k => {
     const l = parseKey(k);
-    const picks = l.choices.length ? `<small class="picks">${l.choices.map(c => esc(c.name)).join(SEP)}</small>` : '';
+    const picks = l.choices.length ? `<small class="picks">${esc(groupNames(l.choices.map(c => c.name)))}</small>` : '';
     const img = (l.variant && l.variant.img) || l.p.img;
     return `<div class="item"><img src="${img}" alt=""><div class="t">${esc(lineName(l))}<span>${kd(linePrice(l) * cart[k])}</span>${picks}</div><div class="stepper"><button data-inc="${k}">+</button><span>${ar(cart[k])}</span><button data-dec="${k}">−</button></div></div>`;
   }).join('') : `<div class="empty">${L.empty_cart}</div>`;
@@ -244,12 +249,14 @@ form.addEventListener('submit', async e => {
 });
 
 // ---- choice picker (custom box, custom basket, watermelon weight) ----
-let bp = null, chosen = new Set();
+let bp = null, picks = {};   // choice id -> how many times picked
+const pickCount = () => Object.values(picks).reduce((a, b) => a + b, 0);
 function openBuilder(id) {
-  bp = byId[id]; chosen = new Set();
+  bp = byId[id]; picks = {};
   const o = bp.options;
   $('#bTitle').textContent = bp.name;
   $('#bSub').textContent = o.max === 1 ? f('o_one', { t: o.title })
+    : o.repeat ? f('o_min_repeat', { n: ar(o.min), v: kd(o.min_total) })
     : o.min === o.max ? f('o_exact', { n: ar(o.min) }) : f('o_range', { min: ar(o.min), max: ar(o.max) });
   $('#bTabs').innerHTML = '';
   renderBuilder();
@@ -261,44 +268,60 @@ function closeBuilder() {
   document.body.style.overflow = '';
 }
 function builderPrice() {
-  return bp.price + bp.options.choices.filter(c => chosen.has(c.id)).reduce((s, c) => s + c.price, 0);
+  return Math.round((bp.price + bp.options.choices.reduce((s, c) => s + c.price * (picks[c.id] || 0), 0)) * 1000) / 1000;
 }
 function renderBuilder() {
-  const o = bp.options, n = chosen.size, max = o.max || o.choices.length, one = max === 1;
-  const full = n >= max, ok = n >= o.min && n <= max;
+  const o = bp.options, n = pickCount(), max = o.max || (o.repeat ? 50 : o.choices.length), one = max === 1;
+  const total = builderPrice(), minTotal = o.min_total || 0;
+  const full = n >= max, ok = n >= o.min && n <= max && total >= minTotal;
   $('#bGrid').className = 'bgrid blist';
   $('#bGrid').innerHTML = o.choices.map(c => {
-    const on = chosen.has(c.id);
+    const k = picks[c.id] || 0, on = k > 0;
     const price = bp.price > 0 ? (c.price ? f('plus', { p: kd(c.price) }) : L.incl) : kd(c.price);
+    if (o.repeat) {
+      return `<div class="pick row qty${on ? ' on' : ''}"><b>${esc(c.name)}</b><small>${price}</small>
+        <div class="stepper"><button data-qinc="${c.id}" ${full ? 'disabled' : ''} aria-label="${L.inc}">+</button><span>${ar(k)}</span><button data-qdec="${c.id}" ${on ? '' : 'disabled'} aria-label="${L.dec}">−</button></div></div>`;
+    }
     return `<button class="pick row${on ? ' on' : ''}${one ? ' radio' : ''}" data-pick="${c.id}" ${!on && full && !one ? 'disabled' : ''} aria-pressed="${on}">
       <span class="chk">✓</span><b>${esc(c.name)}</b><small>${price}</small></button>`;
   }).join('');
-  const count = one ? '' : (ok ? f('b_done', { n: ar(n) }) : f('b_count', { n: ar(n), max: ar(max) })) + ' · ';
-  $('#bCount').innerHTML = count + f('b_total', { p: kd(builderPrice()) });
-  $('#bBar').style.width = (n / max * 100) + '%';
+  const count = one ? '' : (o.repeat ? f('b_picked', { n: ar(n) }) : ok ? f('b_done', { n: ar(n) }) : f('b_count', { n: ar(n), max: ar(max) })) + ' · ';
+  $('#bCount').innerHTML = count + f('b_total', { p: kd(total) });
+  const goal = o.repeat ? o.min : max;
+  $('#bBar').style.width = Math.min(100, Math.max(n / goal, minTotal ? total / minTotal : 0) * 100) + '%';
   $('#bAdd').disabled = !ok;
-  $('#bAdd').textContent = ok ? f('b_add', { p: kd(builderPrice()) }) : (one ? f('o_one', { t: o.title }) : f('b_min_left', { n: ar(o.min - n) }));
+  $('#bAdd').textContent = ok ? f('b_add', { p: kd(total) })
+    : n < o.min ? (one ? f('o_one', { t: o.title }) : f('b_min_left', { n: ar(o.min - n) }))
+    : f('b_need_total', { v: kd(minTotal), left: kd(minTotal - total) });
   $('#bClear').hidden = n === 0 || one;
   $('#bRandom').hidden = one;
 }
 $('#bGrid').addEventListener('click', e => {
+  const inc = e.target.closest('[data-qinc]'), dec = e.target.closest('[data-qdec]');
+  if (inc && !inc.disabled) { picks[inc.dataset.qinc] = (picks[inc.dataset.qinc] || 0) + 1; renderBuilder(); return; }
+  if (dec && !dec.disabled) { const id = dec.dataset.qdec; picks[id] = Math.max(0, (picks[id] || 0) - 1); if (!picks[id]) delete picks[id]; renderBuilder(); return; }
   const t = e.target.closest('[data-pick]'); if (!t || t.disabled) return;
   const id = t.dataset.pick;
-  if (bp.options.max === 1) chosen = new Set([id]);
-  else if (chosen.has(id)) chosen.delete(id); else chosen.add(id);
+  if (bp.options.max === 1) picks = { [id]: 1 };
+  else if (picks[id]) delete picks[id]; else picks[id] = 1;
   renderBuilder();
 });
 $('#bRandom').onclick = () => {
-  const o = bp.options, target = Math.max(o.min, chosen.size);
-  const rest = o.choices.filter(c => !chosen.has(c.id)).sort(() => Math.random() - .5);
-  while (chosen.size < target && rest.length) chosen.add(rest.pop().id);
+  const o = bp.options, minTotal = o.min_total || 0;
+  const pool = o.choices.filter(c => o.repeat || !picks[c.id]).sort(() => Math.random() - .5);
+  let i = 0;
+  while ((pickCount() < o.min || builderPrice() < minTotal) && pool.length && i < 200) {
+    const c = pool[i % pool.length]; i++;
+    if (!o.repeat && picks[c.id]) continue;
+    picks[c.id] = (picks[c.id] || 0) + 1;
+  }
   renderBuilder();
 };
-$('#bClear').onclick = () => { chosen.clear(); renderBuilder(); };
+$('#bClear').onclick = () => { picks = {}; renderBuilder(); };
 $('#bAdd').onclick = () => {
-  const o = bp.options;
-  if (chosen.size < o.min || chosen.size > (o.max || chosen.size)) return;
-  const key = bp.id + '|' + [...chosen].sort((a, b) => a - b).join('.');
+  if ($('#bAdd').disabled) return;
+  const ids = Object.entries(picks).flatMap(([id, k]) => Array(k).fill(id)).sort((a, b) => a - b);
+  const key = bp.id + '|' + ids.join('.');
   setQty(key, (cart[key] || 0) + 1); closeBuilder(); toast(L.bundle_added);
 };
 $('#bClose').onclick = closeBuilder; $('#bOverlay').onclick = closeBuilder;

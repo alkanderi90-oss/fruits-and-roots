@@ -1,0 +1,11 @@
+{
+  "_about": "Store rules that differ from the Ordable import. Applied on top of products.json, so re-importing keeps them.",
+  "1843102": {
+    "options": {
+      "min": 12,
+      "max": 0,
+      "repeat": true,
+      "min_total": 10
+    }
+  }
+}

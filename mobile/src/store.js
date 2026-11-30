@@ -67,8 +67,8 @@ export function StoreProvider({ children }) {
     if (l.p.variants.length) return !!(l.variant && l.variant.in_stock);
     if (l.p.options) {
       const ids = l.raw.split('.').filter(Boolean), o = l.p.options;
-      return l.sep === '|' && l.choices.length === ids.length && new Set(ids).size === ids.length &&
-        ids.length >= o.min && ids.length <= (o.max || ids.length);
+      return l.sep === '|' && l.choices.length === ids.length && (o.repeat || new Set(ids).size === ids.length) &&
+        ids.length >= o.min && ids.length <= (o.max || 50) && linePrice(l) >= (o.min_total || 0);
     }
     return !l.sep;
   }, [byId]);
