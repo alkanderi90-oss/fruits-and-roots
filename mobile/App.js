@@ -24,7 +24,7 @@ const TABS = [['home', 'home'], ['shop', 'storefront'], ['cart', 'basket'], ['or
 
 function Main() {
   const { data, error, refresh, totals, ready } = useStore();
-  const { t, d, num } = useT();
+  const { t, d, num, dir } = useT();
   const [tab, setTab] = useState({ name: 'home', params: null });
   const [stack, setStack] = useState([]); // screens opened on top of the tabs
   const [toastMsg, setToastMsg] = useState('');
@@ -64,7 +64,7 @@ function Main() {
 
   if (!data || !ready) {
     return (
-      <View style={st.center}>
+      <View style={[st.center, dir]}>
         {error ? (
           <>
             <T style={{ fontSize: 40 }}>📶</T>
@@ -85,7 +85,7 @@ function Main() {
   }[screen.name];
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.cream, overflow: 'hidden' }}>
+    <View style={[{ flex: 1, backgroundColor: C.cream, overflow: 'hidden' }, dir]}>
       {screen.name !== 'home' ? <Header title={d.titles[screen.name]} onBack={top ? back : null} /> : null}
       <View style={{ flex: 1 }}>{body}</View>
 

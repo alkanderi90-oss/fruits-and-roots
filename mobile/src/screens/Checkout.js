@@ -118,14 +118,14 @@ function Input({ style, en, ...rest }) {
 function AreaPicker({ visible, areas, onClose, onPick }) {
   const [q, setQ] = useState('');
   const insets = useSafeAreaInsets();
-  const { t, en, area: label, gov: govLabel } = useT();
+  const { t, en, area: label, gov: govLabel, dir } = useT();
   const term = q.trim().toLowerCase();
   const sections = useMemo(() => Object.entries(areas)
     .map(([gov, list]) => ({ title: govLabel(gov), data: list.filter(a => a.includes(q.trim()) || label(a).toLowerCase().includes(term)) }))
     .filter(s => s.data.length), [areas, q, en]);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: C.white, paddingBottom: insets.bottom }}>
+      <View style={[{ flex: 1, backgroundColor: C.white, paddingBottom: insets.bottom }, dir]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 }}>
           <T w="b" style={{ fontSize: 19, flex: 1 }}>{t('chooseArea')}</T>
           <Pressable onPress={onClose} style={st.close} accessibilityLabel={t('close')}><Ionicons name="close" size={22} color={C.ink} /></Pressable>

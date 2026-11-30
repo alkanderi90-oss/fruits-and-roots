@@ -1,5 +1,4 @@
-import { DevSettings, I18nManager, Platform } from 'react-native';
-import * as Updates from 'expo-updates';
+import { Platform } from 'react-native';
 import { useStore } from './store';
 
 // App texts. {placeholders} are filled by t('key', {name: value}).
@@ -111,28 +110,20 @@ export function useT() {
     gov: g => (en ? data?.govEn?.[g] : g) || g,
     slot: s => (en ? data?.slotsEn?.[slotIndex(s)] : s) || s,
     sep: en ? ', ' : '، ',
+    // layout direction for a screen's outer View (works in Expo Go and real builds alike)
+    dir: { direction: en ? 'ltr' : 'rtl' },
     // icons that point "back"/"forward" swap with the reading direction
     backIcon: en ? 'arrow-back' : 'arrow-forward',
     nextIcon: en ? 'chevron-forward' : 'chevron-back',
   };
 }
 
-// Native layout direction must match the language; switching it needs one reload.
+// The phone's own RTL switch is ignored by Expo Go and needs a restart, so the app
+// sets the direction on its views instead (see `dir` above). On the web the page
+// direction is set here.
 export async function applyDirection(lang) {
-  const rtl = lang !== 'en';
-  if (Platform.OS === 'web') {
-    if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('dir', rtl ? 'rtl' : 'ltr');
-      document.documentElement.setAttribute('lang', lang);
-    }
-    return;
-  }
-  if (I18nManager.isRTL !== rtl) {
-    I18nManager.allowRTL(rtl);
-    I18nManager.forceRTL(rtl);
-    try { await Updates.reloadAsync(); } catch (e) {
-      // during development (Expo Go + computer) fall back to the developer reload
-      try { DevSettings.reload(); } catch (e2) { /* applies on next launch */ }
-    }
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    document.documentElement.setAttribute('dir', lang === 'en' ? 'ltr' : 'rtl');
+    document.documentElement.setAttribute('lang', lang);
   }
 }

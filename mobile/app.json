@@ -49,7 +49,7 @@
       [
         "expo-localization",
         {
-          "supportsRTL": true,
+          "supportsRTL": false,
           "forcesRTL": false
         }
       ],
@@ -62,7 +62,7 @@
       ]
     ],
     "extra": {
-      "supportsRTL": true,
+      "supportsRTL": false,
       "eas": {
         "projectId": "b5b6991c-3c7c-4821-b0b6-41bbf54e787a"
       }

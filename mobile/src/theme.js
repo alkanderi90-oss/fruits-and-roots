@@ -1,4 +1,8 @@
-import { Platform, Text as RNText } from 'react-native';
+import { I18nManager, Platform, Text as RNText } from 'react-native';
+import { useStore } from './store';
+
+// Direction comes from the chosen language (see i18n.js), never from the phone setting
+I18nManager.allowRTL(false);
 
 // Same palette as the website
 export const C = {
@@ -19,7 +23,8 @@ export const F = {
 
 // Text with the store font; w = r | m | sb | b
 export function T({ w = 'r', style, ...rest }) {
-  return <RNText {...rest} style={[{ fontFamily: F[w], color: C.ink, fontSize: 15 }, style]} />;
+  const en = useStore()?.lang === 'en';
+  return <RNText {...rest} style={[{ fontFamily: F[w], color: C.ink, fontSize: 15, textAlign: en ? 'left' : 'right' }, style]} />;
 }
 
 export const shadow = {
@@ -29,4 +34,4 @@ export const shadow = {
 // Text inputs follow the language: Arabic starts on the right, English on the left
 export const inputDir = en => Platform.OS === 'web'
   ? { textAlign: en ? 'left' : 'right', outlineStyle: 'none' }
-  : { writingDirection: en ? 'ltr' : 'rtl' };  // native layout direction already aligns the text
+  : { writingDirection: en ? 'ltr' : 'rtl', textAlign: en ? 'left' : 'right' };

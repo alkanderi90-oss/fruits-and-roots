@@ -16,7 +16,7 @@ export default function Builder({ onAdded }) {
   const [chosen, setChosen] = useState(new Set());
   const [tab, setTab] = useState('all');
   const insets = useSafeAreaInsets();
-  const { t, d, kd, num: ar, pn, po } = useT();
+  const { t, d, kd, num: ar, pn, po, dir } = useT();
   const { width } = useWindowDimensions();
   const cols = width >= 600 ? 5 : 3;
   const tileW = (Math.min(width, 760) - 28 - (cols - 1) * 8) / cols;
@@ -43,7 +43,7 @@ export default function Builder({ onAdded }) {
 
   return (
     <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setBuilderFor(null)} transparent={false}>
-      <View style={{ flex: 1, backgroundColor: C.white, paddingTop: insets.top ? 8 : 0 }}>
+      <View style={[{ flex: 1, backgroundColor: C.white, paddingTop: insets.top ? 8 : 0 }, dir]}>
         <View style={st.head}>
           <View style={{ flex: 1 }}>
             <T w="b" style={{ fontSize: 20, color: C.green900 }}>{pn(p)}</T>
