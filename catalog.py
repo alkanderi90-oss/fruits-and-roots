@@ -50,6 +50,8 @@ def _load():
         o = overrides.get(p["id"], {})
         if o.get("options") and p.get("options"):
             p["options"] = {**p["options"], **o["options"]}
+        if o.get("choice_prices") and p.get("options"):
+            p["options"]["choices"] = [{**c, "price": o["choice_prices"].get(c["id"], c["price"])} for c in p["options"]["choices"]]
         p["cat"] = p["cats"][0]
         p["price"] = Decimal(str(p["price"]))
         p["old"] = Decimal(str(p["old"]))
