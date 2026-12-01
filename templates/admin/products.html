@@ -36,7 +36,7 @@
       <td><label class="switch"><input type="checkbox" data-save="available" {{ 'checked' if p.avail }}><span></span></label></td>
       <td>{% if p.options %}<span class="muted small">مجموعة</span>{% else %}
         <div class="stock {{ 'low' if low }}">
-          <input class="qty" type="number" min="0" step="1" value="{{ p.stock if p.stock is not none else '' }}" placeholder="بدون عدّ" data-stock>
+          <input class="qty" type="number" min="0" step="any" value="{{ p.stock if p.stock is not none else '' }}" placeholder="بدون عدّ" data-stock>
           <button type="button" class="mini" data-add title="أضف كمية">＋</button>
         </div>{% endif %}</td>
     {% endif %}

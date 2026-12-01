@@ -1,0 +1,12 @@
+<table class="tbl"><thead><tr><th>الفاتورة</th>{% if show_rest %}<th>المطعم</th>{% endif %}<th>التاريخ</th><th class="hide-sm">الاستحقاق</th><th>الحالة</th><th class="num">الإجمالي</th><th class="num">المتبقي</th></tr></thead><tbody>
+{% for i in invs %}
+<tr>
+  <td><a class="pname" href="{{ url_for('admin.invoice_view', iid=i.id) if i.status != 'draft' else url_for('admin.invoice_edit', iid=i.id) }}">{{ i.no }}</a></td>
+  {% if show_rest %}<td><a href="{{ url_for('admin.restaurant_page', rid=i.restaurant_id) }}">{{ i.rname }}</a></td>{% endif %}
+  <td class="small">{{ i.issue_date or '—' }}</td><td class="small hide-sm">{{ i.due_date or '—' }}</td>
+  <td><span class="pill inv-{{ 'overdue' if i.overdue else i.status }}">{{ i.status_label }}</span></td>
+  <td class="num">{{ i.total|kd }}</td>
+  <td class="num">{% if i.balance > 0 %}<b class="owed">{{ i.balance|kd }}</b>{% else %}—{% endif %}</td>
+</tr>
+{% else %}<tr><td colspan="7" class="muted">ما في فواتير.</td></tr>{% endfor %}
+</tbody></table>

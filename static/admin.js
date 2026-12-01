@@ -30,7 +30,7 @@
   }));
   const askAdd = async (url, input, extra = {}) => {
     const n = prompt('كم الكمية اللي وصلت؟');
-    if (!n || !/^\d+$/.test(n.trim()) || +n === 0) return;
+    if (!n || !/^\d+(\.\d+)?$/.test(n.trim()) || +n === 0) return;
     try { const j = await post(url, { delta: +n, reason: 'add', ...extra }); input.value = j.stock; flash(input); toast(`انضاف ${n} · المخزون ${j.stock}`); }
     catch {}
   };
@@ -52,7 +52,7 @@
       await post(`/admin/api/product/${id}`, { track: false }); location.reload();
     });
     $$('[data-move]', sc).forEach(b => b.addEventListener('click', async () => {
-      const n = parseInt($('#moveQty').value, 10), kind = b.dataset.move;
+      const n = parseFloat($('#moveQty').value), kind = b.dataset.move;
       if (!(n >= 0) || (kind !== 'set' && !n)) return toast('اكتب الكمية', true);
       const body = kind === 'set' ? { set: n } : { delta: kind === 'waste' ? -n : n, reason: kind };
       await post(`/admin/api/product/${id}/stock`, body); location.reload();

@@ -32,6 +32,27 @@
     <button type="button" class="link" id="addSlot">＋ وقت جديد</button>
   </section>
   <section class="card">
+    <h2>فواتير المطاعم</h2>
+    <p class="muted small">هذي البيانات تطلع فوق وتحت كل فاتورة تصدرها للمطاعم.</p>
+    <div class="two">
+      <label>اسم الشركة على الفاتورة<input name="inv_name" value="{{ s.inv_name or '' }}" placeholder="فروتس اند روتس"></label>
+      <label>الاسم بالإنجليزي<input name="inv_name_en" dir="ltr" value="{{ s.inv_name_en or '' }}" placeholder="Fruits & Roots"></label>
+    </div>
+    <div class="two">
+      <label>الهاتف<input name="inv_phone" dir="ltr" value="{{ s.inv_phone or '' }}" placeholder="+965 6774 7079"></label>
+      <label>العنوان<input name="inv_address" value="{{ s.inv_address or '' }}" placeholder="الكويت"></label>
+    </div>
+    <div class="two">
+      <label>رقم السجل التجاري <small class="muted">(اختياري)</small><input name="inv_cr" value="{{ s.inv_cr or '' }}"></label>
+      <label>الحساب البنكي / IBAN للتحويل <small class="muted">(اختياري)</small><input name="inv_iban" dir="ltr" value="{{ s.inv_iban or '' }}" placeholder="KW.. / Bank name"></label>
+    </div>
+    <div class="three">
+      <label>بداية رقم الفاتورة<input name="inv_prefix" dir="ltr" value="{{ s.inv_prefix or 'INV-' }}" maxlength="12"></label>
+      <label>مدة الاستحقاق (أيام)<input class="qty" type="number" min="0" max="365" name="inv_due_days" value="{{ s.inv_due_days or 0 }}"></label>
+      <label>جملة آخر الفاتورة<input name="inv_footer" value="{{ s.inv_footer or '' }}" placeholder="شكراً لتعاملكم معنا"></label>
+    </div>
+  </section>
+  <section class="card">
     <h2>المخزون</h2>
     <label>نبهني إذا المخزون وصل أو نزل عن<input class="qty" type="number" min="0" name="low_alert" value="{{ s.get('low_alert', 5) }}"></label>
   </section>

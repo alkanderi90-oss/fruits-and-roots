@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'تعديل فاتورة' if inv.id else 'فاتورة جديدة' }}{% endblock %}
+{% block body %}
+<div class="head">
+  <div><a class="link" href="{{ url_for('admin.restaurant_page', rid=rid) if rid else url_for('admin.restaurants') }}">→ رجوع</a>
+    <h1>{{ 'مسودة فاتورة' if inv.id else 'فاتورة جديدة' }}</h1>
+    <p class="muted">لما تصدر الفاتورة ياخذ رقم، وتنقص الكميات من المخزون.</p></div>
+</div>
+
+<div class="card inv-editor" id="invEditor" data-id="{{ inv.id or '' }}">
+  <div class="three">
+    <label>المطعم
+      <select id="iRest" required>
+        <option value="">اختار المطعم…</option>
+        {% for r in rests %}<option value="{{ r.id }}" {{ 'selected' if r.id == rid }}>{{ r.name }}</option>{% endfor %}
+      </select></label>
+    <label>تاريخ الفاتورة<input type="date" id="iDate" value="{{ inv.issue_date or '' }}"></label>
+    <label>تاريخ الاستحقاق <small class="muted">(اختياري)</small><input type="date" id="iDue" value="{{ inv.due_date or '' }}"></label>
+  </div>
+
+  <table class="tbl inv-lines">
+    <thead><tr><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th class="num">المجموع</th><th></th></tr></thead>
+    <tbody id="iLines"></tbody>
+  </table>
+  <div class="inline"><button type="button" class="btn ghost sm" id="iAdd">＋ سطر جديد</button>
+    <span class="muted small">اكتب اسم المنتج واختاره من القائمة عشان ينقص من المخزون. أو اكتب أي صنف ثاني (ما ينقص من المخزون).</span></div>
+
+  <div class="inv-bottom">
+    <label>ملاحظات تطلع على الفاتورة<textarea id="iNotes" rows="3" maxlength="1000">{{ inv.notes or '' }}</textarea></label>
+    <div class="inv-totals">
+      <div><span>المجموع</span><b id="tSub">0.000</b></div>
+      <div><span>خصم (د.ك)</span><input class="money" type="number" step="0.005" min="0" id="iDisc" value="{{ inv.discount }}"></div>
+      <div><span>توصيل (د.ك)</span><input class="money" type="number" step="0.005" min="0" id="iDel" value="{{ inv.delivery }}"></div>
+      <div class="grand"><span>الإجمالي</span><b id="tTot">0.000</b></div>
+    </div>
+  </div>
+  <label class="check"><input type="checkbox" id="iSavePrices" checked> احفظ هالأسعار لهالمطعم (تنعبى بروحها المرة الجاية)</label>
+  <div class="save-bar">
+    {% if inv.id %}<form method="post" action="{{ url_for('admin.invoice_cancel', iid=inv.id) }}" onsubmit="return confirm('تحذف المسودة؟')"><button class="btn ghost">حذف المسودة</button></form>{% endif %}
+    <button type="button" class="btn ghost" data-save-invoice="draft">حفظ كمسودة</button>
+    <button type="button" class="btn" data-save-invoice="issue">✓ إصدار الفاتورة</button>
+  </div>
+</div>
+<datalist id="units">{% for u in units %}<option value="{{ u }}"></option>{% endfor %}</datalist>
+<datalist id="plist"></datalist>
+<script>
+window.INVOICE = {{ inv|tojson }};
+window.REST_PRODUCTS = {{ products|tojson }};
+</script>
+{% endblock %}

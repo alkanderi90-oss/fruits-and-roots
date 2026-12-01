@@ -77,6 +77,25 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL,
             product_id TEXT NOT NULL, variant_id TEXT, delta INTEGER NOT NULL, after INTEGER,
             reason TEXT NOT NULL, order_id INTEGER)""")
+        if "invoice_id" not in {r[1] for r in c.execute("PRAGMA table_info(stock_moves)")}:
+            c.execute("ALTER TABLE stock_moves ADD COLUMN invoice_id INTEGER")
+        # ---- restaurant supply (B2B) ----
+        c.execute("""CREATE TABLE IF NOT EXISTS restaurants (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, contact TEXT, phone TEXT,
+            area TEXT, address TEXT, notes TEXT, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL)""")
+        c.execute("""CREATE TABLE IF NOT EXISTS restaurant_prices (
+            restaurant_id INTEGER NOT NULL, product_id TEXT NOT NULL, variant_id TEXT NOT NULL DEFAULT '',
+            price TEXT NOT NULL, unit TEXT, PRIMARY KEY (restaurant_id, product_id, variant_id))""")
+        c.execute("""CREATE TABLE IF NOT EXISTS invoices (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, number INTEGER UNIQUE, token TEXT UNIQUE NOT NULL,
+            restaurant_id INTEGER NOT NULL, created_at TEXT NOT NULL, issue_date TEXT, due_date TEXT,
+            status TEXT NOT NULL DEFAULT 'draft', lines TEXT NOT NULL DEFAULT '[]',
+            subtotal TEXT NOT NULL DEFAULT '0', discount TEXT NOT NULL DEFAULT '0', delivery TEXT NOT NULL DEFAULT '0',
+            total TEXT NOT NULL DEFAULT '0', paid TEXT NOT NULL DEFAULT '0', notes TEXT,
+            stock_taken INTEGER NOT NULL DEFAULT 0)""")
+        c.execute("""CREATE TABLE IF NOT EXISTS invoice_payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER NOT NULL, created_at TEXT NOT NULL,
+            pay_date TEXT, amount TEXT NOT NULL, method TEXT, note TEXT)""")
         c.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('rev', '0')")
 
 
@@ -152,7 +171,7 @@ def _stock_target(c, pid, vid):
     return r["stock"] if r else None
 
 
-def set_stock(c, pid, vid, new_value, reason, order_id=None):
+def set_stock(c, pid, vid, new_value, reason, order_id=None, invoice_id=None):
     """Set stock to a number (or None to stop tracking) and log the change."""
     before = _stock_target(c, pid, vid)
     if vid:
@@ -162,17 +181,23 @@ def set_stock(c, pid, vid, new_value, reason, order_id=None):
         c.execute("""INSERT INTO product_edits (id, stock, updated_at) VALUES (?, ?, ?)
                      ON CONFLICT(id) DO UPDATE SET stock=excluded.stock, updated_at=excluded.updated_at""", (pid, new_value, now_iso()))
     if new_value is not None:
-        c.execute("INSERT INTO stock_moves (created_at, product_id, variant_id, delta, after, reason, order_id) VALUES (?,?,?,?,?,?,?)",
-                  (now_iso(), pid, vid, new_value - (before or 0), new_value, reason, order_id))
+        c.execute("INSERT INTO stock_moves (created_at, product_id, variant_id, delta, after, reason, order_id, invoice_id) VALUES (?,?,?,?,?,?,?,?)",
+                  (now_iso(), pid, vid, qround(new_value - (before or 0)), new_value, reason, order_id, invoice_id))
 
 
-def change_stock(c, pid, vid, delta, reason, order_id=None):
+def qround(x):
+    """Stock can be fractional for restaurant sales by weight (e.g. 2.5 kg); keep whole numbers as int."""
+    x = round(float(x), 3)
+    return int(x) if x == int(x) else x
+
+
+def change_stock(c, pid, vid, delta, reason, order_id=None, invoice_id=None):
     """Add/remove stock for a tracked item. Untracked items are left alone. Returns the new value."""
     cur = _stock_target(c, pid, vid)
     if cur is None:
         return None
-    new = max(0, cur + delta)
-    set_stock(c, pid, vid, new, reason, order_id)
+    new = qround(max(0, cur + delta))
+    set_stock(c, pid, vid, new, reason, order_id, invoice_id)
     return new
 
 

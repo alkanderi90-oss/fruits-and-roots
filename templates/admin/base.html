@@ -16,6 +16,7 @@
     <a href="{{ url_for('admin.orders') }}" class="{{ 'on' if tab == 'orders' }}"><i>🧾</i>الطلبات<b class="badge" id="newBadge" hidden></b></a>
     <a href="{{ url_for('admin.products') }}" class="{{ 'on' if tab == 'products' }}"><i>🥕</i>المنتجات والأسعار</a>
     <a href="{{ url_for('admin.stock_log') }}" class="{{ 'on' if tab == 'stock' }}"><i>📦</i>المخزون</a>
+    <a href="{{ url_for('admin.restaurants') }}" class="{{ 'on' if tab == 'b2b' }}"><i>🍽</i>توريد المطاعم</a>
     <a href="{{ url_for('admin.customers') }}" class="{{ 'on' if tab == 'customers' }}"><i>👥</i>العملاء</a>
     <a href="{{ url_for('admin.settings') }}" class="{{ 'on' if tab == 'settings' }}"><i>⚙️</i>الإعدادات</a>
   </nav>
@@ -26,5 +27,6 @@
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='admin.js') }}"></script>
+<script src="{{ url_for('static', filename='b2b.js') }}"></script>
 </body>
 </html>

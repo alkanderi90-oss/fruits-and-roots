@@ -17,6 +17,10 @@
   <div class="kpi"><span>العملاء</span><b>{{ customers }}</b></div>
   <div class="kpi"><span>رسوم التوصيل</span><b>{{ delivery|kd }}</b></div>
 </div>
+<a class="card b2b-strip" href="{{ url_for('admin.restaurants') }}">
+  <span>🍽 توريد المطاعم بهالفترة: <b>{{ rest.total|kd }}</b> ({{ rest.n }} فاتورة)</span>
+  <span>{% if rest.owed > 0 %}مستحق على المطاعم: <b class="owed">{{ rest.owed|kd }}</b>{% else %}ما في مبالغ مستحقة ✓{% endif %}</span>
+</a>
 
 <div class="grid2">
   <section class="card">

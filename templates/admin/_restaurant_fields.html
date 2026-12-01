@@ -1,0 +1,10 @@
+<label>اسم المطعم<input name="name" required maxlength="120" value="{{ r.name if r else '' }}"></label>
+<div class="two">
+  <label>اسم المسؤول<input name="contact" maxlength="80" value="{{ (r.contact or '') if r else '' }}"></label>
+  <label>الهاتف<input name="phone" maxlength="20" dir="ltr" inputmode="tel" value="{{ (r.phone or '') if r else '' }}"></label>
+</div>
+<div class="two">
+  <label>المنطقة<input name="area" maxlength="60" value="{{ (r.area or '') if r else '' }}"></label>
+  <label>العنوان<input name="address" maxlength="200" value="{{ (r.address or '') if r else '' }}"></label>
+</div>
+<label>ملاحظات <small class="muted">(مثلاً: يستلم الصبح، الدفع آخر الشهر)</small><textarea name="notes" rows="2" maxlength="300">{{ (r.notes or '') if r else '' }}</textarea></label>

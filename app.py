@@ -486,8 +486,22 @@ def retry_payment(public_id):
 # ---------------- admin dashboard (admin.py) ----------------
 import admin  # noqa: E402
 
+import b2b  # noqa: E402  (restaurant supply pages, added to the admin blueprint)
+
 admin.init(notify=notify_order, fulfilment=FULFILMENT)
 app.register_blueprint(admin.bp)
+app.register_blueprint(b2b.public)
+
+
+def qty_fmt(v):
+    """2.0 -> 2, 2.5 -> 2.5 (stock and restaurant quantities can be by weight)."""
+    try:
+        return storedb.qround(v)
+    except (TypeError, ValueError):
+        return v
+
+
+app.jinja_env.filters["qty"] = qty_fmt
 
 
 @app.errorhandler(404)

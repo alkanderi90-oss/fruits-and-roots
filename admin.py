@@ -24,7 +24,8 @@ from storedb import KW, db
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 _deps = {}
 PAY = {"paid": "مدفوع", "pending": "بانتظار الدفع", "failed": "فشل الدفع"}
-CHANNEL_NAMES = {"sale": "بيع", "cancel": "إلغاء طلب", "add": "إضافة مخزون", "set": "جرد / تعديل", "waste": "تالف"}
+CHANNEL_NAMES = {"sale": "بيع", "cancel": "إلغاء طلب", "add": "إضافة مخزون", "set": "جرد / تعديل", "waste": "تالف",
+                 "restaurant": "فاتورة مطعم", "restaurant_cancel": "إلغاء فاتورة مطعم"}
 
 
 def init(notify, fulfilment):
@@ -74,6 +75,15 @@ def to_int(v, lo=0, hi=1_000_000):
     except (TypeError, ValueError):
         return None
     return n if lo <= n <= hi else None
+
+
+def to_qty(v, lo=0, hi=1_000_000):
+    """Stock amount: whole or by weight (2.5 kg)."""
+    try:
+        x = float(str(v).strip())
+    except (TypeError, ValueError):
+        return None
+    return storedb.qround(x) if lo <= x <= hi and x == x else None
 
 
 def sold_orders(since=None, until=None):
@@ -148,6 +158,8 @@ def home():
                            ORDER BY id""").fetchall()
     threshold = storedb.get_settings().get("low_alert", 5)
     change = None if not prev_sales else round(float((sales - prev_sales) / prev_sales * 100))
+    import b2b
+    rest = b2b.b2b_summary(start.date())
     return render_template(
         "admin/home.html", tab="home", days=days, sales=sales, prev_sales=prev_sales, change=change,
         count=len(rows), avg=(sales / len(rows)).quantize(Decimal("0.001")) if rows else Decimal("0"),
@@ -157,6 +169,7 @@ def home():
         top=top, top_qty=qty, areas=areas.most_common(8), slots=slots.most_common(),
         todo=todo, low=low_stock(threshold)[:12], threshold=threshold,
         pending_pay=db().execute("SELECT COUNT(*) FROM orders WHERE payment_status='pending'").fetchone()[0],
+        rest=rest,
     )
 
 
@@ -320,7 +333,7 @@ def save_product(pid):
     c.execute(f"UPDATE product_edits SET {', '.join(k + '=?' for k in sets)} WHERE id=?", [*sets.values(), pid])
     if "track" in data:  # turn stock counting on (with a number) or off
         if data["track"]:
-            n = to_int(data.get("stock"))
+            n = to_qty(data.get("stock"))
             if n is None:
                 return jsonify(ok=False, error="اكتب كمية المخزون"), 400
             storedb.set_stock(c, pid, None, n, "set")
@@ -339,13 +352,13 @@ def product_stock(pid):
     vid = data.get("variant") or None
     c = db()
     if "set" in data:
-        n = to_int(data["set"])
+        n = to_qty(data["set"])
         if n is None:
             return jsonify(ok=False, error="رقم غير صحيح"), 400
         storedb.set_stock(c, pid, vid, n, "set")
         new = n
     else:
-        d = to_int(data.get("delta"), -100000, 100000)
+        d = to_qty(data.get("delta"), -100000, 100000)
         if not d:
             return jsonify(ok=False, error="رقم غير صحيح"), 400
         reason = data.get("reason") if data.get("reason") in ("add", "waste", "set") else "add"
@@ -374,7 +387,7 @@ def save_variant(pid, vid):
     if "available" in data:
         c.execute("UPDATE variant_edits SET available=? WHERE product_id=? AND variant_id=?", (1 if data["available"] else 0, pid, vid))
     if "track" in data:
-        n = to_int(data.get("stock")) if data["track"] else None
+        n = to_qty(data.get("stock")) if data["track"] else None
         if data["track"] and n is None:
             return jsonify(ok=False, error="اكتب كمية المخزون"), 400
         storedb.set_stock(c, pid, vid, n, "set")
@@ -458,7 +471,7 @@ def new_product():
               (pid, cat, name, (request.form.get("name_en") or "").strip()[:120], str(price),
                (request.form.get("origin") or "").strip()[:60], (request.form.get("origin_en") or "").strip()[:60],
                f"/media/{fname}?v={secrets.token_hex(3)}", storedb.now_iso()))
-    n = to_int(request.form.get("stock"))
+    n = to_qty(request.form.get("stock"))
     if n is not None and request.form.get("stock", "").strip():
         storedb.set_stock(c, pid, None, n, "add")
     storedb.bump(c)
@@ -533,6 +546,9 @@ def settings():
                 "closed_msg": f.get("closed_msg", "").strip()[:200], "closed_msg_en": f.get("closed_msg_en", "").strip()[:200],
                 "announce": f.get("announce", "").strip()[:200], "announce_en": f.get("announce_en", "").strip()[:200],
                 "low_alert": 5 if low is None else low,
+                **{k: f.get(k, "").strip()[:300] for k in ("inv_name", "inv_name_en", "inv_phone", "inv_address", "inv_cr",
+                                                           "inv_iban", "inv_footer", "inv_prefix")},
+                "inv_due_days": to_int(f.get("inv_due_days"), 0, 365) or 0,
             })
             saved = True
             s = storedb.get_settings()

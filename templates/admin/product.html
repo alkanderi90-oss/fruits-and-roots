@@ -39,11 +39,11 @@
   <h2>المخزون</h2>
   {% if p.stock is none %}
     <p class="muted">العدّ مو مفعّل: المنتج ينباع بدون حد.</p>
-    <div class="inline"><input class="qty" type="number" min="0" id="startQty" placeholder="الكمية الحالية"><button class="btn" type="button" data-track-on>فعّل العدّ</button></div>
+    <div class="inline"><input class="qty" type="number" min="0" step="any" id="startQty" placeholder="الكمية الحالية"><button class="btn" type="button" data-track-on>فعّل العدّ</button></div>
   {% else %}
-    <div class="big-stock {{ 'zero' if p.stock == 0 }}">{{ p.stock }}<small>قطعة</small></div>
+    <div class="big-stock {{ 'zero' if p.stock == 0 }}">{{ p.stock }}<small>بالمخزون</small></div>
     <div class="inline">
-      <input class="qty" type="number" min="1" id="moveQty" placeholder="الكمية">
+      <input class="qty" type="number" min="1" step="any" id="moveQty" placeholder="الكمية">
       <button class="btn" type="button" data-move="add">＋ إضافة</button>
       <button class="btn ghost" type="button" data-move="waste">− تالف</button>
       <button class="btn ghost" type="button" data-move="set">= جرد</button>
@@ -64,7 +64,7 @@
     <td>{{ v.label }} <span class="muted small">{{ v.label_en }}</span></td>
     <td><input class="money" type="number" step="0.005" min="0" value="{{ '%.3f'|format(v.price) }}" data-vsave="price"></td>
     <td><label class="switch"><input type="checkbox" data-vsave="available" {{ 'checked' if v.avail }}><span></span></label></td>
-    <td><div class="stock"><input class="qty" type="number" min="0" value="{{ v.stock if v.stock is not none else '' }}" placeholder="بدون عدّ" data-vstock>
+    <td><div class="stock"><input class="qty" type="number" min="0" step="any" value="{{ v.stock if v.stock is not none else '' }}" placeholder="بدون عدّ" data-vstock>
       <button type="button" class="mini" data-vadd title="أضف كمية">＋</button></div></td>
   </tr>{% endfor %}
   </tbody></table>
@@ -75,9 +75,9 @@
 <section class="card rules" data-id="{{ p.id }}">
   <h2>قواعد المجموعة</h2>
   <div class="three">
-    <label>أقل عدد أصناف<input class="qty" type="number" min="1" max="50" name="min" value="{{ p.options.min }}"></label>
-    <label>أكثر عدد أصناف <small class="muted">(0 = بدون حد)</small><input class="qty" type="number" min="0" max="50" name="max" value="{{ p.options.max }}"></label>
-    <label>الخصم ٪<input class="qty" type="number" min="0" max="90" step="0.5" name="discount_pct" value="{{ p.options.discount_pct|float }}"></label>
+    <label>أقل عدد أصناف<input class="qty" type="number" min="1" step="any" max="50" name="min" value="{{ p.options.min }}"></label>
+    <label>أكثر عدد أصناف <small class="muted">(0 = بدون حد)</small><input class="qty" type="number" min="0" step="any" max="50" name="max" value="{{ p.options.max }}"></label>
+    <label>الخصم ٪<input class="qty" type="number" min="0" step="any" max="90" step="0.5" name="discount_pct" value="{{ p.options.discount_pct|float }}"></label>
   </div>
   <div class="three">
     <label>أقل مبلغ للمجموعة (بعد الخصم)<input class="money" type="number" min="0" step="0.005" name="min_total" value="{{ '%.3f'|format(p.options.min_total) }}"></label>

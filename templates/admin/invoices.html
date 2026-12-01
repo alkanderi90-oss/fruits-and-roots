@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block title %}فواتير المطاعم{% endblock %}
+{% block body %}
+<div class="head">
+  <div><a class="link" href="{{ url_for('admin.restaurants') }}">→ المطاعم</a><h1>فواتير المطاعم</h1>
+    <p class="muted">{{ rows|length }} فاتورة{% if owed > 0 %} · المتبقي {{ owed|kd }}{% endif %}</p></div>
+  <div class="inline"><a class="btn ghost" href="{{ url_for('admin.invoices_csv') }}">⬇︎ تصدير Excel</a><a class="btn" href="{{ url_for('admin.invoice_edit') }}">＋ فاتورة جديدة</a></div>
+</div>
+<form class="filters card" method="get">
+  <select name="status" onchange="this.form.submit()">
+    <option value="">كل الحالات</option>
+    <option value="unpaid" {{ 'selected' if a.status == 'unpaid' }}>غير مدفوعة</option>
+    <option value="overdue" {{ 'selected' if a.status == 'overdue' }}>متأخرة</option>
+    {% for k, v in STATUS.items() %}<option value="{{ k }}" {{ 'selected' if a.status == k }}>{{ v }}</option>{% endfor %}
+  </select>
+  <select name="r" onchange="this.form.submit()"><option value="">كل المطاعم</option>
+    {% for r in rests %}<option value="{{ r.id }}" {{ 'selected' if a.r == r.id|string }}>{{ r.name }}</option>{% endfor %}</select>
+</form>
+<div class="card flush">{% set invs = rows %}{% set show_rest = true %}{% include "admin/_invoice_rows.html" %}</div>
+{% endblock %}

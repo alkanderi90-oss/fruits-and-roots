@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block title %}توريد المطاعم{% endblock %}
+{% block body %}
+<div class="head">
+  <div><h1>توريد المطاعم</h1><p class="muted">كل مطعم بأسعاره الخاصة، والفواتير تنقص من المخزون.</p></div>
+  <div class="inline">
+    <a class="btn ghost" href="{{ url_for('admin.invoices') }}">🧾 كل الفواتير</a>
+    <button class="btn" type="button" onclick="document.getElementById('newRest').showModal()">＋ مطعم جديد</button>
+  </div>
+</div>
+<div class="kpis kpis-3">
+  <div class="kpi"><span>فواتير هالشهر</span><b>{{ month|kd }}</b></div>
+  <div class="kpi"><span>مستحق على المطاعم</span><b class="{{ 'owed' if owed > 0 }}">{{ owed|kd }}</b></div>
+  <div class="kpi"><span>عدد المطاعم</span><b>{{ rows|length }}</b></div>
+</div>
+<div class="card flush">
+<table class="tbl"><thead><tr><th>المطعم</th><th class="hide-sm">المسؤول</th><th>الهاتف</th><th class="num">الفواتير</th><th class="num hide-sm">المجموع</th><th class="num">المستحق</th><th></th></tr></thead><tbody>
+{% for r in rows %}{% set st = stats.get(r.id, {}) %}
+<tr class="{{ 'is-hidden' if not r.active }}">
+  <td><a class="pname" href="{{ url_for('admin.restaurant_page', rid=r.id) }}">{{ r.name }}</a>{% if r.area %}<div class="muted small">{{ r.area }}</div>{% endif %}</td>
+  <td class="hide-sm">{{ r.contact or '—' }}</td>
+  <td class="num" dir="ltr">{% if r.phone %}<a href="tel:{{ r.phone }}">{{ r.phone }}</a>{% else %}—{% endif %}</td>
+  <td class="num">{{ st.n or 0 }}</td>
+  <td class="num hide-sm">{{ (st.total or 0)|kd }}</td>
+  <td class="num">{% if st.owed and st.owed > 0 %}<b class="owed">{{ st.owed|kd }}</b>{% else %}—{% endif %}</td>
+  <td><a class="btn sm" href="{{ url_for('admin.invoice_edit', r=r.id) }}">＋ فاتورة</a></td>
+</tr>
+{% else %}<tr><td colspan="7" class="muted" style="padding:30px;text-align:center">ما في مطاعم للحين. اضغط «مطعم جديد» عشان تضيف أول واحد.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+
+<dialog id="newRest" class="dlg">
+  <form method="post" action="{{ url_for('admin.restaurant_new') }}">
+    <h2>مطعم جديد</h2>
+    {% include "admin/_restaurant_fields.html" %}
+    <div class="dlg-actions"><button class="btn">حفظ</button><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">إلغاء</button></div>
+  </form>
+</dialog>
+{% endblock %}

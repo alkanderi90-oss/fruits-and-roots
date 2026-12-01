@@ -52,3 +52,8 @@ Free plan sleeps after 15 min and loses orders on restart; PAYMENT_MODE=mock. Ad
 - Dashboard edits live in the database (product_edits, variant_edits, choice_edits, custom_products, settings, stock_moves), applied over data/products.json by catalog.apply_edits(); a `rev` counter in settings makes every gunicorn worker reload after a change.
 - Stock: NULL = not counted. Paid order removes stock once (orders.stock_taken); cancelling a paid order puts it back.
 - New products' photos go to MEDIA_DIR (next to the database). On Render free plan the disk is wiped on each deploy/restart — orders, edits and photos need a paid plan with a disk (set DB_PATH and MEDIA_DIR onto it).
+
+## Restaurant supply (b2b.py, /admin/restaurants)
+- Restaurants with their own prices (restaurant_prices), invoices (draft → issued → paid / cancelled), payments (invoice_payments).
+- Issuing takes stock (records what was really taken per line as "taken"); cancelling puts exactly that back. Free-text lines don't touch stock. Quantities can be fractional (kg).
+- Public share link /invoice/<token> (no login, unguessable token). Invoice header/IBAN/prefix live in Settings → فواتير المطاعم.

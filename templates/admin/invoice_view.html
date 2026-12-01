@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+{% block title %}فاتورة {{ inv.no }}{% endblock %}
+{% block body %}
+<div class="head no-print">
+  <div><a class="link" href="{{ url_for('admin.restaurant_page', rid=r.id) }}">→ {{ r.name }}</a>
+    <h1>فاتورة {{ inv.no }} <span class="pill inv-{{ 'overdue' if inv.overdue else inv.status }}">{{ inv.status_label }}</span></h1></div>
+  <div class="inline">
+    <button class="btn" type="button" onclick="print()">🖨 طباعة / PDF</button>
+    {% set wa_text = 'مرحبا ' ~ r.name ~ '، هذي فاتورة ' ~ inv.no ~ ' من ' ~ s.name ~ ' بمبلغ ' ~ (inv.total|kd) ~ (('، المتبقي ' ~ (inv.balance|kd)) if inv.paid|float and inv.balance > 0 else '') ~ ':\n' ~ share %}
+    <a class="btn ghost" target="_blank" href="https://wa.me/{{ wa }}?text={{ wa_text|urlencode }}">💬 أرسلها واتساب</a>
+    <button class="btn ghost" type="button" data-copy="{{ share }}">🔗 نسخ الرابط</button>
+  </div>
+</div>
+
+<div class="inv-layout">
+  {% include "admin/_invoice_doc.html" %}
+  <aside class="no-print">
+    {% if inv.status == 'issued' %}
+    <section class="card">
+      <h2>تسجيل دفعة</h2>
+      <form method="post" action="{{ url_for('admin.invoice_pay', iid=inv.id) }}" class="stack">
+        <label>المبلغ (د.ك)<input class="money" type="number" step="0.005" min="0.005" name="amount" value="{{ '%.3f'|format(inv.balance) }}" required></label>
+        <div class="two"><label>التاريخ<input type="date" name="date" value="{{ today }}"></label>
+          <label>الطريقة<select name="method"><option>تحويل بنكي</option><option>كاش</option><option>كي نت</option><option>شيك</option><option>رابط دفع</option></select></label></div>
+        <label>ملاحظة<input name="note" maxlength="200"></label>
+        <button class="btn">✓ سجّل الدفعة</button>
+      </form>
+    </section>{% endif %}
+    <section class="card">
+      <h2>الدفعات</h2>
+      {% for p in pays %}<div class="row-link"><span>{{ p.pay_date }} · {{ p.method or '' }}{% if p.note %} · {{ p.note }}{% endif %}</span><b>{{ p.amount|kd }}</b>
+        <form method="post" action="{{ url_for('admin.invoice_pay_delete', iid=inv.id, pid=p.id) }}" onsubmit="return confirm('تحذف هالدفعة؟')"><button class="mini" aria-label="حذف">✕</button></form></div>
+      {% else %}<p class="muted">ما في دفعات للحين.</p>{% endfor %}
+    </section>
+    <section class="card">
+      <h2>إجراءات</h2>
+      <form method="post" action="{{ url_for('admin.invoice_duplicate', iid=inv.id) }}"><button class="btn ghost sm">⧉ فاتورة جديدة بنفس الأصناف</button></form>
+      {% if inv.status != 'cancelled' %}
+      <form method="post" action="{{ url_for('admin.invoice_cancel', iid=inv.id) }}" onsubmit="return confirm('تلغي الفاتورة؟ الكميات ترجع للمخزون.')" style="margin-top:8px">
+        <button class="btn danger sm">إلغاء الفاتورة</button></form>{% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

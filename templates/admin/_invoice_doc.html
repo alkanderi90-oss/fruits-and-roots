@@ -1,0 +1,44 @@
+<div class="inv-doc" id="invoiceDoc">
+  <header class="inv-head">
+    <div class="from">
+      <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="">
+      <div><h2>{{ s.name }}</h2><div class="muted">{{ s.name_en }}</div>
+        <div class="small">{{ s.address }}{% if s.phone %} · <span dir="ltr">{{ s.phone }}</span>{% endif %}</div>
+        {% if s.cr %}<div class="small">سجل تجاري: {{ s.cr }}</div>{% endif %}</div>
+    </div>
+    <div class="meta">
+      <h1>فاتورة<small>INVOICE</small></h1>
+      <table>
+        <tr><td>رقم الفاتورة</td><td dir="ltr"><b>{{ inv.no }}</b></td></tr>
+        <tr><td>التاريخ</td><td>{{ inv.issue_date }}</td></tr>
+        {% if inv.due_date %}<tr><td>الاستحقاق</td><td>{{ inv.due_date }}</td></tr>{% endif %}
+      </table>
+      {% if inv.status == 'cancelled' %}<div class="stamp cancel">ملغاة</div>{% elif inv.status == 'paid' %}<div class="stamp paid">مدفوعة</div>{% endif %}
+    </div>
+  </header>
+  <section class="bill-to">
+    <span class="muted small">فاتورة إلى</span>
+    <h3>{{ r.name }}</h3>
+    {% if r.contact %}<div>{{ r.contact }}</div>{% endif %}
+    {% if r.phone %}<div dir="ltr" class="ltr-inline">{{ r.phone }}</div>{% endif %}
+    {% if r.area or r.address %}<div>{{ r.area or '' }}{% if r.area and r.address %} — {% endif %}{{ r.address or '' }}</div>{% endif %}
+  </section>
+  <table class="inv-table">
+    <thead><tr><th>#</th><th>الصنف</th><th>الوحدة</th><th class="num">الكمية</th><th class="num">السعر</th><th class="num">المجموع</th></tr></thead>
+    <tbody>{% for l in inv.lines_list %}<tr><td>{{ loop.index }}</td><td>{{ l.name }}</td><td>{{ l.unit or '' }}</td>
+      <td class="num">{{ l.qty|qty }}</td><td class="num">{{ l.price|kd }}</td><td class="num">{{ l.total|kd }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <div class="inv-sum">
+    <div class="notes">{% if inv.notes %}<b>ملاحظات</b><p>{{ inv.notes }}</p>{% endif %}
+      {% if s.iban %}<b>للتحويل البنكي</b><p dir="ltr" class="ltr-inline">{{ s.iban }}</p>{% endif %}</div>
+    <table>
+      <tr><td>المجموع</td><td class="num">{{ inv.subtotal|kd }}</td></tr>
+      {% if inv.discount|float %}<tr><td>الخصم</td><td class="num">− {{ inv.discount|kd }}</td></tr>{% endif %}
+      {% if inv.delivery|float %}<tr><td>التوصيل</td><td class="num">{{ inv.delivery|kd }}</td></tr>{% endif %}
+      <tr class="grand"><td>الإجمالي</td><td class="num">{{ inv.total|kd }}</td></tr>
+      {% if inv.paid|float %}<tr><td>المدفوع</td><td class="num">{{ inv.paid|kd }}</td></tr>
+      <tr class="due"><td>المتبقي</td><td class="num">{{ inv.balance|kd }}</td></tr>{% endif %}
+    </table>
+  </div>
+  <footer class="inv-foot">{{ s.footer }}</footer>
+</div>
