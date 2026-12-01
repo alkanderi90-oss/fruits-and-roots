@@ -1,4 +1,9 @@
-<div class="inv-doc" id="invoiceDoc">
+<div class="inv-doc" id="invoiceDoc" data-no="{{ inv.no }}">
+  <div class="page-sign" hidden>
+    <span>استلمت أصناف هالصفحة</span>
+    <span class="ps-line">اسم المستلم <i></i></span>
+    <span class="ps-line">التوقيع <i></i></span>
+  </div>
   <header class="inv-head">
     <div class="from">
       <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="">

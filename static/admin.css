@@ -185,11 +185,11 @@ tr.is-hidden td{opacity:.55}
 .toast.bad{background:var(--red)}
 
 /* phones & tablets */
-@media (max-width:1100px){
+@media screen and (max-width:1100px){
   .kpis{grid-template-columns:repeat(3,1fr)} .kpi.main-kpi{grid-column:1/-1}
   .grid3{grid-template-columns:1fr 1fr}
 }
-@media (max-width:860px){
+@media screen and (max-width:860px){
   body{grid-template-columns:1fr}
   .side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;overflow-x:auto}
   .brand span,.view-store{display:none}
@@ -273,8 +273,8 @@ body.public-invoice{display:block;background:var(--bg)}
 body.public-invoice main{max-width:860px;margin:24px auto;padding:0 12px}
 .public-bar{display:flex;justify-content:flex-end;margin-bottom:12px}
 
-@media (max-width:1100px){.inv-layout{grid-template-columns:1fr}}
-@media (max-width:860px){
+@media screen and (max-width:1100px){.inv-layout{grid-template-columns:1fr}}
+@media screen and (max-width:860px){
   .kpis-3{grid-template-columns:1fr 1fr}
   .add-price{grid-template-columns:1fr 1fr}
   .inv-bottom,.inv-sum{grid-template-columns:1fr}
@@ -327,5 +327,29 @@ body.public-invoice main{max-width:860px;margin:24px auto;padding:0 12px}
 .sign-line i{flex:1;border-bottom:1.5px dotted #9aa59e;height:1px}
 .sign-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .stamp-area{margin-top:16px;height:64px;border:1.5px dashed var(--line);border-radius:50%;width:120px;display:grid;place-items:center;color:#b9c0bb;font-size:12px;margin-inline-start:auto}
-@media (max-width:860px){.sign{grid-template-columns:1fr}}
+@media screen and (max-width:860px){.sign{grid-template-columns:1fr}}
 @media print{.sign-box{border-color:#cfd6d1}}
+
+/* multi-page printed invoices (static/invoice_print.js) */
+@page{size:A4;margin:12mm}
+.print-pages{position:absolute;top:0;left:-99999px;width:186mm;visibility:hidden}
+.pp{position:relative;height:271mm;overflow:hidden;break-after:page;page-break-after:always}
+.pp:last-child{break-after:auto;page-break-after:auto}
+.pp-content{border:0!important;padding:0!important;border-radius:0}
+.pp-cont{font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.page-sign{display:flex;align-items:flex-end;gap:18px;border-top:1.5px solid var(--green-900);padding-top:10px;font-size:12.5px}
+.page-sign>span:first-child{font-weight:700;color:var(--green-900);white-space:nowrap}
+.ps-line{display:flex;align-items:flex-end;gap:6px;flex:1;color:var(--muted);white-space:nowrap}
+.ps-line i{flex:1;border-bottom:1.5px dotted #9aa59e;height:1px}
+.pp .page-sign{position:absolute;bottom:18px;left:0;right:0}
+.pp-num{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:10.5px;color:var(--muted)}
+@media print{
+  body.paginated>*:not(.print-pages){display:none!important}
+  body.paginated .print-pages{position:static;visibility:visible;width:auto}
+}
+.page-sign[hidden]{display:none}
+/* the page splitter measures in this box: always use the print (wide) layout, whatever the screen size */
+.print-pages .inv-sum{grid-template-columns:1fr 280px}
+.print-pages .sign{grid-template-columns:1.3fr 1fr}
+.print-pages .stamp{top:70px;bottom:auto;inset-inline-end:150px}
+.print-pages .inv-head{flex-wrap:nowrap}

@@ -8,4 +8,5 @@
   <div class="no-print public-bar"><button class="btn" onclick="print()">🖨 طباعة / حفظ PDF</button></div>
   {% include "admin/_invoice_doc.html" %}
 </main>
+<script src="{{ url_for('static', filename='invoice_print.js') }}" defer></script>
 </body></html>
