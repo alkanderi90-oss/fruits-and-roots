@@ -59,7 +59,7 @@ export function ProductCard({ p, width }) {
   return (
     <View style={[s.card, { width }]}>
       <Pressable onPress={p.options ? openBuilder : undefined} style={s.cardImg}>
-        <Image source={(variant && variant.img) || p.img} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={150} />
+        <Image source={(variant && variant.img) || p.img} style={{ width: '100%', height: '100%' }} contentFit="contain" transition={150} />
         {tag ? <View style={[s.tag, { backgroundColor: tag[1] }]}><T w="b" style={{ color: tag[2], fontSize: 11 }}>{tag[0]}</T></View> : null}
       </Pressable>
       <View style={{ padding: 10, gap: 2, flex: 1 }}>
@@ -136,7 +136,7 @@ export const s = StyleSheet.create({
   stepBtn: { width: 32, height: '100%', alignItems: 'center', justifyContent: 'center' },
   stepTxt: { fontSize: 20, color: C.green800 },
   card: { backgroundColor: C.white, borderRadius: 18, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
-  cardImg: { aspectRatio: 1, backgroundColor: C.green50 },
+  cardImg: { aspectRatio: 1, backgroundColor: C.white, borderBottomWidth: 1, borderColor: C.line },
   tag: { position: 'absolute', top: 8, start: 8, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, ...shadow },
   cardFoot: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 'auto', paddingTop: 6, gap: 6 },
   old: { fontSize: 11.5, color: C.muted, textDecorationLine: 'line-through' },

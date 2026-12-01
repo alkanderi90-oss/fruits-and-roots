@@ -25,6 +25,18 @@ app = Flask(__name__)
 from werkzeug.middleware.proxy_fix import ProxyFix  # noqa: E402
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.json.sort_keys = False  # keep governorates in their natural order for the app
+
+
+@app.url_defaults
+def static_version(endpoint, values):
+    """Add ?v=<file time> to /static links so visitors get new CSS/JS right after a deploy."""
+    if endpoint == "static" and "filename" in values and "v" not in values:
+        try:
+            values["v"] = int(os.path.getmtime(os.path.join(app.static_folder, values["filename"])))
+        except OSError:
+            pass
+
+
 DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "orders.db"))
 os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
 MAX_QTY = 50

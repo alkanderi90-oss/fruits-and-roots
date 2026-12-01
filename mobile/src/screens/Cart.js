@@ -28,7 +28,7 @@ export default function Cart({ go }) {
             const l = parseKey(byId, k), p = l.p;
             return (
               <View key={k} style={[st.item, i > 0 && { borderTopWidth: 1, borderColor: C.line }]}>
-                <Image source={(l.variant && l.variant.img) || p.img} style={st.img} contentFit="cover" />
+                <Image source={(l.variant && l.variant.img) || p.img} style={st.img} contentFit="contain" />
                 <View style={{ flex: 1, gap: 2 }}>
                   <T w="sb" style={{ fontSize: 14.5 }}>{pn(p)}{l.variant ? ` – ${vl(l.variant)}` : ''}</T>
                   <T style={{ color: C.muted, fontSize: 13 }}>{kd(linePrice(l) * cart[k])}</T>
@@ -73,6 +73,6 @@ const st = StyleSheet.create({
   barFill: { height: '100%', backgroundColor: C.green600 },
   box: { backgroundColor: C.white, borderRadius: 18, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  img: { width: 60, height: 60, borderRadius: 12 },
+  img: { width: 60, height: 60, borderRadius: 12, backgroundColor: C.white, borderWidth: 1, borderColor: C.line },
   foot: { backgroundColor: C.white, borderTopWidth: 1, borderColor: C.line, padding: 16, gap: 6 },
 });

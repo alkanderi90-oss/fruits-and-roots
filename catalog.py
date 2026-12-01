@@ -10,6 +10,15 @@ import os
 from decimal import ROUND_HALF_UP, Decimal
 
 CDN = "/static/img/"  # product photos are stored in the project
+ROOT_IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "img")
+
+
+def img_url(name):
+    """Photo URL with a version tag, so browsers fetch it again after the file changes."""
+    try:
+        return f"{CDN}{name}?v={int(os.path.getmtime(os.path.join(ROOT_IMG, name)))}"
+    except OSError:
+        return CDN + name
 
 # ---- Delivery rules (KWD) ----
 DELIVERY_FEE = Decimal("1.500")
@@ -55,10 +64,10 @@ def _load():
         p["cat"] = p["cats"][0]
         p["price"] = Decimal(str(p["price"]))
         p["old"] = Decimal(str(p["old"]))
-        p["img"] = CDN + p["img"]
+        p["img"] = img_url(p["img"])
         for v in p["variants"]:
             v["price"] = Decimal(str(v["price"]))
-            v["img"] = CDN + v["img"] if v["img"] and not v["img"].startswith("/") else v["img"]
+            v["img"] = img_url(v["img"]) if v["img"] and not v["img"].startswith("/") else v["img"]
         if p["options"]:
             for c in p["options"]["choices"]:
                 c["price"] = Decimal(str(c["price"]))

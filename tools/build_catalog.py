@@ -6,9 +6,10 @@ Run after tools/import_ordable.py:  .venv/bin/python tools/build_catalog.py
 import json
 import os
 import re
-import subprocess
 
 import requests
+
+from normalize_images import normalize
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SNAP = os.path.join(ROOT, "data", "ordable_snapshot.json")
@@ -38,7 +39,7 @@ def img_of(url):
         r.raise_for_status()
         with open(path, "wb") as f:
             f.write(r.content)
-        subprocess.run(["sips", "-Z", "800", "-s", "formatOptions", "80", path], capture_output=True)
+        normalize(path)   # same framing as every other product photo
         print("  downloaded", name)
     return name
 
