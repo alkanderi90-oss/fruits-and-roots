@@ -6,6 +6,7 @@ Modes (env PAYMENT_MODE):
   live  – real payments (https://api.myfatoorah.com) with the live API key.
 """
 import os
+import time
 from decimal import Decimal
 
 import requests
@@ -47,8 +48,38 @@ def _call(path: str, payload: dict) -> dict:
     return data["Data"]
 
 
-def create_invoice(order: dict, items: list, base_url: str) -> str:
-    """Create a payment link and return the URL to send the customer to."""
+# Shown when the gateway can't be asked (and in mock mode). MyFatoorah ids: 1 = KNET, 2 = Visa/Mastercard.
+DEFAULT_METHODS = [
+    {"id": 1, "name": "KNET", "name_ar": "كي نت", "img": ""},
+    {"id": 2, "name": "Visa / Mastercard", "name_ar": "فيزا / ماستركارد", "img": ""},
+]
+_methods_cache = {"at": 0.0, "list": None}
+
+
+def methods() -> list:
+    """Payment methods enabled on the MyFatoorah account (cached for 10 minutes)."""
+    if mode() == "mock":
+        return DEFAULT_METHODS
+    now = time.time()
+    if _methods_cache["list"] and now - _methods_cache["at"] < 600:
+        return _methods_cache["list"]
+    try:
+        data = _call("/v2/InitiatePayment", {"InvoiceAmount": 10, "CurrencyIso": "KWD"})
+        found = [{"id": m["PaymentMethodId"],
+                  "name": "Visa / Mastercard" if m["PaymentMethodEn"].upper() == "VISA/MASTER" else m["PaymentMethodEn"],
+                  "name_ar": m.get("PaymentMethodAr") or m["PaymentMethodEn"],
+                  "img": m.get("ImageUrl") or ""}
+                 for m in data.get("PaymentMethods", []) if not m.get("IsDirectPayment")]
+        if found:
+            _methods_cache.update(at=now, list=found)
+            return found
+    except PaymentError:
+        pass
+    return _methods_cache["list"] or DEFAULT_METHODS
+
+
+def create_invoice(order: dict, items: list, base_url: str, method_id: int = 1) -> str:
+    """Start a payment with the chosen method and return the bank page to send the customer to."""
     if mode() == "mock":
         return f"{base_url}/mock-pay/{order['public_id']}"
 
@@ -59,8 +90,10 @@ def create_invoice(order: dict, items: list, base_url: str) -> str:
     if Decimal(order["delivery"]) > 0:
         invoice_items.append({"ItemName": "رسوم التوصيل", "Quantity": 1, "UnitPrice": float(order["delivery"])})
 
-    data = _call("/v2/SendPayment", {
-        "NotificationOption": "LNK",
+    # ExecutePayment sends the customer straight to the KNET / card page.
+    # (SendPayment's invoice links are for sharing invoices and showed a 404 page on this account.)
+    data = _call("/v2/ExecutePayment", {
+        "PaymentMethodId": int(method_id),
         "CustomerName": order["name"],
         "DisplayCurrencyIso": "KWD",
         "MobileCountryCode": "+965",
@@ -68,11 +101,11 @@ def create_invoice(order: dict, items: list, base_url: str) -> str:
         "InvoiceValue": float(order["total"]),
         "CallBackUrl": f"{base_url}/payment/callback",
         "ErrorUrl": f"{base_url}/payment/callback",
-        "Language": "ar",
+        "Language": "en" if order.get("lang") == "en" else "ar",
         "CustomerReference": order["public_id"],
         "InvoiceItems": invoice_items,
     })
-    return data["InvoiceURL"]
+    return data["PaymentURL"]
 
 
 def get_status(payment_id: str) -> dict:

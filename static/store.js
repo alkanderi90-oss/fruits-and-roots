@@ -234,6 +234,7 @@ form.addEventListener('submit', async e => {
   if (!data.area) errs.area = L.err_area;
   ['block', 'street', 'house'].forEach(k => { if (!(data[k] || '').trim()) errs[k] = L.err_req; });
   if (!data.slot) errs.slot = L.err_slot;
+  if (!data.method) errs.method = L.err_method;
   showErrors(errs);
   if (Object.keys(errs).length) return;
 

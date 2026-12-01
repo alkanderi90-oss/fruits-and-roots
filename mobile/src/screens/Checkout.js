@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, SectionList, TextInput, View, StyleSheet } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { C, T, F, inputDir } from '../theme';
@@ -15,7 +16,8 @@ const FIELDS = ['name', 'phone', 'area', 'block', 'street', 'avenue', 'house'];
 export default function Checkout({ go, replace }) {
   const { data, cart, totals, customer, saveCustomer, addOrder } = useStore();
   const { t, en, kd, area: areaLabel, slot: slotLabel } = useT();
-  const [f, setF] = useState(() => ({ ...Object.fromEntries(FIELDS.map(k => [k, customer[k] || ''])), notes: '', slot: data.slots[0] }));
+  const methods = data.paymentMethods || [];
+  const [f, setF] = useState(() => ({ ...Object.fromEntries(FIELDS.map(k => [k, customer[k] || ''])), notes: '', slot: data.slots[0], method: methods[0]?.id }));
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [areaOpen, setAreaOpen] = useState(false);
@@ -27,6 +29,7 @@ export default function Checkout({ go, replace }) {
     if (!/^[4569]\d{7}$/.test(f.phone)) e.phone = t('errPhone');
     if (!f.area) e.area = t('errArea');
     ['block', 'street', 'house'].forEach(k => { if (!f[k].trim()) e[k] = t('errReq'); });
+    if (!f.method) e.method = t('errMethod');
     setErrors(e);
     if (Object.keys(e).length) return;
 
@@ -81,6 +84,16 @@ export default function Checkout({ go, replace }) {
             <T>{slotLabel(s)}</T>
           </Pressable>
         ))}
+
+        <T w="b" style={st.h}>{t('payH')}</T>
+        {methods.map(m => (
+          <Pressable key={m.id} onPress={() => set('method')(m.id)} style={[st.slot, f.method === m.id && st.slotOn]} accessibilityRole="radio" accessibilityState={{ checked: f.method === m.id }}>
+            <View style={[st.radio, f.method === m.id && st.radioOn]} />
+            {m.img ? <Image source={m.img} style={{ width: 34, height: 22 }} contentFit="contain" /> : null}
+            <T>{en ? m.name : m.name_ar}</T>
+          </Pressable>
+        ))}
+        {errors.method ? <T style={{ color: C.red, fontSize: 12.5 }}>{errors.method}</T> : null}
 
         <Field label={t('notes')}><Input en={en} value={f.notes} onChangeText={set('notes')} multiline placeholder={t('notesPh')} style={{ height: 80, paddingTop: 10, textAlignVertical: 'top' }} /></Field>
       </ScrollView>

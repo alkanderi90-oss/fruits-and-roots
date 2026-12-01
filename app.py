@@ -66,6 +66,8 @@ def init_db():
             c.execute("ALTER TABLE orders ADD COLUMN push_token TEXT")
         if "lang" not in cols:
             c.execute("ALTER TABLE orders ADD COLUMN lang TEXT NOT NULL DEFAULT 'ar'")
+        if "pay_method" not in cols:
+            c.execute("ALTER TABLE orders ADD COLUMN pay_method INTEGER")
 
 
 init_db()
@@ -160,7 +162,7 @@ def api_store():
         settings={"fee": float(catalog.DELIVERY_FEE), "freeOver": float(catalog.FREE_DELIVERY_OVER),
                   "minOrder": float(catalog.MIN_ORDER)},
         whatsapp=catalog.STORE_WHATSAPP, phone=catalog.STORE_PHONE, paymentMode=payments.mode(),
-        featured=catalog.FEATURED,
+        featured=catalog.FEATURED, paymentMethods=payments.methods(),
     )
 
 
@@ -196,8 +198,10 @@ def api_order_pay(public_id):
         return jsonify(ok=False), 404
     c.execute("UPDATE orders SET payment_status='pending' WHERE id=?", (row["id"],))
     c.commit()
+    body = request.get_json(silent=True) or {}
+    method = body.get("method") or row["pay_method"] or 1
     try:
-        url = payments.create_invoice(dict(row), json.loads(row["items"]), base_url())
+        url = payments.create_invoice(dict(row), json.loads(row["items"]), base_url(), method)
     except payments.PaymentError:
         return jsonify(ok=False, errors={"payment": "بوابة الدفع ما ترد، حاول بعد شوي"}), 502
     return jsonify(ok=True, url=url)
@@ -250,6 +254,7 @@ def index():
         areas=[(catalog.GOV_EN[g] if en else g, [(a, catalog.AREA_EN[a] if en else a) for a in lst])
                for g, lst in catalog.AREAS.items()],
         slots=list(zip(catalog.DELIVERY_SLOTS, catalog.SLOTS_EN if en else catalog.DELIVERY_SLOTS)),
+        pay_methods=payments.methods(),
         settings={
             "fee": float(catalog.DELIVERY_FEE),
             "freeOver": float(catalog.FREE_DELIVERY_OVER),
@@ -370,6 +375,12 @@ def checkout():
         errors["house"] = E["req"]
     if slot not in catalog.DELIVERY_SLOTS:
         errors["slot"] = E["slot"]
+    try:
+        method = int(data.get("method") or 0)
+    except (TypeError, ValueError):
+        method = 0
+    if method not in {m["id"] for m in payments.methods()}:
+        errors["method"] = E["method"]
     if errors:
         return jsonify(ok=False, errors=errors), 400
 
@@ -385,13 +396,14 @@ def checkout():
         "name": name, "phone": phone, "area": area, "address": address,
         "slot": slot, "notes": notes, "items": json.dumps(items, ensure_ascii=False),
         "subtotal": str(subtotal), "delivery": str(delivery), "total": str(total), "lang": lang,
+        "pay_method": method,
     }
     c = db()
     c.execute(f"INSERT INTO orders ({','.join(order)}) VALUES ({','.join('?' * len(order))})", list(order.values()))
     c.commit()
 
     try:
-        url = payments.create_invoice(order, items, base_url())
+        url = payments.create_invoice(order, items, base_url(), method)
     except payments.PaymentError as e:
         app.logger.error("Payment init failed for %s: %s", order["public_id"], e)
         c.execute("UPDATE orders SET payment_status='failed' WHERE public_id=?", (order["public_id"],))
@@ -466,7 +478,7 @@ def retry_payment(public_id):
     c.execute("UPDATE orders SET payment_status='pending' WHERE id=?", (row["id"],))
     c.commit()
     try:
-        url = payments.create_invoice(dict(row), json.loads(row["items"]), base_url())
+        url = payments.create_invoice(dict(row), json.loads(row["items"]), base_url(), row["pay_method"] or 1)
     except payments.PaymentError:
         return render_template("message.html", title="بوابة الدفع ما ترد", body="حاول بعد شوي."), 502
     return redirect(url)

@@ -130,7 +130,7 @@
           {{ t.brand }}
         </div>
         <p style="font-size:15px;max-width:320px">{{ t.footer_p }}</p>
-        <div class="pay"><span>KNET</span><span>Apple Pay</span><span>VISA</span><span>Mastercard</span></div>
+        <div class="pay"><span>KNET</span><span>VISA</span><span>Mastercard</span></div>
       </div>
       <div><h4>{{ t.f_cats }}</h4><ul id="fcats"></ul></div>
       <div><h4>{{ t.f_info }}</h4><ul><li><a href="#how">{{ t.f_how }}</a></li><li><a href="#how">{{ t.f_delivery }}</a></li><li><a href="https://wa.me/{{ whatsapp }}">{{ t.f_returns }}</a></li></ul></div>
@@ -186,6 +186,11 @@
       <h4>{{ t.slot_h }}</h4>
       <div class="field" data-f="slot"><div class="slots">
         {% for value, label in slots %}<label><input type="radio" name="slot" value="{{ value }}" {% if loop.first %}checked{% endif %}> {{ label }}</label>{% endfor %}
+      </div><div class="msg"></div></div>
+      <h4>{{ t.pay_h }}</h4>
+      <div class="field" data-f="method"><div class="slots pay-methods">
+        {% for m in pay_methods %}<label><input type="radio" name="method" value="{{ m.id }}" {% if loop.first %}checked{% endif %}>
+          {% if m.img %}<img src="{{ m.img }}" alt="" width="34" height="22">{% endif %} {{ m.name_ar if lang == 'ar' else m.name }}</label>{% endfor %}
       </div><div class="msg"></div></div>
       <div class="field" data-f="notes"><label for="f-notes">{{ t.notes }}</label><textarea id="f-notes" name="notes" placeholder="{{ t.notes_ph }}"></textarea></div>
     </div>
