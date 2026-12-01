@@ -71,14 +71,58 @@ def restaurant_or_404(rid):
     return r
 
 
+def reallocate(c, rid):
+    """Spread the restaurant's account payments over its invoices, oldest first.
+
+    Payments recorded on one invoice stay on that invoice. Re-run after any payment or invoice change,
+    so a later invoice also uses up any credit the restaurant has. Returns the unused credit.
+    """
+    rp_ids = [r["id"] for r in c.execute("SELECT id FROM restaurant_payments WHERE restaurant_id=?", (rid,))]
+    if rp_ids:
+        c.execute(f"DELETE FROM invoice_payments WHERE restaurant_payment_id IN ({','.join('?' * len(rp_ids))})", rp_ids)
+    pool = [{**dict(r), "left": money(r["amount"])} for r in
+            c.execute("SELECT * FROM restaurant_payments WHERE restaurant_id=? ORDER BY pay_date, id", (rid,))]
+    for inv in c.execute("""SELECT * FROM invoices WHERE restaurant_id=? AND status IN ('issued','paid')
+                            ORDER BY issue_date, number""", (rid,)).fetchall():
+        paid = money(c.execute("SELECT SUM(CAST(amount AS REAL)) s FROM invoice_payments WHERE invoice_id=?", (inv["id"],)).fetchone()["s"])
+        need = money(inv["total"]) - paid
+        for p in pool:
+            if need <= 0:
+                break
+            take = min(need, p["left"])
+            if take <= 0:
+                continue
+            c.execute("""INSERT INTO invoice_payments (invoice_id, created_at, pay_date, amount, method, note, restaurant_payment_id)
+                         VALUES (?,?,?,?,?,?,?)""", (inv["id"], storedb.now_iso(), p["pay_date"], str(take), p["method"],
+                                                     "دفعة على الحساب", p["id"]))
+            p["left"] -= take
+            paid += take
+            need -= take
+        c.execute("UPDATE invoices SET paid=?, status=? WHERE id=?",
+                  (str(paid), "paid" if paid >= money(inv["total"]) else "issued", inv["id"]))
+    return sum((p["left"] for p in pool), Decimal("0"))
+
+
 def restaurant_stats():
-    """Per restaurant: invoice count, total invoiced, still owed, last invoice date."""
+    """Per restaurant: invoice count, total invoiced, total paid, balance (positive = they owe, negative = credit)."""
     out = {}
-    for r in db().execute("""SELECT restaurant_id, COUNT(*) n, MAX(issue_date) last,
-                                    SUM(CAST(total AS REAL)) total, SUM(CAST(total AS REAL) - CAST(paid AS REAL)) owed
+    for r in db().execute("""SELECT restaurant_id, COUNT(*) n, MAX(issue_date) last, SUM(CAST(total AS REAL)) total
                              FROM invoices WHERE status IN ('issued','paid') GROUP BY restaurant_id"""):
-        out[r["restaurant_id"]] = {"n": r["n"], "last": r["last"], "total": money(r["total"]), "owed": money(r["owed"])}
+        out[r["restaurant_id"]] = {"n": r["n"], "last": r["last"], "total": money(r["total"])}
+    paid = {}
+    for r in db().execute("""SELECT i.restaurant_id rid, SUM(CAST(p.amount AS REAL)) s FROM invoice_payments p
+                             JOIN invoices i ON i.id=p.invoice_id WHERE p.restaurant_payment_id IS NULL GROUP BY i.restaurant_id"""):
+        paid[r["rid"]] = money(r["s"])
+    for r in db().execute("SELECT restaurant_id rid, SUM(CAST(amount AS REAL)) s FROM restaurant_payments GROUP BY restaurant_id"):
+        paid[r["rid"]] = paid.get(r["rid"], Decimal("0")) + money(r["s"])
+    for rid in set(out) | set(paid):
+        st = out.setdefault(rid, {"n": 0, "last": None, "total": Decimal("0")})
+        st["paid"] = paid.get(rid, Decimal("0"))
+        st["owed"] = st["total"] - st["paid"]
     return out
+
+
+EMPTY_STATS = {"n": 0, "last": None, "total": Decimal("0"), "paid": Decimal("0"), "owed": Decimal("0")}
 
 
 def products_for_editor(rid):
@@ -109,7 +153,7 @@ def products_for_editor(rid):
 def restaurants():
     rows = db().execute("SELECT * FROM restaurants ORDER BY active DESC, name").fetchall()
     stats = restaurant_stats()
-    owed = sum((s["owed"] for s in stats.values()), Decimal("0"))
+    owed = sum((max(s["owed"], Decimal("0")) for s in stats.values()), Decimal("0"))
     month_start = today_kw().replace(day=1).isoformat()
     month = db().execute("SELECT SUM(CAST(total AS REAL)) t FROM invoices WHERE status IN ('issued','paid') AND issue_date >= ?",
                          (month_start,)).fetchone()["t"]
@@ -148,9 +192,45 @@ def restaurant_page(rid):
         retail = v["price"] if v else p["price"]
         prices.append({**dict(sp), "label": p["name"] + (f' – {v["label"]}' if v else ""), "retail": retail, "img": p["img"]})
     prices.sort(key=lambda x: x["label"])
-    st = restaurant_stats().get(rid, {"n": 0, "total": Decimal("0"), "owed": Decimal("0"), "last": None})
-    return render_template("admin/restaurant.html", tab="b2b", r=r, invs=invs, prices=prices, st=st,
-                           products=products_for_editor(None), units=UNITS)
+    st = restaurant_stats().get(rid, EMPTY_STATS)
+    pays = db().execute("SELECT * FROM restaurant_payments WHERE restaurant_id=? ORDER BY pay_date DESC, id DESC", (rid,)).fetchall()
+    direct = db().execute("""SELECT p.*, i.number FROM invoice_payments p JOIN invoices i ON i.id=p.invoice_id
+                             WHERE i.restaurant_id=? AND p.restaurant_payment_id IS NULL ORDER BY p.pay_date DESC""", (rid,)).fetchall()
+    t = today_kw()
+    return render_template("admin/restaurant.html", tab="b2b", r=r, invs=invs, prices=prices, st=st, pays=pays, direct=direct,
+                           prefix=prefix, products=products_for_editor(None), units=UNITS, today=t.isoformat(),
+                           month_start=t.replace(day=1).isoformat())
+
+
+@bp.post("/restaurant/<int:rid>/pay")
+def restaurant_pay(rid):
+    """A payment on the restaurant's account: lowers what it owes and settles its oldest invoices first."""
+    restaurant_or_404(rid)
+    try:
+        amount = money(request.form.get("amount"))
+        pay_date = date.fromisoformat(request.form.get("date") or today_kw().isoformat()).isoformat()
+    except (InvalidOperation, ValueError):
+        return redirect(url_for("admin.restaurant_page", rid=rid))
+    if amount > 0:
+        c = db()
+        c.execute("INSERT INTO restaurant_payments (restaurant_id, created_at, pay_date, amount, method, note) VALUES (?,?,?,?,?,?)",
+                  (rid, storedb.now_iso(), pay_date, str(amount), (request.form.get("method") or "")[:30],
+                   (request.form.get("note") or "").strip()[:200]))
+        reallocate(c, rid)
+        c.commit()
+    return redirect(url_for("admin.restaurant_page", rid=rid) + "#payments")
+
+
+@bp.post("/restaurant/<int:rid>/payment/<int:pid>/delete")
+def restaurant_pay_delete(rid, pid):
+    c = db()
+    if not c.execute("SELECT 1 FROM restaurant_payments WHERE id=? AND restaurant_id=?", (pid, rid)).fetchone():
+        abort(404)
+    c.execute("DELETE FROM invoice_payments WHERE restaurant_payment_id=?", (pid,))
+    c.execute("DELETE FROM restaurant_payments WHERE id=?", (pid,))
+    reallocate(c, rid)
+    c.commit()
+    return redirect(url_for("admin.restaurant_page", rid=rid) + "#payments")
 
 
 @bp.post("/restaurant/<int:rid>")
@@ -379,6 +459,7 @@ def invoice_save():
         _take_stock(c, iid, lines, -1, "restaurant")
         if total == 0:
             c.execute("UPDATE invoices SET status='paid' WHERE id=?", (iid,))
+        reallocate(c, rid)  # use any credit the restaurant already has
         storedb.bump(c)
     c.commit()
     return jsonify(ok=True, id=iid, url=url_for("admin.invoice_view", iid=iid) if issue else url_for("admin.invoice_edit", iid=iid))
@@ -417,8 +498,7 @@ def invoice_pay(iid):
         return redirect(url_for("admin.invoice_view", iid=iid))
     c.execute("INSERT INTO invoice_payments (invoice_id, created_at, pay_date, amount, method, note) VALUES (?,?,?,?,?,?)",
               (iid, storedb.now_iso(), pay_date, str(amount), (request.form.get("method") or "")[:30], (request.form.get("note") or "")[:200]))
-    paid = money(inv["paid"]) + amount
-    c.execute("UPDATE invoices SET paid=?, status=? WHERE id=?", (str(paid), "paid" if paid >= money(inv["total"]) else "issued", iid))
+    reallocate(c, inv["restaurant_id"])
     c.commit()
     return redirect(url_for("admin.invoice_view", iid=iid))
 
@@ -430,10 +510,10 @@ def invoice_pay_delete(iid, pid):
     p = c.execute("SELECT * FROM invoice_payments WHERE id=? AND invoice_id=?", (pid, iid)).fetchone()
     if not inv or not p:
         abort(404)
+    if p["restaurant_payment_id"]:  # account payments are removed from the restaurant page
+        return redirect(url_for("admin.restaurant_page", rid=inv["restaurant_id"]) + "#payments")
     c.execute("DELETE FROM invoice_payments WHERE id=?", (pid,))
-    paid = money(inv["paid"]) - money(p["amount"])
-    if inv["status"] != "cancelled":
-        c.execute("UPDATE invoices SET paid=?, status=? WHERE id=?", (str(paid), "paid" if paid >= money(inv["total"]) else "issued", iid))
+    reallocate(c, inv["restaurant_id"])
     c.commit()
     return redirect(url_for("admin.invoice_view", iid=iid))
 
@@ -451,6 +531,9 @@ def invoice_cancel(iid):
     if inv["stock_taken"]:
         _take_stock(c, iid, json.loads(inv["lines"]), +1, "restaurant_cancel")
     c.execute("UPDATE invoices SET status='cancelled', stock_taken=0 WHERE id=?", (iid,))
+    c.execute("DELETE FROM invoice_payments WHERE invoice_id=? AND restaurant_payment_id IS NOT NULL", (iid,))
+    c.execute("UPDATE invoices SET paid=(SELECT COALESCE(SUM(CAST(amount AS REAL)),0) FROM invoice_payments WHERE invoice_id=?) WHERE id=?", (iid, iid))
+    reallocate(c, inv["restaurant_id"])  # account money that sat on it moves to other invoices
     storedb.bump(c)
     c.commit()
     return redirect(url_for("admin.invoice_view", iid=iid))
@@ -474,12 +557,84 @@ def invoice_duplicate(iid):
     return redirect(url_for("admin.invoice_edit", iid=new))
 
 
+# ---------------- account statement ----------------
+def statement(rid, d_from=None, d_to=None):
+    """Invoices (debit) and payments (credit) in date order with a running balance."""
+    prefix = inv_settings()["prefix"]
+    entries = []
+    for i in db().execute("SELECT * FROM invoices WHERE restaurant_id=? AND status IN ('issued','paid')", (rid,)):
+        entries.append({"date": i["issue_date"], "kind": 0, "desc": f"فاتورة {inv_no(i, prefix)}", "debit": money(i["total"]),
+                        "credit": Decimal("0"), "iid": i["id"], "due": i["due_date"]})
+    for p in db().execute("""SELECT p.*, i.number, i.status FROM invoice_payments p JOIN invoices i ON i.id=p.invoice_id
+                             WHERE i.restaurant_id=? AND p.restaurant_payment_id IS NULL""", (rid,)):
+        no = f"{prefix}{p['number']:04d}" if p["number"] else ""
+        entries.append({"date": p["pay_date"], "kind": 1, "desc": f"دفعة على فاتورة {no}" + (f" · {p['method']}" if p["method"] else ""),
+                        "debit": Decimal("0"), "credit": money(p["amount"]), "note": p["note"]})
+    for p in db().execute("SELECT * FROM restaurant_payments WHERE restaurant_id=?", (rid,)):
+        entries.append({"date": p["pay_date"], "kind": 1, "desc": "دفعة على الحساب" + (f" · {p['method']}" if p["method"] else ""),
+                        "debit": Decimal("0"), "credit": money(p["amount"]), "note": p["note"]})
+    entries.sort(key=lambda e: (e["date"] or "", e["kind"]))
+    opening = sum((e["debit"] - e["credit"] for e in entries if d_from and e["date"] < d_from), Decimal("0"))
+    rows, bal = [], opening
+    for e in entries:
+        if (d_from and e["date"] < d_from) or (d_to and e["date"] > d_to):
+            continue
+        bal += e["debit"] - e["credit"]
+        rows.append({**e, "balance": bal})
+    unpaid = [decorate(i, prefix) for i in db().execute(
+        "SELECT * FROM invoices WHERE restaurant_id=? AND status='issued' ORDER BY issue_date, number", (rid,))]
+    return {"opening": opening, "rows": rows, "closing": bal,
+            "debits": sum((r["debit"] for r in rows), Decimal("0")), "credits": sum((r["credit"] for r in rows), Decimal("0")),
+            "unpaid": unpaid, "from": d_from, "to": d_to}
+
+
+def _dates():
+    def d(k):
+        try:
+            return date.fromisoformat(request.args.get(k, "")).isoformat()
+        except ValueError:
+            return None
+    return d("from"), d("to")
+
+
+def restaurant_token(c, r):
+    if r["token"]:
+        return r["token"]
+    tok = secrets.token_urlsafe(16)
+    c.execute("UPDATE restaurants SET token=? WHERE id=?", (tok, r["id"]))
+    c.commit()
+    return tok
+
+
+@bp.get("/restaurant/<int:rid>/statement")
+def restaurant_statement(rid):
+    r = restaurant_or_404(rid)
+    d_from, d_to = _dates()
+    st = statement(rid, d_from, d_to)
+    share = url_for("b2b_public.statement_public", token=restaurant_token(db(), r), _external=True,
+                    **{k: v for k, v in (("from", d_from), ("to", d_to)) if v})
+    digits = "".join(ch for ch in (r["phone"] or "") if ch.isdigit())
+    wa = ("965" + digits) if len(digits) == 8 else digits
+    return render_template("admin/statement.html", tab="b2b", r=r, st=st, s=inv_settings(), share=share, wa=wa,
+                           today=today_kw().isoformat(), month_start=today_kw().replace(day=1).isoformat())
+
+
+@public.get("/statement/<token>")
+def statement_public(token):
+    r = db().execute("SELECT * FROM restaurants WHERE token=?", (token,)).fetchone()
+    if not r:
+        abort(404)
+    d_from, d_to = _dates()
+    return render_template("admin/statement_public.html", r=r, st=statement(r["id"], d_from, d_to), s=inv_settings(),
+                           today=today_kw().isoformat())
+
+
 def b2b_summary(since_date):
     """For the overview page: restaurant sales since a date and what is still owed."""
     r = db().execute("""SELECT COUNT(*) n, SUM(CAST(total AS REAL)) t FROM invoices
                         WHERE status IN ('issued','paid') AND issue_date >= ?""", (since_date.isoformat(),)).fetchone()
-    owed = db().execute("SELECT SUM(CAST(total AS REAL) - CAST(paid AS REAL)) o FROM invoices WHERE status='issued'").fetchone()["o"]
-    return {"n": r["n"] or 0, "total": money(r["t"]), "owed": money(owed)}
+    owed = sum((max(s["owed"], Decimal("0")) for s in restaurant_stats().values()), Decimal("0"))
+    return {"n": r["n"] or 0, "total": money(r["t"]), "owed": owed}
 
 
 # ---------------- public share link ----------------

@@ -28,12 +28,13 @@
     </section>{% endif %}
     <section class="card">
       <h2>الدفعات</h2>
-      {% for p in pays %}<div class="row-link"><span>{{ p.pay_date }} · {{ p.method or '' }}{% if p.note %} · {{ p.note }}{% endif %}</span><b>{{ p.amount|kd }}</b>
-        <form method="post" action="{{ url_for('admin.invoice_pay_delete', iid=inv.id, pid=p.id) }}" onsubmit="return confirm('تحذف هالدفعة؟')"><button class="mini" aria-label="حذف">✕</button></form></div>
+      {% for p in pays %}<div class="row-link"><span>{{ p.pay_date }} · {{ p.method or '' }}{% if p.note %} · {{ p.note }}{% endif %}{% if p.restaurant_payment_id %} <a class="link small" href="{{ url_for('admin.restaurant_page', rid=r.id) }}#payments">(من صفحة المطعم)</a>{% endif %}</span><b>{{ p.amount|kd }}</b>
+        {% if not p.restaurant_payment_id %}<form method="post" action="{{ url_for('admin.invoice_pay_delete', iid=inv.id, pid=p.id) }}" onsubmit="return confirm('تحذف هالدفعة؟')"><button class="mini" aria-label="حذف">✕</button></form>{% endif %}</div>
       {% else %}<p class="muted">ما في دفعات للحين.</p>{% endfor %}
     </section>
     <section class="card">
       <h2>إجراءات</h2>
+      <a class="btn ghost sm" href="{{ url_for('admin.restaurant_statement', rid=r.id) }}">📄 كشف حساب {{ r.name }}</a>
       <form method="post" action="{{ url_for('admin.invoice_duplicate', iid=inv.id) }}"><button class="btn ghost sm">⧉ فاتورة جديدة بنفس الأصناف</button></form>
       {% if inv.status != 'cancelled' %}
       <form method="post" action="{{ url_for('admin.invoice_cancel', iid=inv.id) }}" onsubmit="return confirm('تلغي الفاتورة؟ الكميات ترجع للمخزون.')" style="margin-top:8px">

@@ -22,8 +22,8 @@
   <td class="num" dir="ltr">{% if r.phone %}<a href="tel:{{ r.phone }}">{{ r.phone }}</a>{% else %}—{% endif %}</td>
   <td class="num">{{ st.n or 0 }}</td>
   <td class="num hide-sm">{{ (st.total or 0)|kd }}</td>
-  <td class="num">{% if st.owed and st.owed > 0 %}<b class="owed">{{ st.owed|kd }}</b>{% else %}—{% endif %}</td>
-  <td><a class="btn sm" href="{{ url_for('admin.invoice_edit', r=r.id) }}">＋ فاتورة</a></td>
+  <td class="num">{% if st.owed and st.owed > 0 %}<b class="owed">{{ st.owed|kd }}</b>{% elif st.owed and st.owed < 0 %}<span class="credit">له {{ (st.owed|abs)|kd }}</span>{% else %}—{% endif %}</td>
+  <td class="nowrap"><a class="mini" href="{{ url_for('admin.restaurant_statement', rid=r.id) }}" title="كشف حساب">📄</a> <a class="btn sm" href="{{ url_for('admin.invoice_edit', r=r.id) }}">＋ فاتورة</a></td>
 </tr>
 {% else %}<tr><td colspan="7" class="muted" style="padding:30px;text-align:center">ما في مطاعم للحين. اضغط «مطعم جديد» عشان تضيف أول واحد.</td></tr>{% endfor %}
 </tbody></table>

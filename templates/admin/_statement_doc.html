@@ -1,0 +1,56 @@
+<div class="inv-doc statement-doc">
+  <header class="inv-head">
+    <div class="from">
+      <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="">
+      <div><h2>{{ s.name }}</h2><div class="muted">{{ s.name_en }}</div>
+        <div class="small">{{ s.address }}{% if s.phone %} · <span dir="ltr">{{ s.phone }}</span>{% endif %}</div>
+        {% if s.cr %}<div class="small">سجل تجاري: {{ s.cr }}</div>{% endif %}</div>
+    </div>
+    <div class="meta">
+      <h1>كشف حساب<small>STATEMENT OF ACCOUNT</small></h1>
+      <table>
+        <tr><td>الفترة</td><td>{% if st['from'] or st.to %}{{ st['from'] or 'البداية' }} ← {{ st.to or today }}{% else %}كل الفترات{% endif %}</td></tr>
+        <tr><td>تاريخ الكشف</td><td>{{ today }}</td></tr>
+      </table>
+    </div>
+  </header>
+  <section class="bill-to">
+    <span class="muted small">إلى</span>
+    <h3>{{ r.name }}</h3>
+    {% if r.contact %}<div>{{ r.contact }}</div>{% endif %}
+    {% if r.phone %}<div dir="ltr" class="ltr-inline">{{ r.phone }}</div>{% endif %}
+    {% if r.area or r.address %}<div>{{ r.area or '' }}{% if r.area and r.address %} — {% endif %}{{ r.address or '' }}</div>{% endif %}
+  </section>
+
+  <div class="st-summary">
+    {% if st['from'] %}<div><span>رصيد أول المدة</span><b>{{ (st.opening|abs)|kd }}{% if st.opening < 0 %} <small class="credit">له</small>{% endif %}</b></div>{% endif %}
+    <div><span>الفواتير</span><b>{{ st.debits|kd }}</b></div>
+    <div><span>المدفوعات</span><b>{{ st.credits|kd }}</b></div>
+    <div class="grand"><span>{{ 'الرصيد المستحق' if st.closing >= 0 else 'رصيد لكم (دائن)' }}</span><b>{{ (st.closing|abs)|kd }}</b></div>
+  </div>
+
+  <table class="inv-table st-table">
+    <thead><tr><th>التاريخ</th><th>البيان</th><th class="num">مدين (فواتير)</th><th class="num">دائن (مدفوعات)</th><th class="num">الرصيد</th></tr></thead>
+    <tbody>
+      {% if st['from'] %}<tr class="opening"><td>{{ st['from'] }}</td><td>رصيد أول المدة</td><td></td><td></td><td class="num">{{ (st.opening|abs)|kd }}{% if st.opening < 0 %} <small class="credit">له</small>{% endif %}</td></tr>{% endif %}
+      {% for e in st.rows %}
+      <tr class="{{ 'pay' if e.credit }}"><td>{{ e.date }}</td>
+        <td>{% if e.iid and link_invoices %}<a href="{{ url_for('admin.invoice_view', iid=e.iid) }}">{{ e.desc }}</a>{% else %}{{ e.desc }}{% endif %}{% if e.note %} <span class="muted small">— {{ e.note }}</span>{% endif %}</td>
+        <td class="num">{{ e.debit|kd if e.debit else '' }}</td><td class="num">{{ e.credit|kd if e.credit else '' }}</td>
+        <td class="num">{{ (e.balance|abs)|kd }}{% if e.balance < 0 %} <small class="credit">له</small>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="5" class="muted">ما في حركات بهالفترة.</td></tr>{% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="2">المجموع</td><td class="num">{{ st.debits|kd }}</td><td class="num">{{ st.credits|kd }}</td><td class="num">{{ (st.closing|abs)|kd }}{% if st.closing < 0 %} <small class="credit">له</small>{% endif %}</td></tr></tfoot>
+  </table>
+
+  {% if st.unpaid %}
+  <h3 class="st-h">فواتير غير مسددة</h3>
+  <table class="inv-table st-table">
+    <thead><tr><th>الفاتورة</th><th>التاريخ</th><th>الاستحقاق</th><th class="num">الإجمالي</th><th class="num">المدفوع</th><th class="num">المتبقي</th></tr></thead>
+    <tbody>{% for i in st.unpaid %}<tr class="{{ 'late' if i.overdue }}"><td>{{ i.no }}{% if i.overdue %} <span class="pill inv-overdue">متأخرة</span>{% endif %}</td>
+      <td>{{ i.issue_date }}</td><td>{{ i.due_date or '—' }}</td><td class="num">{{ i.total|kd }}</td><td class="num">{{ i.paid|kd }}</td><td class="num"><b>{{ i.balance|kd }}</b></td></tr>{% endfor %}</tbody>
+  </table>{% endif %}
+
+  {% if s.iban %}<p class="st-iban"><b>للتحويل البنكي:</b> <span dir="ltr" class="ltr-inline">{{ s.iban }}</span></p>{% endif %}
+  <footer class="inv-foot">{{ s.footer }}</footer>
+</div>

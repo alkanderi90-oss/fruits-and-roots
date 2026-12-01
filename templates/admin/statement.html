@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block title %}كشف حساب {{ r.name }}{% endblock %}
+{% block body %}
+<div class="head no-print">
+  <div><a class="link" href="{{ url_for('admin.restaurant_page', rid=r.id) }}">→ {{ r.name }}</a><h1>كشف حساب</h1></div>
+  <div class="inline">
+    <button class="btn" type="button" onclick="print()">🖨 طباعة / PDF</button>
+    {% set wa_text = 'مرحبا ' ~ r.name ~ '، هذا كشف حسابكم من ' ~ s.name ~ '. الرصيد المستحق: ' ~ ((st.closing if st.closing > 0 else 0)|kd) ~ '\n' ~ share %}
+    <a class="btn ghost" target="_blank" href="https://wa.me/{{ wa }}?text={{ wa_text|urlencode }}">💬 أرسله واتساب</a>
+    <button class="btn ghost" type="button" data-copy="{{ share }}">🔗 نسخ الرابط</button>
+  </div>
+</div>
+<form class="filters card no-print" method="get">
+  <label>من <input type="date" name="from" value="{{ st['from'] or '' }}"></label>
+  <label>إلى <input type="date" name="to" value="{{ st.to or '' }}"></label>
+  <button class="btn">عرض</button>
+  <a class="link" href="?from={{ month_start }}&to={{ today }}">هالشهر</a>
+  <a class="link" href="?">كل الفترات</a>
+</form>
+{% set link_invoices = true %}
+{% include "admin/_statement_doc.html" %}
+{% endblock %}

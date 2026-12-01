@@ -96,6 +96,14 @@ def init_db():
         c.execute("""CREATE TABLE IF NOT EXISTS invoice_payments (
             id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER NOT NULL, created_at TEXT NOT NULL,
             pay_date TEXT, amount TEXT NOT NULL, method TEXT, note TEXT)""")
+        # payments a restaurant makes on its account (not tied to one invoice); spread over its oldest unpaid invoices
+        c.execute("""CREATE TABLE IF NOT EXISTS restaurant_payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER NOT NULL, created_at TEXT NOT NULL,
+            pay_date TEXT NOT NULL, amount TEXT NOT NULL, method TEXT, note TEXT)""")
+        if "restaurant_payment_id" not in {r[1] for r in c.execute("PRAGMA table_info(invoice_payments)")}:
+            c.execute("ALTER TABLE invoice_payments ADD COLUMN restaurant_payment_id INTEGER")
+        if "token" not in {r[1] for r in c.execute("PRAGMA table_info(restaurants)")}:
+            c.execute("ALTER TABLE restaurants ADD COLUMN token TEXT")  # share link for the account statement
         c.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('rev', '0')")
 
 
