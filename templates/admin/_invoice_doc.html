@@ -40,5 +40,24 @@
       <tr class="due"><td>المتبقي</td><td class="num">{{ inv.balance|kd }}</td></tr>{% endif %}
     </table>
   </div>
+  <section class="sign">
+    <div class="sign-box">
+      <h4>إقرار الاستلام</h4>
+      <p class="small muted">استلمت الأصناف المذكورة أعلاه كاملة وبحالة سليمة.</p>
+      <div class="sign-line"><span>اسم المستلم</span><i></i></div>
+      <div class="sign-line"><span>التوقيع</span><i></i></div>
+      <div class="sign-row">
+        <div class="sign-line"><span>التاريخ</span><i></i></div>
+        <div class="sign-line"><span>الوقت</span><i></i></div>
+      </div>
+    </div>
+    <div class="sign-box">
+      <h4>عن {{ s.name }}</h4>
+      <p class="small muted">المندوب / المسلِّم</p>
+      <div class="sign-line"><span>الاسم</span><i></i></div>
+      <div class="sign-line"><span>التوقيع</span><i></i></div>
+      <div class="stamp-area">الختم</div>
+    </div>
+  </section>
   <footer class="inv-foot">{{ s.footer }}</footer>
 </div>

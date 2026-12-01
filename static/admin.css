@@ -316,3 +316,16 @@ body.public-invoice main{max-width:860px;margin:24px auto;padding:0 12px}
 .st-table td a{color:var(--green-700);font-weight:600}
 .st-h{font-size:15px;color:var(--green-900);margin:22px 0 8px}
 .st-iban{margin-top:14px;font-size:14px}
+
+/* receipt signatures on printed invoices */
+.sign{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:26px;break-inside:avoid;page-break-inside:avoid}
+.sign-box{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.sign-box h4{font-size:15px;color:var(--green-900);margin:0}
+.sign-box p{margin:2px 0 10px}
+.sign-line{display:flex;align-items:flex-end;gap:10px;margin-top:18px;font-size:13.5px}
+.sign-line span{white-space:nowrap;color:var(--muted)}
+.sign-line i{flex:1;border-bottom:1.5px dotted #9aa59e;height:1px}
+.sign-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stamp-area{margin-top:16px;height:64px;border:1.5px dashed var(--line);border-radius:50%;width:120px;display:grid;place-items:center;color:#b9c0bb;font-size:12px;margin-inline-start:auto}
+@media (max-width:860px){.sign{grid-template-columns:1fr}}
+@media print{.sign-box{border-color:#cfd6d1}}
