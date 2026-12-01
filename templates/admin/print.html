@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طلب #{{ o.id }}</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:"IBM Plex Sans Arabic",sans-serif;max-width:720px;margin:24px auto;padding:0 20px;color:#1b2620}
+h1{font-size:22px;margin:0}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f3d24;padding-bottom:12px}
+.muted{color:#5f6d65;font-size:13px}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:8px;border-bottom:1px solid #e5e8e3;text-align:start;vertical-align:top}
+.num{text-align:end;white-space:nowrap}.choices{font-size:12px;color:#5f6d65}.box{background:#f3f8f4;border-radius:10px;padding:12px;margin-top:12px}
+.tot td{font-weight:700;font-size:17px;border:0}button{margin-top:16px;padding:10px 18px;border:0;border-radius:10px;background:#1d6b40;color:#fff;font:inherit;cursor:pointer}
+@media print{button{display:none}body{margin:0}}
+</style></head><body>
+<div class="top"><div><h1>فروتس اند روتس</h1><div class="muted">Fruits &amp; Roots · fruitsandrootskw.com</div></div>
+<div style="text-align:end"><h1>طلب #{{ o.id }}</h1><div class="muted">{{ kw.strftime('%Y-%m-%d %H:%M') }}</div>
+<div class="muted">{{ PAY[o.payment_status] }}{% if o.invoice_id %} · فاتورة {{ o.invoice_id }}{% endif %}</div></div></div>
+<div class="box"><b>{{ o.name }}</b> · <span dir="ltr">+965 {{ o.phone }}</span><br>{{ o.area }} — {{ o.address }}<br>🕒 {{ o.slot }}{% if o.notes %}<br>📝 {{ o.notes }}{% endif %}</div>
+<table><thead><tr><th>المنتج</th><th class="num">الكمية</th><th class="num">السعر</th><th class="num">المجموع</th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{ i.name }}{% if i.choices %}<div class="choices">{{ i.choices|join('، ') }}</div>{% endif %}</td>
+<td class="num">{{ i.qty }}</td><td class="num">{{ i.price|kd }}</td><td class="num">{{ (i.price|float * i.qty)|kd }}</td></tr>{% endfor %}
+<tr><td colspan="3">المجموع</td><td class="num">{{ o.subtotal|kd }}</td></tr>
+<tr><td colspan="3">التوصيل</td><td class="num">{{ o.delivery|kd }}</td></tr>
+<tr class="tot"><td colspan="3">الإجمالي</td><td class="num">{{ o.total|kd }}</td></tr></tbody></table>
+<button onclick="print()">🖨 اطبع</button>
+</body></html>

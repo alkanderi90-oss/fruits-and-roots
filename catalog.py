@@ -80,7 +80,9 @@ def _load():
     return out
 
 
-PRODUCTS = _load()
+_BASE = _load()          # the imported catalog, before any dashboard edits
+PRODUCTS = dict(_BASE)   # what the shop sells right now (rebuilt by apply_edits)
+DEFAULTS = {"fee": DELIVERY_FEE, "free_over": FREE_DELIVERY_OVER, "min_order": MIN_ORDER}
 
 AREAS = {
     "العاصمة": ["الكويت العاصمة", "الشرق", "القبلة", "الدسمة", "بنيد القار", "الدعية", "المنصورية", "عبدالله السالم", "النزهة", "الفيحاء", "الشامية", "الروضة", "العديلية", "الخالدية", "كيفان", "القادسية", "قرطبة", "السرة", "اليرموك", "الشويخ", "غرناطة", "الصليبيخات", "الدوحة", "النهضة", "جابر الأحمد", "القيروان", "شمال غرب الصليبيخات"],
@@ -141,7 +143,7 @@ def _json_safe(p):
 
 
 def public_products():
-    return [_json_safe(p) for p in PRODUCTS.values()]
+    return [_json_safe(p) for p in PRODUCTS.values() if not p.get("hidden")]
 
 
 def localized_products(lang):
@@ -176,3 +178,83 @@ def line_price(p, variant=None, choices=()):
     if pct:
         price = (price * (Decimal("100") - pct) / Decimal("100")).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
     return price
+
+
+# ---------------- dashboard edits ----------------
+def _dec(v, fallback):
+    return fallback if v is None or v == "" else Decimal(str(v))
+
+
+def build_product(base, e, ves, ces):
+    """One product with its dashboard edits applied (price, availability, stock, names, sizes, box items)."""
+    p = {**base, "variants": [dict(v) for v in base["variants"]]}
+    if base["options"]:
+        p["options"] = {**base["options"], "choices": [dict(c) for c in base["options"]["choices"]]}
+    if e:
+        p["price"] = _dec(e.get("price"), p["price"])
+        p["old"] = _dec(e.get("old"), p["old"])
+        for k in ("name", "name_en", "origin", "origin_en", "note", "note_en"):
+            if e.get(k):
+                p[k] = e[k]
+        if e.get("available") is not None:
+            p["in_stock"] = bool(e["available"])
+        p["stock"] = e.get("stock")
+        p["hidden"] = bool(e.get("hidden"))
+        if e.get("cat"):
+            p["cats"] = [e["cat"]] + [c for c in p["cats"] if c != e["cat"]]
+            p["cat"] = e["cat"]
+    p.setdefault("stock", None)
+    p.setdefault("hidden", False)
+    if p["stock"] is not None and p["stock"] <= 0 and not p["variants"]:
+        p["in_stock"] = False
+    for v in p["variants"]:
+        ve = ves.get(v["id"]) or {}
+        v["price"] = _dec(ve.get("price"), v["price"])
+        if ve.get("available") is not None:
+            v["in_stock"] = bool(ve["available"])
+        v["stock"] = ve.get("stock")
+        if v["stock"] is not None and v["stock"] <= 0:
+            v["in_stock"] = False
+    if p["variants"] and not any(v["in_stock"] for v in p["variants"]):
+        p["in_stock"] = False
+    if p["options"] and e and e.get("rules"):
+        r = json.loads(e["rules"])
+        o = p["options"]
+        o.update(min=int(r["min"]), max=int(r["max"]), repeat=bool(r["repeat"]),
+                 min_total=Decimal(str(r["min_total"])), discount_pct=Decimal(str(r["discount_pct"])))
+    if p["options"] and ces:
+        kept = []
+        for c in p["options"]["choices"]:
+            ce = ces.get(c["id"]) or {}
+            if ce.get("available") == 0:
+                continue
+            c["price"] = _dec(ce.get("price"), c["price"])
+            kept.append(c)
+        p["options"]["choices"] = kept
+    return p
+
+
+def apply_edits(products, variants, choices, custom, settings):
+    """Rebuild PRODUCTS and the delivery settings from what the owner saved in the dashboard."""
+    global PRODUCTS, DELIVERY_FEE, FREE_DELIVERY_OVER, MIN_ORDER, DELIVERY_SLOTS, SLOTS_EN
+    out = {}
+    bases = list(_BASE.values()) + custom
+    for b in bases:
+        out[b["id"]] = build_product(b, products.get(b["id"]), variants.get(b["id"], {}), choices.get(b["id"], {}))
+    PRODUCTS = out
+    DELIVERY_FEE = _dec(settings.get("fee"), DEFAULTS["fee"])
+    FREE_DELIVERY_OVER = _dec(settings.get("free_over"), DEFAULTS["free_over"])
+    MIN_ORDER = _dec(settings.get("min_order"), DEFAULTS["min_order"])
+    slots = settings.get("slots")
+    if slots:
+        DELIVERY_SLOTS = [s["ar"] for s in slots]
+        SLOTS_EN = [s.get("en") or s["ar"] for s in slots]
+
+
+def custom_product(row):
+    """A product the owner added in the dashboard, shaped like an imported one."""
+    return {
+        "id": row["id"], "cats": [row["cat"]], "cat": row["cat"], "name": row["name"], "name_en": row["name_en"] or row["name"],
+        "price": Decimal(row["price"]), "old": Decimal("0"), "origin": row["origin"] or "", "origin_en": row["origin_en"] or "",
+        "note": "", "note_en": "", "img": row["img"], "in_stock": True, "variants": [], "options": None, "custom": True,
+    }

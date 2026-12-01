@@ -9,7 +9,9 @@ import { API_URL } from '../api';
 
 export default function Home({ go }) {
   const { data, byId, setQty, cart, setBuilderFor, totals } = useStore();
-  const { t, d, kd, num, pn, cn } = useT();
+  const { t, d, kd, num, pn, cn, en } = useT();
+  const store = data.store || { open: true };
+  const announce = en ? store.announce_en : store.announce;
   const { width } = useWindowDimensions();
   const W = Math.min(width, 700);
   const catW = (W - 32 - 3 * 10) / 4;
@@ -20,8 +22,12 @@ export default function Home({ go }) {
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 30 }} style={{ backgroundColor: C.cream }}>
       <View style={st.announce}>
-        <T w="m" style={{ color: C.white, fontSize: 13 }}>{t('announce')}<T w="b" style={{ color: C.gold, fontSize: 13 }}>{veg ? kd(veg.price) : ''}</T>{t('announceEnd')}</T>
+        {announce ? <T w="m" style={{ color: C.white, fontSize: 13 }}>{announce}</T>
+          : <T w="m" style={{ color: C.white, fontSize: 13 }}>{t('announce')}<T w="b" style={{ color: C.gold, fontSize: 13 }}>{veg ? kd(veg.price) : ''}</T>{t('announceEnd')}</T>}
       </View>
+      {!store.open ? (
+        <View style={st.closed}><T w="sb" style={{ color: '#a3271f', fontSize: 13.5, textAlign: 'center' }}>🔒 {(en ? store.closed_msg_en : store.closed_msg) || t('closed')}</T></View>
+      ) : null}
 
       <View style={st.top}>
         <Image source={`${API_URL}/static/img/logo.jpg`} style={st.logo} />
@@ -136,7 +142,8 @@ function Section({ title, children, action, actionLabel }) {
 }
 
 const st = StyleSheet.create({
-  announce: { backgroundColor: C.green900, paddingVertical: 8, alignItems: 'center' },
+  announce: { backgroundColor: C.green900, paddingVertical: 8, paddingHorizontal: 12, alignItems: 'center' },
+  closed: { backgroundColor: '#fbe5e3', paddingVertical: 9, paddingHorizontal: 14 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 14 },
   logo: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: C.green100 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12, height: 48, borderRadius: 999, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16 },

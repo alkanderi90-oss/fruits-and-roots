@@ -46,3 +46,9 @@ Free plan sleeps after 15 min and loses orders on restart; PAYMENT_MODE=mock. Ad
 - Real MyFatoorah test payment (waiting for the owner's test key in `.env`).
 - Inventory / POS integration (Foodics, Odoo, Loyverse or built-in stock) — owner hasn't chosen.
 - Hosting (e.g. Render with a persistent disk for `orders.db`) and pointing the domain.
+
+## Owner dashboard (/admin)
+- Code: admin.py (routes), storedb.py (database, stock, settings), templates/admin/, static/admin.css + admin.js. Login = ADMIN_PASSWORD (basic auth).
+- Dashboard edits live in the database (product_edits, variant_edits, choice_edits, custom_products, settings, stock_moves), applied over data/products.json by catalog.apply_edits(); a `rev` counter in settings makes every gunicorn worker reload after a change.
+- Stock: NULL = not counted. Paid order removes stock once (orders.stock_taken); cancelling a paid order puts it back.
+- New products' photos go to MEDIA_DIR (next to the database). On Render free plan the disk is wiped on each deploy/restart — orders, edits and photos need a paid plan with a disk (set DB_PATH and MEDIA_DIR onto it).

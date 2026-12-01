@@ -17,7 +17,9 @@
 </head>
 <body>
 
-<div class="announce">{{ t.announce|safe }}</div>
+{% set custom_announce = store.announce_en if lang == 'en' else store.announce %}
+<div class="announce">{% if custom_announce %}{{ custom_announce }}{% else %}{{ t.announce|safe }}{% endif %}</div>
+{% if not store.open %}<div class="closed-note" role="status">🔒 {{ (store.closed_msg_en if lang == 'en' else store.closed_msg) or t.closed }}</div>{% endif %}
 
 <header>
   <div class="wrap nav">

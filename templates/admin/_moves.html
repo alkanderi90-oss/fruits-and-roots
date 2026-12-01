@@ -1,0 +1,7 @@
+<table class="tbl"><thead><tr><th>الوقت</th><th>المنتج</th><th>الحركة</th><th class="num">الكمية</th><th class="num">بعدها</th></tr></thead><tbody>
+{% for m in moves %}<tr>
+  <td class="small">{{ m.kw.strftime('%m-%d %H:%M') }}</td><td>{{ m.label }}</td>
+  <td>{{ reasons.get(m.reason, m.reason) }}{% if m.order_id %} <a class="link" href="{{ url_for('admin.orders', q='#' ~ m.order_id, pay='all') }}">#{{ m.order_id }}</a>{% endif %}</td>
+  <td class="num {{ 'pos' if m.delta > 0 else 'neg' if m.delta < 0 }}" dir="ltr">{{ '%+d'|format(m.delta) }}</td><td class="num">{{ m.after }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">ما في حركات للحين.</td></tr>{% endfor %}
+</tbody></table>

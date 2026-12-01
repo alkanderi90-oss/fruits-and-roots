@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block title %}الإعدادات{% endblock %}
+{% block body %}
+<div class="head"><div><h1>الإعدادات</h1></div></div>
+{% if saved %}<div class="alert ok">انحفظت الإعدادات ✓</div>{% endif %}
+{% for e in errors %}<div class="alert bad">{{ e }}</div>{% endfor %}
+<form method="post" class="settings">
+  <section class="card">
+    <h2>المتجر</h2>
+    <label class="switch-row"><span><b>المتجر مفتوح ويستقبل طلبات</b><br><small class="muted">إذا سكّرته، الزبون يقدر يتصفح بس ما يقدر يطلب.</small></span>
+      <label class="switch"><input type="checkbox" name="store_open" value="1" {{ 'checked' if s.get('store_open', true) is not false }}><span></span></label></label>
+    <div class="two">
+      <label>رسالة الإغلاق<input name="closed_msg" value="{{ s.closed_msg or '' }}" placeholder="المتجر مسكّر حالياً، نرجع لكم قريب"></label>
+      <label>رسالة الإغلاق بالإنجليزي<input name="closed_msg_en" dir="ltr" value="{{ s.closed_msg_en or '' }}" placeholder="We're closed right now, back soon"></label>
+    </div>
+    <div class="two">
+      <label>الشريط الإعلاني فوق الموقع<input name="announce" value="{{ s.announce or '' }}" placeholder="اتركه فاضي للنص الحالي"></label>
+      <label>الشريط الإعلاني بالإنجليزي<input name="announce_en" dir="ltr" value="{{ s.announce_en or '' }}" placeholder="Leave empty for the current text"></label>
+    </div>
+  </section>
+  <section class="card">
+    <h2>التوصيل والطلب</h2>
+    <div class="three">
+      <label>رسوم التوصيل (د.ك)<input class="money" type="number" step="0.005" min="0" name="fee" value="{{ fee }}"></label>
+      <label>توصيل مجاني فوق (د.ك)<input class="money" type="number" step="0.005" min="0" name="free_over" value="{{ free_over }}"></label>
+      <label>الحد الأدنى للطلب (د.ك)<input class="money" type="number" step="0.005" min="0" name="min_order" value="{{ min_order }}"></label>
+    </div>
+    <h3>أوقات التوصيل</h3>
+    <div id="slots">
+      {% for sl in slots %}<div class="slot"><input name="slot_ar" value="{{ sl.ar }}" placeholder="مثلاً: ٤ عصراً – ٩ مساءً"><input name="slot_en" dir="ltr" value="{{ sl.en }}" placeholder="4 PM – 9 PM"><button type="button" class="mini" onclick="this.parentNode.remove()" aria-label="حذف">✕</button></div>{% endfor %}
+    </div>
+    <button type="button" class="link" id="addSlot">＋ وقت جديد</button>
+  </section>
+  <section class="card">
+    <h2>المخزون</h2>
+    <label>نبهني إذا المخزون وصل أو نزل عن<input class="qty" type="number" min="0" name="low_alert" value="{{ s.get('low_alert', 5) }}"></label>
+  </section>
+  <div class="save-bar"><button class="btn">حفظ الإعدادات</button></div>
+</form>
+<template id="slotTpl"><div class="slot"><input name="slot_ar" placeholder="الوقت بالعربي"><input name="slot_en" dir="ltr" placeholder="Time in English"><button type="button" class="mini" onclick="this.parentNode.remove()" aria-label="حذف">✕</button></div></template>
+{% endblock %}

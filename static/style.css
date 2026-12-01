@@ -263,26 +263,7 @@ footer a:hover{color:#fff}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 .btn-outline{border:1px solid var(--line);background:#fff;color:var(--ink)}
 
-/* ---------- admin ---------- */
-.admin{max-width:1200px;margin:24px auto;padding:0 16px}
-.admin h1{font-size:24px;color:var(--green-900)}
-.stats{display:flex;gap:12px;margin:14px 0}
-.stats div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px}
-.stats b{display:block;font-size:22px;color:var(--green-900)}
-.filters a{margin-inline-end:10px;font-weight:600;color:var(--green-700)}
-.filters a.on{text-decoration:underline}
-.orders{display:grid;gap:12px;margin-top:14px}
-.ord{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:1.2fr 1.5fr auto;gap:16px;align-items:start}
-.ord h3{font-size:16px}
-.ord .meta{font-size:13px;color:var(--muted)}
-.ord ul{list-style:none;font-size:14px}
-.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-inline-start:6px}
-.chip.paid{background:var(--green-100);color:var(--green-800)}
-.chip.pending{background:var(--orange-100);color:#b35c00}
-.chip.failed{background:#fdecea;color:var(--red)}
-.ord select{height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:inherit}
-.mock-banner{background:#fff6c9;border:1px dashed #d6b300;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px;text-align:center}
-@media (max-width:760px){.ord{grid-template-columns:1fr}}
+
 .cat .ph-img{position:relative;overflow:hidden}
 
 /* ---- images inside green sections: show the whole photo on a white tile ---- */
@@ -340,7 +321,6 @@ footer a:hover{color:#fff}
   .bh,.btabs,.bf{padding-left:14px;padding-right:14px}
   .bactions .btn-outline{padding:0 14px}
 }
-.ord ol.choices{columns:2;font-size:13px;color:var(--muted);margin:4px 18px 6px 0;padding:0}
 .lines .picks{max-width:420px}
 
 /* ---------- English (left-to-right) layout ---------- */
@@ -391,3 +371,7 @@ footer a:hover{color:#fff}
 .card .img img{object-fit:contain}
 .card:hover .img img{transform:scale(1.04)}
 .item img{object-fit:contain;background:#fff;border:1px solid var(--line)}
+
+/* store closed (set in the dashboard) */
+.closed-note{background:#fbe5e3;color:#a3271f;text-align:center;font-weight:600;padding:9px 16px;font-size:14px}
+.mock-banner{background:#fff6c9;border:1px dashed #d6b300;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px;text-align:center}

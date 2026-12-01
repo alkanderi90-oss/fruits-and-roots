@@ -1,0 +1,70 @@
+{% extends "admin/base.html" %}
+{% block title %}المنتجات والأسعار{% endblock %}
+{% block body %}
+<div class="head">
+  <div><h1>المنتجات والأسعار</h1><p class="muted">أي تعديل ينحفظ على طول ويبين بالموقع والتطبيق.</p></div>
+  <button class="btn" type="button" onclick="document.getElementById('newDlg').showModal()">＋ منتج جديد</button>
+</div>
+
+<div class="filters card" id="pfilter">
+  <input type="search" id="pq" placeholder="دوّر على منتج…">
+  <select id="pcat"><option value="">كل الأقسام</option>{% for c in CATS %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+  <select id="pstate">
+    <option value="">الكل</option><option value="out">غير متوفر</option><option value="low">مخزون قليل</option>
+    <option value="tracked">مفعّل له عدّ المخزون</option><option value="hidden">مخفي</option>
+  </select>
+  <span class="muted small" id="pcount"></span>
+</div>
+
+<div class="card flush">
+<table class="tbl products">
+  <thead><tr><th></th><th>المنتج</th><th>السعر</th><th>قبل الخصم</th><th>متوفر</th><th>المخزون</th><th class="hide-sm">بيع ٣٠ يوم</th><th></th></tr></thead>
+  <tbody>
+  {% for p in items %}
+  {% set low = p.stock is not none and p.stock <= threshold %}
+  <tr data-id="{{ p.id }}" data-cat="{{ p.cats|join(' ') }}" data-name="{{ p.name }} {{ p.name_en }}"
+      data-out="{{ 0 if p.in_stock else 1 }}" data-low="{{ 1 if low else 0 }}" data-tracked="{{ 0 if p.stock is none else 1 }}" data-hidden="{{ 1 if p.hidden else 0 }}"
+      class="{{ 'is-hidden' if p.hidden }}">
+    <td><img class="thumb" src="{{ p.img }}" alt="" loading="lazy"></td>
+    <td><a href="{{ url_for('admin.product_page', pid=p.id) }}" class="pname">{{ p.name }}</a>
+      <div class="muted small">{{ p.name_en }}{% if p.hidden %} · <b>مخفي</b>{% endif %}{% if p.custom %} · منتج مضاف{% endif %}</div></td>
+    {% if p.variants %}
+      <td colspan="4"><a class="link" href="{{ url_for('admin.product_page', pid=p.id) }}">{{ p.variants|length }} أحجام — عدّل الأسعار والمخزون ←</a></td>
+    {% else %}
+      <td><input class="money" type="number" step="0.005" min="0" value="{{ '%.3f'|format(p.price) }}" data-save="price"></td>
+      <td><input class="money" type="number" step="0.005" min="0" value="{{ '%.3f'|format(p.old) if p.old else '' }}" placeholder="—" data-save="old"></td>
+      <td><label class="switch"><input type="checkbox" data-save="available" {{ 'checked' if p.avail }}><span></span></label></td>
+      <td>{% if p.options %}<span class="muted small">مجموعة</span>{% else %}
+        <div class="stock {{ 'low' if low }}">
+          <input class="qty" type="number" min="0" step="1" value="{{ p.stock if p.stock is not none else '' }}" placeholder="بدون عدّ" data-stock>
+          <button type="button" class="mini" data-add title="أضف كمية">＋</button>
+        </div>{% endif %}</td>
+    {% endif %}
+    <td class="num hide-sm">{{ p.sold30 or '—' }}</td>
+    <td><a class="mini" href="{{ url_for('admin.product_page', pid=p.id) }}" aria-label="تفاصيل">⋯</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<dialog id="newDlg" class="dlg">
+  <form method="post" action="{{ url_for('admin.new_product') }}" enctype="multipart/form-data">
+    <h2>منتج جديد</h2>
+    <label>الاسم بالعربي<input name="name" required maxlength="120"></label>
+    <label>الاسم بالإنجليزي<input name="name_en" maxlength="120" dir="ltr"></label>
+    <div class="two">
+      <label>القسم<select name="cat" required>{% for c in CATS %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+      <label>السعر (د.ك)<input name="price" type="number" step="0.005" min="0" required></label>
+    </div>
+    <div class="two">
+      <label>المنشأ<input name="origin" maxlength="60" placeholder="مثلاً: الكويت"></label>
+      <label>المنشأ بالإنجليزي<input name="origin_en" maxlength="60" dir="ltr" placeholder="Kuwait"></label>
+    </div>
+    <label>الكمية بالمخزون <small class="muted">(اتركه فاضي إذا ما تبي تعدّ)</small><input name="stock" type="number" min="0" step="1"></label>
+    <label>الصورة<input name="photo" type="file" accept="image/*" required></label>
+    <p class="muted small">الصورة تترتب بروحها: تنقص الفراغات وتتوسّط على خلفية بيضا مثل باقي المنتجات.</p>
+    <div class="dlg-actions"><button class="btn">حفظ المنتج</button><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">إلغاء</button></div>
+  </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% block title %}نظرة عامة{% endblock %}
+{% block body %}
+<div class="head">
+  <div><h1>نظرة عامة</h1><p class="muted">{{ now_kw.strftime('%Y-%m-%d · %H:%M') }} بتوقيت الكويت</p></div>
+  <div class="seg">
+    {% for d, l in [(1,'اليوم'),(7,'٧ أيام'),(30,'٣٠ يوم'),(90,'٩٠ يوم')] %}<a href="?days={{ d }}" class="{{ 'on' if days == d }}">{{ l }}</a>{% endfor %}
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi main-kpi"><span>المبيعات</span><b>{{ sales|kd }}</b>
+    {% if change is not none %}<em class="{{ 'up' if change >= 0 else 'down' }}">{{ '▲' if change >= 0 else '▼' }} {{ change|abs }}٪ عن الفترة اللي قبل</em>{% else %}<em>&nbsp;</em>{% endif %}</div>
+  <div class="kpi"><span>عدد الطلبات</span><b>{{ count }}</b></div>
+  <div class="kpi"><span>متوسط الطلب</span><b>{{ avg|kd }}</b></div>
+  <div class="kpi"><span>القطع المباعة</span><b>{{ items_sold }}</b></div>
+  <div class="kpi"><span>العملاء</span><b>{{ customers }}</b></div>
+  <div class="kpi"><span>رسوم التوصيل</span><b>{{ delivery|kd }}</b></div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>المبيعات اليومية</h2>
+    <div class="chart" style="--n:{{ chart|length }}">
+      {% for d, v in chart %}
+        <div class="col" title="{{ d.strftime('%d/%m') }}: {{ v|kd }}"><i style="height:{{ (v / chart_max * 100)|round(1) }}%"></i>
+          {% if chart|length <= 14 or loop.index0 % ((chart|length // 10) or 1) == 0 %}<small>{{ d.strftime('%d/%m') }}</small>{% endif %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <h2>طلبات تحتاج تجهيز <span class="count">{{ todo|length }}</span></h2>
+    {% for o in todo[:8] %}
+      <a class="row-link" href="{{ url_for('admin.orders', q='#' ~ o.id, pay='paid') }}">
+        <b>#{{ o.id }}</b> {{ o.name }} · {{ o.area }}<span class="pill s-{{ o.fulfilment }}">{{ FUL[o.fulfilment] }}</span></a>
+    {% else %}<p class="muted">ما في شي معلّق 👌</p>{% endfor %}
+    {% if pending_pay %}<p class="muted small">{{ pending_pay }} طلب بانتظار الدفع (ما ينحسب مبيعات)</p>{% endif %}
+  </section>
+</div>
+
+<div class="grid3">
+  <section class="card">
+    <h2>الأكثر مبيعاً</h2>
+    <table class="tbl"><tbody>
+    {% for name, rev in top %}<tr><td>{{ name }}</td><td class="num">{{ top_qty[name] }}×</td><td class="num">{{ rev|kd }}</td></tr>
+    {% else %}<tr><td class="muted">ما في مبيعات بهالفترة</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+  <section class="card">
+    <h2>المناطق</h2>
+    {% set amax = (areas[0][1] if areas else 1) %}
+    {% for a, n in areas %}<div class="hbar"><span>{{ a }}</span><i style="width:{{ (n / amax * 100)|round }}%"></i><b>{{ n }}</b></div>
+    {% else %}<p class="muted">—</p>{% endfor %}
+    {% if slots %}<h3>أوقات التوصيل</h3>
+    {% for s, n in slots %}<div class="hbar"><span>{{ s }}</span><i style="width:{{ (n / slots[0][1] * 100)|round }}%"></i><b>{{ n }}</b></div>{% endfor %}{% endif %}
+  </section>
+  <section class="card">
+    <h2>مخزون قليل <small class="muted">(أقل من {{ threshold + 1 }})</small></h2>
+    {% for l in low %}<a class="row-link" href="{{ url_for('admin.product_page', pid=l.id) }}">{{ l.name }}<span class="pill {{ 'red' if l.stock == 0 else 'orange' }}">{{ 'خلص' if l.stock == 0 else 'باقي ' ~ l.stock }}</span></a>
+    {% else %}<p class="muted">كل شي متوفر. (المخزون ينحسب بس للمنتجات اللي مفعّل لها العدّ)</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

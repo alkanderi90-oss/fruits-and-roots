@@ -1,23 +1,21 @@
-import hmac
 import json
 import os
 import re
 import secrets
-import sqlite3
 from datetime import datetime, timezone
 from decimal import Decimal
-from functools import wraps
-from urllib.parse import urlparse
 
 import requests
 from dotenv import load_dotenv
-from flask import (Flask, Response, abort, g, jsonify, redirect, render_template,
-                   request, url_for)
+from flask import (Flask, abort, jsonify, redirect, render_template, request,
+                   send_from_directory, url_for)
 
 load_dotenv()
 
 import catalog  # noqa: E402
 import i18n  # noqa: E402
+import storedb  # noqa: E402
+from storedb import db  # noqa: E402
 import payments  # noqa: E402
 
 app = Flask(__name__)
@@ -37,52 +35,25 @@ def static_version(endpoint, values):
             pass
 
 
-DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "orders.db"))
-os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
 MAX_QTY = 50
 FULFILMENT = {"new": "جديد", "preparing": "قيد التجهيز", "out": "مع المندوب", "delivered": "تم التوصيل", "cancelled": "ملغي"}
 FULFILMENT_EN = {"new": "Received", "preparing": "Preparing", "out": "Out for delivery", "delivered": "Delivered", "cancelled": "Cancelled"}
 
 
 # ---------------- database ----------------
-def db():
-    if "db" not in g:
-        g.db = sqlite3.connect(DB_PATH)
-        g.db.row_factory = sqlite3.Row
-    return g.db
+app.teardown_appcontext(storedb.close_db)
+storedb.init_db()
 
 
-@app.teardown_appcontext
-def close_db(_):
-    conn = g.pop("db", None)
-    if conn:
-        conn.close()
+@app.before_request
+def load_edits():
+    storedb.refresh_catalog()
 
 
-def init_db():
-    with sqlite3.connect(DB_PATH) as c:
-        c.execute("""CREATE TABLE IF NOT EXISTS orders (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            public_id TEXT UNIQUE NOT NULL,
-            created_at TEXT NOT NULL,
-            name TEXT NOT NULL, phone TEXT NOT NULL,
-            area TEXT NOT NULL, address TEXT NOT NULL,
-            slot TEXT NOT NULL, notes TEXT,
-            items TEXT NOT NULL,
-            subtotal TEXT NOT NULL, delivery TEXT NOT NULL, total TEXT NOT NULL,
-            payment_status TEXT NOT NULL DEFAULT 'pending',
-            invoice_id TEXT,
-            fulfilment TEXT NOT NULL DEFAULT 'new')""")
-        cols = {r[1] for r in c.execute("PRAGMA table_info(orders)")}
-        if "push_token" not in cols:
-            c.execute("ALTER TABLE orders ADD COLUMN push_token TEXT")
-        if "lang" not in cols:
-            c.execute("ALTER TABLE orders ADD COLUMN lang TEXT NOT NULL DEFAULT 'ar'")
-        if "pay_method" not in cols:
-            c.execute("ALTER TABLE orders ADD COLUMN pay_method INTEGER")
-
-
-init_db()
+@app.get("/media/<path:name>")
+def media(name):
+    """Photos of products added from the dashboard (kept on the data disk)."""
+    return send_from_directory(storedb.MEDIA_DIR, name, max_age=30 * 24 * 3600)
 
 
 def base_url():
@@ -174,7 +145,7 @@ def api_store():
         settings={"fee": float(catalog.DELIVERY_FEE), "freeOver": float(catalog.FREE_DELIVERY_OVER),
                   "minOrder": float(catalog.MIN_ORDER)},
         whatsapp=catalog.STORE_WHATSAPP, phone=catalog.STORE_PHONE, paymentMode=payments.mode(),
-        featured=catalog.FEATURED, paymentMethods=payments.methods(),
+        featured=catalog.FEATURED, paymentMethods=payments.methods(), store=storedb.store_settings(),
     )
 
 
@@ -274,6 +245,7 @@ def index():
         },
         whatsapp=catalog.STORE_WHATSAPP,
         payment_mode=payments.mode(),
+        store=storedb.store_settings(),
     )
 
 
@@ -325,8 +297,14 @@ def checkout():
     en = lang == "en"
     E = i18n.ERR[lang]
 
+    store = storedb.store_settings()
+    if not store["open"]:
+        msg = (store["closed_msg_en"] if en else store["closed_msg"]) or E["closed"]
+        return jsonify(ok=False, errors={"cart": msg}), 400
+
     # cart — recalculated from the server catalog, never from client prices
     items, subtotal = [], Decimal("0")
+    wanted = {}  # (product, size) -> qty, to check stock across lines
     cart = data.get("cart") if isinstance(data.get("cart"), dict) else {}
     for key, qty in cart.items():
         m = re.match(r"^(\d+)(?:([:|])(.*))?$", str(key))
@@ -338,7 +316,7 @@ def checkout():
             qty = int(qty)
         except (TypeError, ValueError):
             continue
-        if not p or qty < 1:
+        if not p or qty < 1 or p.get("hidden"):
             continue
         if not p["in_stock"]:
             errors["cart"] = E["out"].format(n=p["name_en"] if en else p["name"])
@@ -348,6 +326,13 @@ def checkout():
             errors["cart"] = err
             continue
         qty = min(qty, MAX_QTY)
+        left = storedb.available_qty(p, variant)
+        k = (pid, variant["id"] if variant else None)
+        wanted[k] = wanted.get(k, 0) + qty
+        if left is not None and wanted[k] > left:
+            pname = (p["name_en"] if en else p["name"]) + (f' – {variant["label_en"] if en else variant["label"]}' if variant else "")
+            errors["cart"] = E["stock_left"].format(n=pname, k=left)
+            continue
         unit = catalog.line_price(p, variant, choices)
         # names are stored in Arabic for the staff who pack the order
         line = {"id": pid, "name": p["name"] + (f' – {variant["label"]}' if variant else ""), "qty": qty, "price": str(unit)}
@@ -441,7 +426,7 @@ def payment_callback():
         abort(404)
     if row["payment_status"] != "paid":
         if st["paid"] and st["amount"] == Decimal(row["total"]):
-            c.execute("UPDATE orders SET payment_status='paid', invoice_id=? WHERE id=?", (st["invoice_id"], row["id"]))
+            storedb.mark_paid(c, row, st["invoice_id"])
         elif not st["paid"]:
             c.execute("UPDATE orders SET payment_status='failed', invoice_id=? WHERE id=?", (st["invoice_id"], row["id"]))
         else:
@@ -462,9 +447,11 @@ def mock_pay(public_id):
     if request.method == "POST":
         ok = request.form.get("result") == "paid"
         if row["payment_status"] == "pending":
-            c.execute("UPDATE orders SET payment_status=?, invoice_id=? WHERE id=?",
-                      ("paid" if ok else "failed", "MOCK-" + str(row["id"]), row["id"]))
-            c.commit()
+            if ok:
+                storedb.mark_paid(c, row, "MOCK-" + str(row["id"]))
+            else:
+                c.execute("UPDATE orders SET payment_status='failed', invoice_id=? WHERE id=?", ("MOCK-" + str(row["id"]), row["id"]))
+                c.commit()
         return redirect(url_for("order_page", public_id=public_id))
     lang = get_lang()
     return render_template("mock_pay.html", o=row, lang=lang, t=i18n.ORDER[lang])
@@ -496,49 +483,11 @@ def retry_payment(public_id):
     return redirect(url)
 
 
-# ---------------- admin ----------------
-def admin_required(f):
-    @wraps(f)
-    def wrapper(*a, **kw):
-        pw = os.environ.get("ADMIN_PASSWORD", "")
-        auth = request.authorization
-        if not pw or not auth or not hmac.compare_digest(auth.password or "", pw):
-            return Response("Login required", 401, {"WWW-Authenticate": 'Basic realm="admin"'})
-        if request.method == "POST":
-            origin = request.headers.get("Origin") or request.headers.get("Referer") or ""
-            if urlparse(origin).netloc != request.host:
-                abort(403)
-        return f(*a, **kw)
-    return wrapper
+# ---------------- admin dashboard (admin.py) ----------------
+import admin  # noqa: E402
 
-
-@app.get("/admin")
-@admin_required
-def admin():
-    show = request.args.get("show", "paid")
-    q = "SELECT * FROM orders" + ("" if show == "all" else " WHERE payment_status='paid'") + " ORDER BY id DESC LIMIT 300"
-    rows = db().execute(q).fetchall()
-    orders = [{**dict(r), "items_list": json.loads(r["items"])} for r in rows]
-    today = datetime.now(timezone.utc).date().isoformat()
-    paid_today = [o for o in orders if o["payment_status"] == "paid" and o["created_at"].startswith(today)]
-    return render_template("admin.html", orders=orders, show=show, fulfilment=FULFILMENT,
-                           today_count=len(paid_today),
-                           today_total=sum((Decimal(o["total"]) for o in paid_today), Decimal("0")))
-
-
-@app.post("/admin/order/<int:oid>")
-@admin_required
-def admin_update(oid):
-    status = request.form.get("fulfilment")
-    if status not in FULFILMENT:
-        abort(400)
-    c = db()
-    c.execute("UPDATE orders SET fulfilment=? WHERE id=?", (status, oid))
-    c.commit()
-    row = c.execute("SELECT * FROM orders WHERE id=?", (oid,)).fetchone()
-    if row:
-        notify_order(row, status)
-    return redirect(url_for("admin", show=request.args.get("show", "paid")))
+admin.init(notify=notify_order, fulfilment=FULFILMENT)
+app.register_blueprint(admin.bp)
 
 
 @app.errorhandler(404)

@@ -1,0 +1,209 @@
+"""The store's database: orders, dashboard edits (prices, availability, stock),
+settings, and the stock log. SQLite file at DB_PATH (a persistent disk on Render).
+
+Dashboard edits are kept apart from data/products.json, so re-importing the
+catalog never wipes what the owner changed.
+"""
+import json
+import os
+import sqlite3
+from datetime import datetime, timedelta, timezone
+
+from flask import g
+
+import catalog
+
+DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "orders.db"))
+os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
+# photos of products added in the dashboard live next to the database, so they survive deploys
+MEDIA_DIR = os.environ.get("MEDIA_DIR", os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), "media"))
+os.makedirs(MEDIA_DIR, exist_ok=True)
+KW = timezone(timedelta(hours=3))  # Kuwait time, no daylight saving
+
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def db():
+    if "db" not in g:
+        g.db = sqlite3.connect(DB_PATH, timeout=10)
+        g.db.row_factory = sqlite3.Row
+    return g.db
+
+
+def close_db(_=None):
+    conn = g.pop("db", None)
+    if conn:
+        conn.close()
+
+
+def init_db():
+    with sqlite3.connect(DB_PATH) as c:
+        c.execute("""CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            public_id TEXT UNIQUE NOT NULL,
+            created_at TEXT NOT NULL,
+            name TEXT NOT NULL, phone TEXT NOT NULL,
+            area TEXT NOT NULL, address TEXT NOT NULL,
+            slot TEXT NOT NULL, notes TEXT,
+            items TEXT NOT NULL,
+            subtotal TEXT NOT NULL, delivery TEXT NOT NULL, total TEXT NOT NULL,
+            payment_status TEXT NOT NULL DEFAULT 'pending',
+            invoice_id TEXT,
+            fulfilment TEXT NOT NULL DEFAULT 'new')""")
+        cols = {r[1] for r in c.execute("PRAGMA table_info(orders)")}
+        for col, ddl in (("push_token", "TEXT"), ("lang", "TEXT NOT NULL DEFAULT 'ar'"), ("pay_method", "INTEGER"),
+                         ("stock_taken", "INTEGER NOT NULL DEFAULT 0"), ("paid_at", "TEXT"), ("staff_note", "TEXT")):
+            if col not in cols:
+                c.execute(f"ALTER TABLE orders ADD COLUMN {col} {ddl}")
+        # edits on top of the imported catalog; NULL = keep the imported value
+        c.execute("""CREATE TABLE IF NOT EXISTS product_edits (
+            id TEXT PRIMARY KEY, price TEXT, old TEXT, available INTEGER, stock INTEGER, hidden INTEGER DEFAULT 0,
+            name TEXT, name_en TEXT, cat TEXT, low_alert INTEGER, updated_at TEXT)""")
+        if "rules" not in {r[1] for r in c.execute("PRAGMA table_info(product_edits)")}:
+            c.execute("ALTER TABLE product_edits ADD COLUMN rules TEXT")  # box rules as JSON (min, max, min_total…)
+        c.execute("""CREATE TABLE IF NOT EXISTS variant_edits (
+            product_id TEXT, variant_id TEXT, price TEXT, available INTEGER, stock INTEGER,
+            PRIMARY KEY (product_id, variant_id))""")
+        c.execute("""CREATE TABLE IF NOT EXISTS choice_edits (
+            product_id TEXT, choice_id TEXT, price TEXT, available INTEGER,
+            PRIMARY KEY (product_id, choice_id))""")
+        c.execute("""CREATE TABLE IF NOT EXISTS custom_products (
+            id TEXT PRIMARY KEY, cat TEXT NOT NULL, name TEXT NOT NULL, name_en TEXT,
+            price TEXT NOT NULL, origin TEXT, origin_en TEXT, img TEXT NOT NULL, created_at TEXT)""")
+        c.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
+        c.execute("""CREATE TABLE IF NOT EXISTS stock_moves (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL,
+            product_id TEXT NOT NULL, variant_id TEXT, delta INTEGER NOT NULL, after INTEGER,
+            reason TEXT NOT NULL, order_id INTEGER)""")
+        c.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('rev', '0')")
+
+
+# ---------------- settings ----------------
+SETTING_KEYS = ("fee", "free_over", "min_order", "slots", "store_open", "closed_msg", "closed_msg_en",
+                "announce", "announce_en", "low_alert")
+
+
+def get_settings(c=None):
+    c = c or db()
+    out = {}
+    for r in c.execute("SELECT key, value FROM settings"):
+        try:
+            out[r["key"]] = json.loads(r["value"])
+        except (TypeError, ValueError):
+            out[r["key"]] = r["value"]
+    return out
+
+
+def set_settings(values, c=None):
+    c = c or db()
+    for k, v in values.items():
+        c.execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                  (k, json.dumps(v, ensure_ascii=False)))
+    bump(c)
+
+
+def bump(c):
+    """Tell every server worker that the catalog/settings changed."""
+    c.execute("UPDATE settings SET value = CAST(value AS INTEGER) + 1 WHERE key='rev'")
+    c.commit()
+
+
+_loaded_rev = None
+
+
+def refresh_catalog(force=False):
+    """Re-apply dashboard edits when another worker (or this one) saved changes. One tiny query per request."""
+    global _loaded_rev
+    c = db()
+    rev = c.execute("SELECT value FROM settings WHERE key='rev'").fetchone()
+    rev = rev["value"] if rev else "0"
+    if rev == _loaded_rev and not force:
+        return
+    products = {r["id"]: dict(r) for r in c.execute("SELECT * FROM product_edits")}
+    variants, choices = {}, {}
+    for r in c.execute("SELECT * FROM variant_edits"):
+        variants.setdefault(r["product_id"], {})[r["variant_id"]] = dict(r)
+    for r in c.execute("SELECT * FROM choice_edits"):
+        choices.setdefault(r["product_id"], {})[r["choice_id"]] = dict(r)
+    custom = [catalog.custom_product(r) for r in c.execute("SELECT * FROM custom_products ORDER BY created_at")]
+    catalog.apply_edits(products, variants, choices, custom, get_settings(c))
+    _loaded_rev = rev
+
+
+def store_settings():
+    """Settings the shop pages need (open/closed, notices)."""
+    s = get_settings()
+    return {
+        "open": s.get("store_open", True) is not False,
+        "closed_msg": s.get("closed_msg") or "", "closed_msg_en": s.get("closed_msg_en") or "",
+        "announce": s.get("announce") or "", "announce_en": s.get("announce_en") or "",
+    }
+
+
+# ---------------- stock ----------------
+def _stock_target(c, pid, vid):
+    """(table, where, args, current stock) for a product or one of its sizes; stock None = not tracked."""
+    if vid:
+        r = c.execute("SELECT stock FROM variant_edits WHERE product_id=? AND variant_id=?", (pid, vid)).fetchone()
+    else:
+        r = c.execute("SELECT stock FROM product_edits WHERE id=?", (pid,)).fetchone()
+    return r["stock"] if r else None
+
+
+def set_stock(c, pid, vid, new_value, reason, order_id=None):
+    """Set stock to a number (or None to stop tracking) and log the change."""
+    before = _stock_target(c, pid, vid)
+    if vid:
+        c.execute("""INSERT INTO variant_edits (product_id, variant_id, stock) VALUES (?, ?, ?)
+                     ON CONFLICT(product_id, variant_id) DO UPDATE SET stock=excluded.stock""", (pid, vid, new_value))
+    else:
+        c.execute("""INSERT INTO product_edits (id, stock, updated_at) VALUES (?, ?, ?)
+                     ON CONFLICT(id) DO UPDATE SET stock=excluded.stock, updated_at=excluded.updated_at""", (pid, new_value, now_iso()))
+    if new_value is not None:
+        c.execute("INSERT INTO stock_moves (created_at, product_id, variant_id, delta, after, reason, order_id) VALUES (?,?,?,?,?,?,?)",
+                  (now_iso(), pid, vid, new_value - (before or 0), new_value, reason, order_id))
+
+
+def change_stock(c, pid, vid, delta, reason, order_id=None):
+    """Add/remove stock for a tracked item. Untracked items are left alone. Returns the new value."""
+    cur = _stock_target(c, pid, vid)
+    if cur is None:
+        return None
+    new = max(0, cur + delta)
+    set_stock(c, pid, vid, new, reason, order_id)
+    return new
+
+
+def available_qty(p, variant):
+    """How many of this line can still be sold (None = no limit)."""
+    target = variant if variant is not None else p
+    return target.get("stock")
+
+
+def take_stock(c, row):
+    """Paid order → remove what it bought from stock (once)."""
+    if row["stock_taken"]:
+        return
+    for it in json.loads(row["items"]):
+        change_stock(c, it["id"], it.get("variant_id"), -int(it["qty"]), "sale", row["id"])
+    c.execute("UPDATE orders SET stock_taken=1 WHERE id=?", (row["id"],))
+    bump(c)
+
+
+def return_stock(c, row):
+    """Cancelled paid order → put its items back (once)."""
+    if not row["stock_taken"]:
+        return
+    for it in json.loads(row["items"]):
+        change_stock(c, it["id"], it.get("variant_id"), int(it["qty"]), "cancel", row["id"])
+    c.execute("UPDATE orders SET stock_taken=0 WHERE id=?", (row["id"],))
+    bump(c)
+
+
+def mark_paid(c, row, invoice_id):
+    c.execute("UPDATE orders SET payment_status='paid', invoice_id=?, paid_at=? WHERE id=?", (invoice_id, now_iso(), row["id"]))
+    row = c.execute("SELECT * FROM orders WHERE id=?", (row["id"],)).fetchone()
+    take_stock(c, row)
+    c.commit()

@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}العملاء{% endblock %}
+{% block body %}
+<div class="head"><div><h1>العملاء</h1><p class="muted">{{ total }} عميل · {{ repeat }} رجعوا طلبوا أكثر من مرة</p></div></div>
+<form class="filters card" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="اسم أو رقم هاتف">
+  <select name="sort" onchange="this.form.submit()">
+    <option value="spent" {{ 'selected' if sort == 'spent' }}>الأكثر صرفاً</option>
+    <option value="orders" {{ 'selected' if sort == 'orders' }}>الأكثر طلبات</option>
+    <option value="recent" {{ 'selected' if sort == 'recent' }}>آخر طلب</option>
+  </select>
+  <button class="btn">بحث</button>
+</form>
+<div class="card flush">
+<table class="tbl"><thead><tr><th>العميل</th><th>الهاتف</th><th class="hide-sm">المنطقة</th><th class="num">الطلبات</th><th class="num">المجموع</th><th class="hide-sm">آخر طلب</th><th></th></tr></thead><tbody>
+{% for c in rows %}<tr>
+  <td><b>{{ c.name }}</b>{% if c.orders > 1 %} <span class="pill green">دائم</span>{% endif %}</td>
+  <td dir="ltr" class="num"><a href="tel:+965{{ c.phone }}">{{ c.phone }}</a></td>
+  <td class="hide-sm">{{ c.area }}</td><td class="num">{{ c.orders }}</td><td class="num">{{ c.spent|kd }}</td>
+  <td class="hide-sm small">{{ c.last_kw.strftime('%Y-%m-%d') }}</td>
+  <td><a class="mini" href="{{ url_for('admin.orders', q=c.phone, pay='all') }}" title="طلباته">🧾</a>
+      <a class="mini" target="_blank" href="https://wa.me/965{{ c.phone }}" title="واتساب">💬</a></td>
+</tr>{% else %}<tr><td colspan="7" class="muted">ما في عملاء للحين (ينحسبون بعد أول طلب مدفوع).</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

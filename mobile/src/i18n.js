@@ -4,7 +4,7 @@ import { useStore } from './store';
 // App texts. {placeholders} are filled by t('key', {name: value}).
 const S = {
   ar: {
-    announce: '🥬 مجموعة خضار كاملة بـ ', announceEnd: ' فقط', brand: 'فروتس اند روتس', tagline: 'تذوّق الفرق، تذوّق الطازج',
+    announce: '🥬 مجموعة خضار كاملة بـ ', announceEnd: ' فقط', closed: 'المتجر مسكّر حالياً وما نستقبل طلبات، نرجع لكم قريب', brand: 'فروتس اند روتس', tagline: 'تذوّق الفرق، تذوّق الطازج',
     searchPh: 'دوّر على طماطم، مانجو، سلة فواكه…', searchShort: 'دوّر على منتج…',
     heroPill: '🇰🇼 من مزارع الكويت لباب بيتك', heroA: 'خضار وفواكه ', heroFresh: 'طازجة', heroB: '\nتوصلك لين البيت',
     heroP: 'عشرات الأصناف، سلات فواكه، وأطباق ضيافة لمناسباتك.', shopNow: 'تسوّق الحين',
@@ -49,7 +49,7 @@ const S = {
     shopKw: 'تسوّق الخضار الكويتية',
   },
   en: {
-    announce: '🥬 A full vegetable box for just ', announceEnd: '', brand: 'Fruits & Roots', tagline: 'Taste the difference, taste fresh',
+    announce: '🥬 A full vegetable box for just ', announceEnd: '', closed: "We're closed right now and not taking orders — back soon", brand: 'Fruits & Roots', tagline: 'Taste the difference, taste fresh',
     searchPh: 'Search tomatoes, mango, fruit baskets…', searchShort: 'Search products…',
     heroPill: '🇰🇼 From Kuwaiti farms to your door', heroA: '', heroFresh: 'Fresh', heroB: ' fruit & vegetables\ndelivered home',
     heroP: 'Dozens of products, fruit baskets and platters for your occasions.', shopNow: 'Shop now',

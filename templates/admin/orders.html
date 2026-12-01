@@ -1,0 +1,65 @@
+{% extends "admin/base.html" %}
+{% block title %}الطلبات{% endblock %}
+{% block body %}
+<div class="head">
+  <div><h1>الطلبات</h1><p class="muted">{{ orders|length }} طلب{% if total %} · مبيعاتها {{ total|kd }}{% endif %}</p></div>
+  <a class="btn ghost" href="{{ url_for('admin.orders_csv', **a) }}">⬇︎ تصدير Excel</a>
+</div>
+
+<form class="filters card" method="get">
+  <input type="search" name="q" value="{{ a.q }}" placeholder="بحث: اسم، هاتف، منطقة، أو #رقم الطلب">
+  <select name="status">
+    <option value="">كل الحالات</option>
+    <option value="open" {{ 'selected' if a.status == 'open' }}>المفتوحة (لم تُسلّم)</option>
+    {% for k, v in FUL.items() %}<option value="{{ k }}" {{ 'selected' if a.status == k }}>{{ v }}</option>{% endfor %}
+  </select>
+  <select name="pay">
+    {% for k, v in PAY.items() %}<option value="{{ k }}" {{ 'selected' if (a.pay or 'paid') == k }}>{{ v }}</option>{% endfor %}
+    <option value="all" {{ 'selected' if a.pay == 'all' }}>كل حالات الدفع</option>
+  </select>
+  <label>من <input type="date" name="from" value="{{ a['from'] }}"></label>
+  <label>إلى <input type="date" name="to" value="{{ a.to }}"></label>
+  <button class="btn">عرض</button>
+  {% if a %}<a class="link" href="{{ url_for('admin.orders') }}">مسح</a>{% endif %}
+</form>
+
+<div class="orders">
+{% for o in orders %}
+  <article class="card ord" id="o{{ o.id }}">
+    <header>
+      <h3>#{{ o.id }} · {{ o.name }}</h3>
+      <span class="pill p-{{ o.payment_status }}">{{ PAY[o.payment_status] }}</span>
+      <span class="muted small">{{ o.kw.strftime('%Y-%m-%d %H:%M') }}</span>
+    </header>
+    <div class="ord-body">
+      <div class="who">
+        <div>📞 <a dir="ltr" href="tel:+965{{ o.phone }}">{{ o.phone }}</a>
+          · <a class="wa" target="_blank" href="https://wa.me/965{{ o.phone }}?text={{ ('مرحبا ' ~ o.name ~ '، بخصوص طلبك رقم #' ~ o.id ~ ' من فروتس اند روتس')|urlencode }}">واتساب</a></div>
+        <div>📍 {{ o.area }} — {{ o.address }}</div>
+        <div>🕒 {{ o.slot }}</div>
+        {% if o.notes %}<div class="note">📝 {{ o.notes }}</div>{% endif %}
+      </div>
+      <div class="what">
+        <ul>{% for i in o.items_list %}<li><span><b>{{ i.qty }}×</b> {{ i.name }}</span><span class="num">{{ (i.price|float * i.qty)|kd }}</span>
+          {% if i.choices %}<div class="choices">{{ i.choices|join('، ') }}</div>{% endif %}</li>{% endfor %}</ul>
+        <div class="sum"><span>التوصيل {{ o.delivery|kd }}</span><b>{{ o.total|kd }}</b></div>
+      </div>
+    </div>
+    <footer>
+      <div class="steps" data-order="{{ o.id }}">
+        {% for k, v in FUL.items() %}<button type="button" data-status="{{ k }}" class="{{ 'on' if o.fulfilment == k }} st-{{ k }}">{{ v }}</button>{% endfor %}
+      </div>
+      <div class="actions">
+        <a class="btn ghost sm" target="_blank" href="{{ url_for('admin.order_print', oid=o.id) }}">🖨 فاتورة</a>
+        <details class="staff"><summary>ملاحظة داخلية{% if o.staff_note %} ✎{% endif %}</summary>
+          <form method="post" action="{{ url_for('admin.order_note', oid=o.id) }}"><textarea name="note" rows="2">{{ o.staff_note or '' }}</textarea><button class="btn sm">حفظ</button></form>
+        </details>
+      </div>
+    </footer>
+    {% if o.staff_note %}<p class="staff-note">🗒 {{ o.staff_note }}</p>{% endif %}
+  </article>
+{% else %}
+  <div class="card empty"><p>ما في طلبات بهالبحث.</p></div>
+{% endfor %}
+</div>
+{% endblock %}
