@@ -7,6 +7,7 @@ const TRUST_ICONS = ['bicycle-outline', 'leaf-outline', 'card-outline', 'shield-
 import { useStore } from '../store';
 import { useT } from '../i18n';
 import { Button, LangButton, ProductCard } from '../components';
+import HeroArt from '../HeroArt';
 import { API_URL } from '../api';
 
 export default function Home({ go }) {
@@ -53,11 +54,7 @@ export default function Home({ go }) {
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button title={t('shopNow')} onPress={() => go('shop')} style={{ height: 46 }} />
         </View>
-        <View style={st.collage}>
-          {['ebd7a7744ff4b18e4be2cd4453b2c669', 'b91b778b62e95f6b4e82c8a1b5d90887', '2e56ba234b35d0873de14ecfd7a195cf'].map(h => (
-            <Image key={h} source={`${API_URL}/static/img/${h}.jpg`} style={st.collageImg} contentFit="contain" />
-          ))}
-        </View>
+        <HeroArt />
       </View>
 
       {/* trust */}
@@ -155,8 +152,6 @@ const st = StyleSheet.create({
   hero: { margin: 16, marginBottom: 0, borderRadius: 28, backgroundColor: C.green900, padding: 22, overflow: 'hidden' },
   pill: { alignSelf: 'flex-start', backgroundColor: 'rgba(198,243,107,0.12)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(198,243,107,0.3)' },
   heroTitle: { color: C.white, fontSize: 29, lineHeight: 42, marginBottom: 8 },
-  collage: { flexDirection: 'row', gap: 8, marginTop: 18 },
-  collageImg: { flex: 1, aspectRatio: 1, borderRadius: 18, backgroundColor: C.white },
   trust: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.white, borderRadius: 16, paddingStart: 6, paddingEnd: 14, paddingVertical: 6, marginVertical: 4, ...shadow },
   trustIc: { width: 32, height: 32, borderRadius: 11, backgroundColor: C.lime100, alignItems: 'center', justifyContent: 'center' },
   catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

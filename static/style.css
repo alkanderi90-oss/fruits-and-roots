@@ -582,3 +582,61 @@ footer li svg{vertical-align:-3px;margin-inline-end:6px;color:var(--lime)}
   .drawer.opening .item:nth-child(4){animation-delay:.12s}
   .drawer.opening .item:nth-child(n+5){animation-delay:.16s}
 }
+
+/* ---- Hero art: animated orb instead of photos ---- */
+.hero-art{position:relative;height:100%;min-height:400px;overflow:hidden;isolation:isolate}
+.hero-art>*{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.hero-art .blob{border-radius:50%;filter:blur(36px);opacity:.55}
+.hero-art .b1{width:260px;height:260px;background:#c6f36b;opacity:.28;animation:drift1 12s ease-in-out infinite}
+.hero-art .b2{width:200px;height:200px;background:#2f9e5b;animation:drift2 14s ease-in-out infinite}
+.hero-art .b3{width:150px;height:150px;background:#e9ff9e;opacity:.22;animation:drift3 10s ease-in-out infinite}
+.hero-art .ring{border-radius:50%;border:1.5px solid rgba(198,243,107,.28)}
+.hero-art .r1{width:150px;height:150px;border-color:rgba(198,243,107,.45)}
+.hero-art .r2{width:240px;height:240px;border-style:dashed;animation:spin 40s linear infinite}
+.hero-art .r3{width:330px;height:330px;border-color:rgba(255,255,255,.1)}
+.hero-art .orbit{border-radius:50%;animation:spin linear infinite}
+.hero-art .orbit i{position:absolute;top:-6px;left:50%;translate:-50% 0;width:12px;height:12px;border-radius:50%;background:var(--lime);box-shadow:0 0 18px 4px rgba(198,243,107,.6)}
+.hero-art .o1{width:150px;height:150px;animation-duration:7s}
+.hero-art .o2{width:240px;height:240px;animation-duration:13s;animation-direction:reverse}
+.hero-art .o2 i{width:9px;height:9px;top:-4.5px;background:#fff;box-shadow:0 0 14px 3px rgba(255,255,255,.5)}
+.hero-art .o3{width:330px;height:330px;animation-duration:22s}
+.hero-art .o3 i{width:7px;height:7px;top:-3.5px}
+.hero-art .orb{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;color:var(--green-900);
+  background:radial-gradient(circle at 35% 30%,#f2ffd0,#c6f36b 45%,#8fcf3a);box-shadow:0 0 0 10px rgba(198,243,107,.12),0 0 60px 10px rgba(198,243,107,.35),inset 0 -8px 18px rgba(15,61,36,.18);
+  animation:breathe 4s ease-in-out infinite}
+.hero-art .orb svg{width:46px;height:46px;animation:sway 4s ease-in-out infinite}
+.hero-art .chip{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;color:#fff;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
+.hero-art .chip svg{width:24px;height:24px}
+.hero-art .c1{margin:-110px 0 0 -130px;animation:bob 5s ease-in-out infinite}
+.hero-art .c2{margin:-90px 0 0 140px;animation:bob 6s ease-in-out -2s infinite;color:var(--lime)}
+.hero-art .c3{margin:120px 0 0 90px;animation:bob 5.5s ease-in-out -1s infinite}
+.hero-art .spark{width:6px;height:6px;border-radius:50%;background:#fff;opacity:0;animation:twinkle 3s ease-in-out infinite}
+.hero-art .s1{margin:-150px 0 0 40px}
+.hero-art .s2{margin:80px 0 0 -160px;animation-delay:.8s}
+.hero-art .s3{margin:150px 0 0 -40px;animation-delay:1.6s;background:var(--lime)}
+.hero-art .s4{margin:-40px 0 0 190px;animation-delay:2.2s}
+@keyframes spin{to{rotate:360deg}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes sway{0%,100%{rotate:-8deg}50%{rotate:8deg}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
+@keyframes drift1{0%,100%{transform:translate(-60px,-40px)}50%{transform:translate(40px,30px)}}
+@keyframes drift2{0%,100%{transform:translate(70px,50px)}50%{transform:translate(-40px,-30px)}}
+@keyframes drift3{0%,100%{transform:translate(20px,-70px)}50%{transform:translate(-50px,60px)}}
+@media (prefers-reduced-motion:no-preference){.hero-art{animation:riseIn .9s var(--ease) .2s both}}
+@media (max-width:640px){
+  .hero-art{min-height:250px;height:250px;margin-top:-6px}
+  .hero-art .r3,.hero-art .o3{width:240px;height:240px}
+  .hero-art .r2,.hero-art .o2{width:180px;height:180px}
+  .hero-art .r1,.hero-art .o1{width:118px;height:118px}
+  .hero-art .orb{width:82px;height:82px}
+  .hero-art .orb svg{width:38px;height:38px}
+  .hero-art .chip{width:44px;height:44px;border-radius:15px}
+  .hero-art .chip svg{width:20px;height:20px}
+  .hero-art .c1{margin:-70px 0 0 -120px}
+  .hero-art .c2{margin:-60px 0 0 120px}
+  .hero-art .c3{margin:80px 0 0 90px}
+  .hero-art .s1{margin:-105px 0 0 30px}.hero-art .s2{margin:60px 0 0 -140px}.hero-art .s3{margin:105px 0 0 -30px}.hero-art .s4{margin:-10px 0 0 150px}
+}
+@media (prefers-reduced-motion:reduce){.hero-art,.hero-art *{animation:none!important}}
