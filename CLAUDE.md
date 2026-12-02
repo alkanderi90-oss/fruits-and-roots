@@ -21,6 +21,10 @@ Paused 2026-11-30 while the owners decide. The approved design is saved as git t
 - Prices are recalculated on the server from `catalog.py`; never trust client prices.
 - Product photos live in `static/img/` (downloaded from Ordable, resized). Category images are 3D-style SVGs from `tools/category_art.py` — owner wants realistic/3D looks, not flat drawings.
 
+## Design (v2, «طازج ونظيف», chosen 2026-12-02)
+Sage background #f6f8f4, white borderless cards with soft shadows, deep green #0f3d24 + lime #c6f36b accent, font Readex Pro (site, dashboard, app).
+Site/dashboard: a "Design v2" override layer at the end of `static/style.css` and `static/admin.css`; app: palette in `mobile/src/theme.js`. Icons are SVG/Ionicons, not emoji. Old look: git tag `design-v2-before`.
+
 ## Shareable preview
 `.venv/bin/python tools/export_preview.py` builds `preview/index.html` (checkout disabled, forced RTL).
 Published at https://claude.ai/artifact/LXFCJuxMHuaezJeqvkw9V2 — republish `preview/index.html` to update the same link.

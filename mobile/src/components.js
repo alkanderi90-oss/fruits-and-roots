@@ -7,8 +7,8 @@ import { useStore, applyDiscount } from './store';
 import { useT } from './i18n';
 
 export function Button({ title, onPress, kind = 'primary', disabled, loading, style, icon }) {
-  const bg = { primary: C.orange, green: C.green700, white: C.white, outline: C.white }[kind];
-  const fg = { primary: C.white, green: C.white, white: C.green900, outline: C.ink }[kind];
+  const bg = { primary: C.lime, green: C.green900, white: C.white, outline: C.white }[kind];
+  const fg = { primary: C.green900, green: C.white, white: C.green900, outline: C.ink }[kind];
   return (
     <Pressable
       onPress={onPress} disabled={disabled || loading} accessibilityRole="button"
@@ -49,6 +49,7 @@ export function ProductCard({ p, width }) {
   const tag = !p.in_stock ? [t('out'), '#555', C.white]
     : pct || boxOff ? [t('off', { n: num(pct || boxOff) }), C.red, C.white]
     : p.origin_en === 'Kuwait' ? [t('kwTag'), C.white, C.green800] : null;
+  if (tag && tag[1] === C.red) { tag[1] = C.lime; tag[2] = C.green900; }
   const openBuilder = () => setBuilderFor(p.id);
   const name = pn(p);
   // boxes priced by what you pick: show the lowest possible price
@@ -62,8 +63,8 @@ export function ProductCard({ p, width }) {
         <Image source={(variant && variant.img) || p.img} style={{ width: '100%', height: '100%' }} contentFit="contain" transition={150} />
         {tag ? <View style={[s.tag, { backgroundColor: tag[1] }]}><T w="b" style={{ color: tag[2], fontSize: 11 }}>{tag[0]}</T></View> : null}
       </Pressable>
-      <View style={{ padding: 10, gap: 2, flex: 1 }}>
-        <T w="sb" numberOfLines={2} style={{ fontSize: 14, minHeight: 40, lineHeight: 20 }}>{name}</T>
+      <View style={{ paddingHorizontal: 6, paddingTop: 8, paddingBottom: 4, gap: 2, flex: 1 }}>
+        <T w="m" numberOfLines={2} style={{ fontSize: 14, minHeight: 40, lineHeight: 20 }}>{name}</T>
         {sub ? <T style={{ fontSize: 12, color: p.options ? C.green700 : C.muted }} numberOfLines={2}>{sub}</T> : <View style={{ height: 17 }} />}
         {p.variants.length ? (
           <View style={s.sizes} accessibilityRole="radiogroup" accessibilityLabel={t('size')}>
@@ -81,10 +82,10 @@ export function ProductCard({ p, width }) {
         <View style={s.cardFoot}>
           <View style={{ flexShrink: 1 }}>
             {fromPrice !== null ? <T style={{ fontSize: 11, color: C.muted }}>{t('from')}</T> : p.old ? <T style={s.old}>{kd(p.old)}</T> : null}
-            <T w="b" style={{ color: C.green900, fontSize: 15 }}>{kd(variant ? variant.price : fromPrice !== null ? fromPrice : p.price)}</T>
+            <T w="sb" style={{ color: C.ink, fontSize: 15 }}>{kd(variant ? variant.price : fromPrice !== null ? fromPrice : p.price)}</T>
           </View>
           {!canBuy ? <View style={[s.add, { backgroundColor: '#cfd5d1' }]}><T w="b" style={s.addTxt}>+</T></View>
-            : p.options ? <Pressable onPress={openBuilder} style={[s.add, { width: 'auto', paddingHorizontal: 12 }]}><T w="sb" style={{ color: C.white, fontSize: 13 }}>{t('pick')}</T></Pressable>
+            : p.options ? <Pressable onPress={openBuilder} style={[s.add, { width: 'auto', paddingHorizontal: 12 }]}><T w="sb" style={{ color: C.lime, fontSize: 13 }}>{t('pick')}</T></Pressable>
             : q ? <Stepper small qty={q} onInc={() => setQty(key, q + 1)} onDec={() => setQty(key, q - 1)} />
             : <Pressable onPress={() => setQty(key, 1)} style={s.add} accessibilityLabel={t('add', { name })}><T w="b" style={s.addTxt}>+</T></Pressable>}
         </View>
@@ -119,10 +120,12 @@ export function LangButton({ style }) {
   );
 }
 
-export function Empty({ icon = '🧺', title, body, action }) {
+export function Empty({ icon = 'basket-outline', title, body, action }) {
   return (
-    <View style={{ alignItems: 'center', padding: 40, gap: 8 }}>
-      <T style={{ fontSize: 42 }}>{icon}</T>
+    <View style={{ alignItems: 'center', padding: 40, gap: 10 }}>
+      <View style={{ width: 84, height: 84, borderRadius: 28, backgroundColor: C.lime100, alignItems: 'center', justifyContent: 'center' }}>
+        {/^[a-z-]+$/.test(icon) ? <Ionicons name={icon} size={38} color={C.green900} /> : <T style={{ fontSize: 38 }}>{icon}</T>}
+      </View>
       <T w="b" style={{ fontSize: 18 }}>{title}</T>
       {body ? <T style={{ color: C.muted, textAlign: 'center' }}>{body}</T> : null}
       {action}
@@ -131,21 +134,21 @@ export function Empty({ icon = '🧺', title, body, action }) {
 }
 
 export const s = StyleSheet.create({
-  btn: { height: 52, borderRadius: 999, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  stepper: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.green50, borderRadius: 12, height: 40 },
+  btn: { height: 52, borderRadius: 16, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  stepper: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.lime100, borderRadius: 14, height: 40 },
   stepBtn: { width: 32, height: '100%', alignItems: 'center', justifyContent: 'center' },
-  stepTxt: { fontSize: 20, color: C.green800 },
-  card: { backgroundColor: C.white, borderRadius: 18, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
-  cardImg: { aspectRatio: 1, backgroundColor: C.white, borderBottomWidth: 1, borderColor: C.line },
-  tag: { position: 'absolute', top: 8, start: 8, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, ...shadow },
+  stepTxt: { fontSize: 20, color: C.green900 },
+  card: { backgroundColor: C.white, borderRadius: 22, padding: 6, ...shadow },
+  cardImg: { aspectRatio: 1, backgroundColor: C.white, borderRadius: 16, overflow: 'hidden' },
+  tag: { position: 'absolute', top: 6, start: 6, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   cardFoot: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 'auto', paddingTop: 6, gap: 6 },
   old: { fontSize: 11.5, color: C.muted, textDecorationLine: 'line-through' },
-  add: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.green700, alignItems: 'center', justifyContent: 'center' },
-  addTxt: { color: C.white, fontSize: 22, lineHeight: 26 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: C.cream, borderBottomWidth: 1, borderColor: C.line },
-  iconBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  add: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.green900, alignItems: 'center', justifyContent: 'center' },
+  addTxt: { color: C.lime, fontSize: 22, lineHeight: 26 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: C.cream },
+  iconBtn: { width: 42, height: 42, borderRadius: 14, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   sizes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
-  size: { height: 28, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.white, justifyContent: 'center' },
-  sizeOn: { backgroundColor: C.green800, borderColor: C.green800 },
-  langBtn: { height: 40, minWidth: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  size: { height: 28, paddingHorizontal: 10, borderRadius: 9, borderWidth: 1, borderColor: C.line, backgroundColor: C.white, justifyContent: 'center' },
+  sizeOn: { backgroundColor: C.green900, borderColor: C.green900 },
+  langBtn: { height: 42, minWidth: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
 });

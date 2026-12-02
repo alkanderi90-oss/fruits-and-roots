@@ -4,7 +4,7 @@
 <div class="head">
   <div><h1>توريد المطاعم</h1><p class="muted">كل مطعم بأسعاره الخاصة، والفواتير تنقص من المخزون.</p></div>
   <div class="inline">
-    <a class="btn ghost" href="{{ url_for('admin.invoices') }}">🧾 كل الفواتير</a>
+    <a class="btn ghost" href="{{ url_for('admin.invoices') }}"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg> كل الفواتير</a>
     <button class="btn" type="button" onclick="document.getElementById('newRest').showModal()">＋ مطعم جديد</button>
   </div>
 </div>
@@ -23,7 +23,7 @@
   <td class="num">{{ st.n or 0 }}</td>
   <td class="num hide-sm">{{ (st.total or 0)|kd }}</td>
   <td class="num">{% if st.owed and st.owed > 0 %}<b class="owed">{{ st.owed|kd }}</b>{% elif st.owed and st.owed < 0 %}<span class="credit">له {{ (st.owed|abs)|kd }}</span>{% else %}—{% endif %}</td>
-  <td class="nowrap"><a class="mini" href="{{ url_for('admin.restaurant_statement', rid=r.id) }}" title="كشف حساب">📄</a> <a class="btn sm" href="{{ url_for('admin.invoice_edit', r=r.id) }}">＋ فاتورة</a></td>
+  <td class="nowrap"><a class="mini" href="{{ url_for('admin.restaurant_statement', rid=r.id) }}" title="كشف حساب"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></a> <a class="btn sm" href="{{ url_for('admin.invoice_edit', r=r.id) }}">＋ فاتورة</a></td>
 </tr>
 {% else %}<tr><td colspan="7" class="muted" style="padding:30px;text-align:center">ما في مطاعم للحين. اضغط «مطعم جديد» عشان تضيف أول واحد.</td></tr>{% endfor %}
 </tbody></table>

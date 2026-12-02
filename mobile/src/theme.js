@@ -4,20 +4,21 @@ import { useStore } from './store';
 // Direction comes from the chosen language (see i18n.js), never from the phone setting
 I18nManager.allowRTL(false);
 
-// Same palette as the website
+// Same palette as the website: «طازج ونظيف» — sage background, white cards, deep green + lime
 export const C = {
-  green900: '#0f3d24', green800: '#155232', green700: '#1d6b40', green600: '#25854f',
-  green100: '#e6f2ea', green50: '#f3f8f4',
-  cream: '#fbf8f1', sand: '#f5f5f3', orange: '#f08a24', orange100: '#fdeedd',
-  red: '#d6453d', red50: '#fdecea', gold: '#ffd28a',
-  ink: '#1b2620', muted: '#5f6d65', line: '#e5e8e3', white: '#ffffff',
+  green900: '#0f3d24', green800: '#14502f', green700: '#1a6a3d', green600: '#23864d',
+  green100: '#e3f5c6', green50: '#eef4ea',
+  cream: '#f6f8f4', sand: '#eef4ea', orange: '#c6f36b', orange100: '#eef9dc',
+  lime: '#c6f36b', lime100: '#eef9dc',
+  red: '#d6453d', red50: '#fdecea', gold: '#c6f36b',
+  ink: '#10261a', muted: '#5f6e64', line: '#e6ebe3', white: '#ffffff',
 };
 
 export const F = {
-  r: 'IBMPlexSansArabic_400Regular',
-  m: 'IBMPlexSansArabic_500Medium',
-  sb: 'IBMPlexSansArabic_600SemiBold',
-  b: 'IBMPlexSansArabic_700Bold',
+  r: 'ReadexPro_400Regular',
+  m: 'ReadexPro_500Medium',
+  sb: 'ReadexPro_600SemiBold',
+  b: 'ReadexPro_600SemiBold',  // the design uses 600 as its strongest weight
 };
 
 
@@ -31,7 +32,7 @@ export function T({ w = 'r', style, ...rest }) {
 }
 
 export const shadow = {
-  shadowColor: '#10281a', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2,
+  shadowColor: '#0f3d24', shadowOpacity: 0.09, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2,
 };
 
 // Text inputs follow the language: Arabic starts on the right, English on the left

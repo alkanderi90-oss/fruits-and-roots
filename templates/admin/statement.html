@@ -4,10 +4,10 @@
 <div class="head no-print">
   <div><a class="link" href="{{ url_for('admin.restaurant_page', rid=r.id) }}">→ {{ r.name }}</a><h1>كشف حساب</h1></div>
   <div class="inline">
-    <button class="btn" type="button" onclick="print()">🖨 طباعة / PDF</button>
+    <button class="btn" type="button" onclick="print()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><path d="M7 14h10v7H7z"/></svg> طباعة / PDF</button>
     {% set wa_text = 'مرحبا ' ~ r.name ~ '، هذا كشف حسابكم من ' ~ s.name ~ '. الرصيد المستحق: ' ~ ((st.closing if st.closing > 0 else 0)|kd) ~ '\n' ~ share %}
-    <a class="btn ghost" target="_blank" href="https://wa.me/{{ wa }}?text={{ wa_text|urlencode }}">💬 أرسله واتساب</a>
-    <button class="btn ghost" type="button" data-copy="{{ share }}">🔗 نسخ الرابط</button>
+    <a class="btn ghost" target="_blank" href="https://wa.me/{{ wa }}?text={{ wa_text|urlencode }}"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z"/></svg> أرسله واتساب</a>
+    <button class="btn ghost" type="button" data-copy="{{ share }}"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg> نسخ الرابط</button>
   </div>
 </div>
 <form class="filters card no-print" method="get">

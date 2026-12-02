@@ -339,3 +339,11 @@ $('#bClose').onclick = closeBuilder; $('#bOverlay').onclick = closeBuilder;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBuilder(); });
 
 renderGrid(); renderCart();
+
+// Sections fade up gently as they scroll into view (CSS skips it when the phone asks for less motion)
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('main section').forEach(s => { s.classList.add('reveal'); io.observe(s); });
+}

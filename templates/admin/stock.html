@@ -7,7 +7,7 @@
     <h2>يحتاج تعبئة</h2>
     {% for l in low %}<a class="row-link" href="{{ url_for('admin.product_page', pid=l.id) }}"><img class="thumb" src="{{ l.img }}" alt="">{{ l.name }}
       <span class="pill {{ 'red' if l.stock == 0 else 'orange' }}">{{ 'خلص' if l.stock == 0 else 'باقي ' ~ l.stock }}</span></a>
-    {% else %}<p class="muted">ما في شي ناقص 👌</p>{% endfor %}
+    {% else %}<p class="muted">ما في شي ناقص</p>{% endfor %}
   </section>
   <section class="card"><h2>آخر الحركات</h2>{% include "admin/_moves.html" %}</section>
 </div>

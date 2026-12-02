@@ -1,15 +1,15 @@
 {% set title = t.title %}{% include "_head.html" %}
 <div class="page"><div class="box">
   {% if o.payment_status == 'paid' %}
-    <div class="status-ic ok">✅</div>
+    <div class="status-ic ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
     <h1>{{ t.paid_h.format(name=o.name) }}</h1>
     <p class="sub">{{ t.paid_p }}</p>
   {% elif o.payment_status == 'failed' %}
-    <div class="status-ic bad">⚠️</div>
+    <div class="status-ic bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg></div>
     <h1>{{ t.failed_h }}</h1>
     <p class="sub">{{ t.failed_p }}</p>
   {% else %}
-    <div class="status-ic wait">⏳</div>
+    <div class="status-ic wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
     <h1>{{ t.pending_h }}</h1>
     <p class="sub">{{ t.pending_p }}</p>
   {% endif %}

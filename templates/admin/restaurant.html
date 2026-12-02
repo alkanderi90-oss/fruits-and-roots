@@ -5,7 +5,7 @@
   <div><a class="link" href="{{ url_for('admin.restaurants') }}">→ المطاعم</a><h1>{{ r.name }}{% if not r.active %} <span class="pill">موقوف</span>{% endif %}</h1>
     <p class="muted">{{ r.contact or '' }}{% if r.phone %} · <a dir="ltr" href="tel:{{ r.phone }}">{{ r.phone }}</a>{% endif %}{% if r.area %} · {{ r.area }}{% endif %}</p></div>
   <div class="inline">
-    <a class="btn ghost" href="{{ url_for('admin.restaurant_statement', rid=r.id) }}">📄 كشف حساب</a>
+    <a class="btn ghost" href="{{ url_for('admin.restaurant_statement', rid=r.id) }}"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg> كشف حساب</a>
     <a class="btn" href="{{ url_for('admin.invoice_edit', r=r.id) }}">＋ فاتورة جديدة</a>
   </div>
 </div>

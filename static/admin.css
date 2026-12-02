@@ -353,3 +353,88 @@ body.public-invoice main{max-width:860px;margin:24px auto;padding:0 12px}
 .print-pages .sign{grid-template-columns:1.3fr 1fr}
 .print-pages .stamp{top:70px;bottom:auto;inset-inline-end:150px}
 .print-pages .inv-head{flex-wrap:nowrap}
+
+/* =====================================================================
+   Design v2 · «طازج ونظيف» — same look as the shop: sage background,
+   white cards with soft shadows, deep green + lime. Screen only; the
+   printed invoices keep their plain layout.
+   ===================================================================== */
+:root{
+  --green-900:#0f3d24; --green-800:#14502f; --green-700:#1a6a3d; --green-600:#23864d;
+  --green-100:#e3f5c6; --green-50:#eef4ea;
+  --lime:#c6f36b; --lime-600:#b2e04f; --lime-100:#eef9dc;
+  --ink:#10261a; --muted:#5f6e64; --line:#e6ebe3; --bg:#f3f6f1;
+  --shadow:0 1px 2px rgba(15,61,36,.04),0 8px 24px -12px rgba(15,61,36,.14);
+}
+body{font-family:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif}
+@media screen{
+  h1{font-weight:600;letter-spacing:-.2px}
+  h2{font-weight:600}
+  :focus-visible{outline:3px solid var(--lime-600);outline-offset:2px}
+
+  .side{background:
+    radial-gradient(260px 200px at 100% 0,rgba(198,243,107,.12),transparent 70%),var(--green-900);padding:20px 14px}
+  .brand{font-weight:600}
+  .brand img{border-radius:14px}
+  .side nav{gap:4px}
+  .side nav a{padding:11px 12px;border-radius:14px;color:#cfe0d5;transition:background .15s,color .15s}
+  .side nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+  .side nav a.on{background:var(--lime);color:var(--green-900);font-weight:600}
+  .side nav i{display:grid;place-items:center;width:22px}
+  .side nav i svg{display:block}
+  .badge{background:#fff;color:var(--green-900);font-weight:700}
+  .side nav a.on .badge{background:var(--green-900);color:var(--lime)}
+  .view-store{display:flex;align-items:center;gap:6px;border-radius:12px}
+  .view-store:hover{background:rgba(255,255,255,.07);color:#fff}
+
+  .card{border:0;border-radius:22px;box-shadow:var(--shadow)}
+  .kpi{border:0;border-radius:22px;box-shadow:var(--shadow);padding:18px}
+  .kpi b{font-weight:600;color:var(--ink)}
+  .kpi.main-kpi{background:radial-gradient(300px 160px at 0 0,rgba(198,243,107,.22),transparent 70%),var(--green-900)}
+  .kpi.main-kpi b{color:#fff}
+  .kpi.main-kpi span{color:#b9d3c3}
+  .kpi em.up{color:var(--lime)}
+
+  .btn{border-radius:14px;background:var(--green-900);font-weight:600;transition:background .15s,transform .1s}
+  .btn:hover{background:var(--green-700)}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{border:0;box-shadow:inset 0 0 0 1px var(--line);color:var(--green-900)}
+  .btn.ghost:hover{background:var(--lime-100)}
+  .mini{border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px}
+  .mini:hover{background:var(--lime-100)}
+  input,select,textarea{border-radius:12px}
+  input:focus,select:focus,textarea:focus{border-color:var(--green-600);box-shadow:0 0 0 3px var(--lime-100)}
+  input.saved,select.saved{border-color:var(--green-600);background:var(--lime-100)}
+  .switch input:checked+span{background:var(--green-900)}
+  .switch input:checked+span::after{background:var(--lime)}
+  .seg{border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:14px}
+  .seg a{border-radius:11px}
+  .seg a.on{background:var(--green-900);color:#fff}
+
+  .chart i{background:linear-gradient(to top,var(--green-700),var(--green-600));border-radius:8px 8px 3px 3px}
+  .chart .col:hover i{background:var(--lime-600)}
+  .hbar i{background:var(--green-600)}
+  .count{background:var(--lime-100);color:var(--green-900)}
+  .pill{font-weight:600;border-radius:8px}
+  .pill.green,.p-paid,.s-delivered,.pill.inv-paid{background:var(--lime-100);color:var(--green-900)}
+  .row-link{border-radius:12px}
+  .row-link:hover{background:var(--green-50)}
+  .tbl th{background:#f7f9f5;border-bottom-color:var(--line)}
+  .tbl tbody tr{transition:background .12s}
+  .tbl tbody tr:hover{background:#fafcf8}
+  .toast{border-radius:14px;background:var(--green-900)}
+}
+@media screen and (max-width:860px){
+  .side{padding:8px 10px;background:var(--green-900)}
+  .side nav a.on{background:var(--lime)}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+svg.ic{display:inline-block;vertical-align:-3px;flex:none}
+.mini svg.ic{vertical-align:middle}
+@media screen{
+  .steps{border-radius:14px;background:#eef2ec}
+  .steps button{border-radius:11px}
+  .steps button.on{background:var(--green-900);color:#fff}
+  .steps button.on[data-status=new]{background:var(--lime);color:var(--green-900)}
+  .steps button.on[data-status=cancelled]{background:#fbe5e3;color:#a3271f}
+}

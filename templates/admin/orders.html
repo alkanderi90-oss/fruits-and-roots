@@ -33,11 +33,11 @@
     </header>
     <div class="ord-body">
       <div class="who">
-        <div>📞 <a dir="ltr" href="tel:+965{{ o.phone }}">{{ o.phone }}</a>
+        <div><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> <a dir="ltr" href="tel:+965{{ o.phone }}">{{ o.phone }}</a>
           · <a class="wa" target="_blank" href="https://wa.me/965{{ o.phone }}?text={{ ('مرحبا ' ~ o.name ~ '، بخصوص طلبك رقم #' ~ o.id ~ ' من فروتس اند روتس')|urlencode }}">واتساب</a></div>
-        <div>📍 {{ o.area }} — {{ o.address }}</div>
-        <div>🕒 {{ o.slot }}</div>
-        {% if o.notes %}<div class="note">📝 {{ o.notes }}</div>{% endif %}
+        <div><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg> {{ o.area }} — {{ o.address }}</div>
+        <div><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {{ o.slot }}</div>
+        {% if o.notes %}<div class="note"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg> {{ o.notes }}</div>{% endif %}
       </div>
       <div class="what">
         <ul>{% for i in o.items_list %}<li><span><b>{{ i.qty }}×</b> {{ i.name }}</span><span class="num">{{ (i.price|float * i.qty)|kd }}</span>
@@ -50,13 +50,13 @@
         {% for k, v in FUL.items() %}<button type="button" data-status="{{ k }}" class="{{ 'on' if o.fulfilment == k }} st-{{ k }}">{{ v }}</button>{% endfor %}
       </div>
       <div class="actions">
-        <a class="btn ghost sm" target="_blank" href="{{ url_for('admin.order_print', oid=o.id) }}">🖨 فاتورة</a>
+        <a class="btn ghost sm" target="_blank" href="{{ url_for('admin.order_print', oid=o.id) }}"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><path d="M7 14h10v7H7z"/></svg> فاتورة</a>
         <details class="staff"><summary>ملاحظة داخلية{% if o.staff_note %} ✎{% endif %}</summary>
           <form method="post" action="{{ url_for('admin.order_note', oid=o.id) }}"><textarea name="note" rows="2">{{ o.staff_note or '' }}</textarea><button class="btn sm">حفظ</button></form>
         </details>
       </div>
     </footer>
-    {% if o.staff_note %}<p class="staff-note">🗒 {{ o.staff_note }}</p>{% endif %}
+    {% if o.staff_note %}<p class="staff-note"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg> {{ o.staff_note }}</p>{% endif %}
   </article>
 {% else %}
   <div class="card empty"><p>ما في طلبات بهالبحث.</p></div>

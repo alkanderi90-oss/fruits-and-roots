@@ -1,7 +1,9 @@
 import { Pressable, ScrollView, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { C, T } from '../theme';
+import { C, T, shadow } from '../theme';
+
+const TRUST_ICONS = ['bicycle-outline', 'leaf-outline', 'card-outline', 'shield-checkmark-outline'];
 import { useStore } from '../store';
 import { useT } from '../i18n';
 import { Button, LangButton, ProductCard } from '../components';
@@ -26,13 +28,13 @@ export default function Home({ go }) {
           : <T w="m" style={{ color: C.white, fontSize: 13 }}>{t('announce')}<T w="b" style={{ color: C.gold, fontSize: 13 }}>{veg ? kd(veg.price) : ''}</T>{t('announceEnd')}</T>}
       </View>
       {!store.open ? (
-        <View style={st.closed}><T w="sb" style={{ color: '#a3271f', fontSize: 13.5, textAlign: 'center' }}>🔒 {(en ? store.closed_msg_en : store.closed_msg) || t('closed')}</T></View>
+        <View style={st.closed}><T w="sb" style={{ color: '#a3271f', fontSize: 13.5, textAlign: 'center' }}>{(en ? store.closed_msg_en : store.closed_msg) || t('closed')}</T></View>
       ) : null}
 
       <View style={st.top}>
         <Image source={`${API_URL}/static/img/logo.jpg`} style={st.logo} />
         <View style={{ flex: 1 }}>
-          <T w="b" style={{ fontSize: 19, color: C.green900 }}>{t('brand')}</T>
+          <T w="sb" style={{ fontSize: 18, color: C.green900 }}>{t('brand')}</T>
           <T style={{ fontSize: 12.5, color: C.muted }}>{t('tagline')}</T>
         </View>
         <LangButton />
@@ -60,8 +62,11 @@ export default function Home({ go }) {
 
       {/* trust */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }} style={{ marginTop: 14 }}>
-        {d.trust.map(([i, label]) => (
-          <View key={label} style={st.trust}><T style={{ fontSize: 18 }}>{i}</T><T w="sb" style={{ fontSize: 13 }}>{label}</T></View>
+        {d.trust.map(([, label], i) => (
+          <View key={label} style={st.trust}>
+            <View style={st.trustIc}><Ionicons name={TRUST_ICONS[i]} size={17} color={C.green900} /></View>
+            <T w="m" style={{ fontSize: 13 }}>{label}</T>
+          </View>
         ))}
       </ScrollView>
 
@@ -71,7 +76,7 @@ export default function Home({ go }) {
           {data.categories.map(c => (
             <Pressable key={c.id} onPress={() => go('shop', { cat: c.id })} style={[st.cat, { width: catW }]}>
               <View style={st.catImg}><Image source={c.icon} style={{ width: '100%', height: '100%' }} contentFit="contain" /></View>
-              <T w="sb" style={{ fontSize: 12, textAlign: 'center' }} numberOfLines={2}>{cn(c)}</T>
+              <T w="m" style={{ fontSize: 12, textAlign: 'center' }} numberOfLines={2}>{cn(c)}</T>
             </Pressable>
           ))}
         </View>
@@ -80,7 +85,7 @@ export default function Home({ go }) {
       {/* offers */}
       <Section title={t('offersH')}>
         {veg ? (
-          <View style={[st.offer, { backgroundColor: C.green800 }]}>
+          <View style={[st.offer, { backgroundColor: C.green900 }]}>
             <View style={{ flex: 1, gap: 6 }}>
               <T w="b" style={{ color: C.white, fontSize: 18 }}>{t('vegOffer')}</T>
               <T w="b" style={{ color: C.green900, backgroundColor: C.gold, alignSelf: 'flex-start', paddingHorizontal: 8, borderRadius: 8 }}>{kd(veg.price)}</T>
@@ -100,7 +105,7 @@ export default function Home({ go }) {
           </Pressable>
         ) : null}
         {wedding ? (
-          <View style={[st.offer, { backgroundColor: C.white, borderWidth: 1, borderColor: C.line }]}>
+          <View style={[st.offer, { backgroundColor: C.white, ...shadow }]}>
             <View style={{ flex: 1, gap: 6 }}>
               <T w="b" style={{ fontSize: 18 }}>{pn(wedding)}</T>
               <T w="b" style={{ color: C.red }}>{t('off', { n: num(Math.round((1 - wedding.price / wedding.old) * 100)) })} — {kd(wedding.price)}</T>
@@ -133,7 +138,7 @@ function Section({ title, children, action, actionLabel }) {
   return (
     <View style={{ paddingHorizontal: 16, marginTop: 24, gap: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <T w="b" style={{ fontSize: 20, color: C.green900 }}>{title}</T>
+        <T w="sb" style={{ fontSize: 19, color: C.ink }}>{title}</T>
         {action ? <Pressable onPress={action} hitSlop={8}><T w="sb" style={{ color: C.green700, fontSize: 14 }}>{actionLabel}</T></Pressable> : null}
       </View>
       {children}
@@ -145,18 +150,19 @@ const st = StyleSheet.create({
   announce: { backgroundColor: C.green900, paddingVertical: 8, paddingHorizontal: 12, alignItems: 'center' },
   closed: { backgroundColor: '#fbe5e3', paddingVertical: 9, paddingHorizontal: 14 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 14 },
-  logo: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: C.green100 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12, height: 48, borderRadius: 999, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16 },
-  hero: { margin: 16, marginBottom: 0, borderRadius: 26, backgroundColor: C.green800, padding: 22, overflow: 'hidden' },
-  pill: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
-  heroTitle: { color: C.white, fontSize: 30, lineHeight: 44, marginBottom: 8 },
+  logo: { width: 46, height: 46, borderRadius: 15 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12, height: 50, borderRadius: 16, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16 },
+  hero: { margin: 16, marginBottom: 0, borderRadius: 28, backgroundColor: C.green900, padding: 22, overflow: 'hidden' },
+  pill: { alignSelf: 'flex-start', backgroundColor: 'rgba(198,243,107,0.12)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(198,243,107,0.3)' },
+  heroTitle: { color: C.white, fontSize: 29, lineHeight: 42, marginBottom: 8 },
   collage: { flexDirection: 'row', gap: 8, marginTop: 18 },
-  collageImg: { flex: 1, aspectRatio: 1, borderRadius: 16, backgroundColor: C.white },
-  trust: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.white, borderRadius: 14, borderWidth: 1, borderColor: C.line, paddingHorizontal: 12, paddingVertical: 10 },
+  collageImg: { flex: 1, aspectRatio: 1, borderRadius: 18, backgroundColor: C.white },
+  trust: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.white, borderRadius: 16, paddingStart: 6, paddingEnd: 14, paddingVertical: 6, marginVertical: 4, ...shadow },
+  trustIc: { width: 32, height: 32, borderRadius: 11, backgroundColor: C.lime100, alignItems: 'center', justifyContent: 'center' },
   catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  cat: { backgroundColor: C.white, borderRadius: 16, borderWidth: 1, borderColor: C.line, padding: 6, gap: 6, alignItems: 'center' },
-  catImg: { width: '100%', aspectRatio: 1, borderRadius: 12, backgroundColor: C.sand, overflow: 'hidden' },
-  offer: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, padding: 16 },
-  offerImg: { width: 110, height: 110, borderRadius: 16, backgroundColor: C.white },
-  delivery: { backgroundColor: C.green50, borderRadius: 16, padding: 16, gap: 2 },
+  cat: { backgroundColor: C.white, borderRadius: 20, padding: 6, paddingBottom: 8, gap: 6, alignItems: 'center', ...shadow },
+  catImg: { width: '100%', aspectRatio: 1, borderRadius: 15, backgroundColor: C.sand, overflow: 'hidden' },
+  offer: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 26, padding: 16 },
+  offerImg: { width: 110, height: 110, borderRadius: 20, backgroundColor: C.white },
+  delivery: { backgroundColor: C.white, borderRadius: 22, padding: 16, gap: 2, ...shadow },
 });

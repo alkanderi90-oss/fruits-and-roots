@@ -5,9 +5,8 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-
 import { Ionicons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 import {
-  useFonts, IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium,
-  IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold,
-} from '@expo-google-fonts/ibm-plex-sans-arabic';
+  useFonts, ReadexPro_400Regular, ReadexPro_500Medium, ReadexPro_600SemiBold, ReadexPro_700Bold,
+} from '@expo-google-fonts/readex-pro';
 import { C, T } from './src/theme';
 import { useT } from './src/i18n';
 import { StoreProvider, useStore } from './src/store';
@@ -95,11 +94,11 @@ function Main() {
             const on = tab.name === name, label = d.tabs[name];
             return (
               <Pressable key={name} onPress={() => go(name)} style={st.tabBtn} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}>
-                <View>
-                  <Ionicons name={on ? icon : `${icon}-outline`} size={24} color={on ? C.green800 : C.muted} />
-                  {name === 'cart' && totals.count ? <View style={st.badge}><T w="b" style={{ color: C.white, fontSize: 11 }}>{num(totals.count)}</T></View> : null}
+                <View style={[st.tabIc, on && st.tabIcOn]}>
+                  <Ionicons name={on ? icon : `${icon}-outline`} size={22} color={on ? C.green900 : C.muted} />
+                  {name === 'cart' && totals.count ? <View style={st.badge}><T w="b" style={{ color: C.lime, fontSize: 11 }}>{num(totals.count)}</T></View> : null}
                 </View>
-                <T w={on ? 'sb' : 'r'} style={{ fontSize: 11.5, color: on ? C.green800 : C.muted }}>{label}</T>
+                <T w={on ? 'sb' : 'r'} style={{ fontSize: 11.5, color: on ? C.green900 : C.muted }}>{label}</T>
               </Pressable>
             );
           })}
@@ -116,7 +115,7 @@ function Main() {
 
 export default function App() {
   const [fontsLoaded] = useFonts({
-    IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold,
+    ReadexPro_400Regular, ReadexPro_500Medium, ReadexPro_600SemiBold, ReadexPro_700Bold,
   });
   if (!fontsLoaded) return <View style={st.center}><ActivityIndicator color={C.green700} /></View>;
   return (
@@ -133,8 +132,10 @@ export default function App() {
 
 const st = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 30, backgroundColor: C.cream },
-  tabs: { flexDirection: 'row', backgroundColor: C.white, borderTopWidth: 1, borderColor: C.line, paddingTop: 8 },
+  tabs: { flexDirection: 'row', backgroundColor: C.white, borderTopWidth: 1, borderColor: C.line, paddingTop: 6 },
+  tabIc: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  tabIcOn: { backgroundColor: C.lime },
   tabBtn: { flex: 1, alignItems: 'center', gap: 2 },
-  badge: { position: 'absolute', top: -4, end: -10, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.orange, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  toast: { position: 'absolute', alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 },
+  badge: { position: 'absolute', top: -5, end: 2, minWidth: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: C.white, backgroundColor: C.green900, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  toast: { position: 'absolute', alignSelf: 'center', backgroundColor: C.green900, borderRadius: 16, paddingHorizontal: 18, paddingVertical: 10 },
 });

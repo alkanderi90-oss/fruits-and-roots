@@ -53,7 +53,7 @@ export default function Shop({ params }) {
         contentContainerStyle={{ padding: 16, gap: 10 }}
         columnWrapperStyle={{ gap: 10 }}
         ListHeaderComponent={<T style={{ color: C.muted, marginBottom: 2 }}>{t('products', { n: num(list.length) })}</T>}
-        ListEmptyComponent={<Empty icon="🥲" title={t('noResults')} body={t('tryOther', { q })} />}
+        ListEmptyComponent={<Empty icon="search-outline" title={t('noResults')} body={t('tryOther', { q })} />}
         renderItem={({ item }) => <ProductCard p={item} width={cardW} />}
         keyboardShouldPersistTaps="handled"
       />
@@ -62,9 +62,9 @@ export default function Shop({ params }) {
 }
 
 const st = StyleSheet.create({
-  bar: { backgroundColor: C.cream, paddingTop: 12, paddingBottom: 10, gap: 10, borderBottomWidth: 1, borderColor: C.line },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, height: 46, borderRadius: 999, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14 },
+  bar: { backgroundColor: C.cream, paddingTop: 12, paddingBottom: 10, gap: 10 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, height: 48, borderRadius: 16, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14 },
   input: { flex: 1, fontFamily: F.r, fontSize: 15, color: C.ink, height: '100%' },
-  tab: { height: 38, paddingHorizontal: 16, borderRadius: 999, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, justifyContent: 'center' },
-  tabOn: { backgroundColor: C.green800, borderColor: C.green800 },
+  tab: { height: 38, paddingHorizontal: 16, borderRadius: 13, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, justifyContent: 'center' },
+  tabOn: { backgroundColor: C.green900, borderColor: C.green900 },
 });

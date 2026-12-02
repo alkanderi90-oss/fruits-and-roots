@@ -1,7 +1,7 @@
 {% set title = t.mock_title %}{% include "_head.html" %}
 <div class="page"><div class="box">
   <div class="mock-banner">{{ t.mock_banner|safe }}</div>
-  <div class="status-ic wait">💳</div>
+  <div class="status-ic wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg></div>
   <h1>{{ t.mock_pay.format(v=o.total|kd) }}</h1>
   <p class="sub">{{ t.mock_order.format(n=o.id, name=o.name) }}</p>
   <form method="post" class="actions">

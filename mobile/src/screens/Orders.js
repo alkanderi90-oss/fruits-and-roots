@@ -7,7 +7,7 @@ import { useStore } from '../store';
 import { api } from '../api';
 import { Button, Empty } from '../components';
 
-const PAY = { paid: [C.green100, C.green800], pending: [C.orange100, '#b35c00'], failed: [C.red50, C.red] };
+const PAY = { paid: [C.green100, C.green800], pending: ['#fff1db', '#9a5300'], failed: [C.red50, C.red] };
 
 export default function Orders({ go }) {
   const { orders, orderPaid } = useStore();
@@ -27,7 +27,7 @@ export default function Orders({ go }) {
   }, [orders, orderPaid]);
   useEffect(() => { load(); }, [load]);
 
-  if (!orders.length) return <Empty icon="📦" title={t('noOrders')} body={t('noOrdersP')} action={<Button title={t('shopNow')} onPress={() => go('shop')} style={{ marginTop: 10 }} />} />;
+  if (!orders.length) return <Empty icon="receipt-outline" title={t('noOrders')} body={t('noOrdersP')} action={<Button title={t('shopNow')} onPress={() => go('shop')} style={{ marginTop: 10 }} />} />;
 
   return (
     <FlatList

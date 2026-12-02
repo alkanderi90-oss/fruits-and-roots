@@ -18,8 +18,8 @@
   <td dir="ltr" class="num"><a href="tel:+965{{ c.phone }}">{{ c.phone }}</a></td>
   <td class="hide-sm">{{ c.area }}</td><td class="num">{{ c.orders }}</td><td class="num">{{ c.spent|kd }}</td>
   <td class="hide-sm small">{{ c.last_kw.strftime('%Y-%m-%d') }}</td>
-  <td><a class="mini" href="{{ url_for('admin.orders', q=c.phone, pay='all') }}" title="طلباته">🧾</a>
-      <a class="mini" target="_blank" href="https://wa.me/965{{ c.phone }}" title="واتساب">💬</a></td>
+  <td><a class="mini" href="{{ url_for('admin.orders', q=c.phone, pay='all') }}" title="طلباته"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></a>
+      <a class="mini" target="_blank" href="https://wa.me/965{{ c.phone }}" title="واتساب"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z"/></svg></a></td>
 </tr>{% else %}<tr><td colspan="7" class="muted">ما في عملاء للحين (ينحسبون بعد أول طلب مدفوع).</td></tr>{% endfor %}
 </tbody></table>
 </div>
