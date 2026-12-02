@@ -118,9 +118,32 @@ function renderGrid() {
   const list = PRODUCTS.filter(p => (active === 'all' || inCat(p, active)) && (!q || hit(p)));
   $('#countTxt').textContent = ar(list.length) + ' ' + L.products;
   $('#grid').innerHTML = list.length ? list.map(cardHtml).join('') : `<div class="empty">${f('no_results', { q: esc(query.trim()) })}</div>`;
+  // cards rise in one after another (only the first screenful waits, the rest come at once)
+  [...$('#grid').children].forEach((c, n) => { c.style.setProperty('--i', Math.min(n, 12)); c.classList.add('enter'); });
 }
 function refreshCard(pid) {
   document.querySelectorAll(`[data-card="${pid}"]`).forEach(el => { el.outerHTML = cardHtml(byId[pid]); });
+}
+
+// ---- little motions ----
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let lastCount = Infinity;   // no bump on first paint
+function bump(el) { if (!el || calm.matches) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+// the product photo flies into the cart button (or the bottom bar on phones)
+function flyToCart(card) {
+  const img = card && card.querySelector('.img img');
+  if (!img || calm.matches || !img.animate) return;
+  const mb = $('#mbar'), target = getComputedStyle(mb).display !== 'none' ? mb : $('#cartBtn');
+  const a = img.getBoundingClientRect(), b = target.getBoundingClientRect();
+  const ghost = img.cloneNode(); ghost.className = 'fly';
+  Object.assign(ghost.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  document.body.append(ghost);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  ghost.animate([
+    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+    { transform: `translate(${dx * .5}px,${dy * .5 - 60}px) scale(.55)`, opacity: .95, offset: .55 },
+    { transform: `translate(${dx}px,${dy}px) scale(.12)`, opacity: .3 }
+  ], { duration: 650, easing: 'cubic-bezier(.5,0,.6,1)' }).onfinish = () => ghost.remove();
 }
 
 function setQty(key, q) {
@@ -141,6 +164,8 @@ function totals() {
 
 function renderCart() {
   const { keys, count, sub, del, total } = totals();
+  if (count > lastCount) { bump($('#badge')); bump($('#mbar')); }
+  lastCount = count;
   $('#badge').textContent = ar(count); $('#badge').classList.toggle('show', count > 0);
   $('#mbar').classList.toggle('show', count > 0);
   $('#mbarCount').textContent = f('items_n', { n: ar(count) }); $('#mbarTotal').textContent = kd(total);
@@ -174,6 +199,7 @@ document.addEventListener('click', e => {
     let key = a.dataset.add;
     if (byId[key] && byId[key].options) { openBuilder(key); return; }   // featured boxes with choices
     if (byId[key] && byId[key].variants.length) key = cardKey(byId[key]);
+    flyToCart(a.closest('.card'));
     setQty(key, (cart[key] || 0) + 1); toast(L.added);
   }
   if (i) setQty(i.dataset.inc, cart[i.dataset.inc] + 1);
@@ -186,7 +212,7 @@ document.addEventListener('click', e => {
 function showView(id) { document.querySelectorAll('.drawer .view').forEach(v => v.classList.toggle('on', v.id === id)); }
 function openCart(o) {
   $('#drawer').classList.toggle('open', o); $('#overlay').classList.toggle('open', o);
-  if (o) showView('vCart');
+  if (o) { showView('vCart'); $('#drawer').classList.add('opening'); setTimeout(() => $('#drawer').classList.remove('opening'), 600); }
 }
 $('#cartBtn').onclick = () => openCart(true);
 $('#mbar').onclick = () => openCart(true);

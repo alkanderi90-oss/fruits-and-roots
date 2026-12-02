@@ -1,18 +1,19 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View, ActivityIndicator } from 'react-native';
+import { Animated, Pressable, StyleSheet, View, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { C, T, shadow } from './theme';
 import { useStore, applyDiscount } from './store';
 import { useT } from './i18n';
+import { PressScale, FadeIn, usePop } from './motion';
 
 export function Button({ title, onPress, kind = 'primary', disabled, loading, style, icon }) {
   const bg = { primary: C.lime, green: C.green900, white: C.white, outline: C.white }[kind];
   const fg = { primary: C.green900, green: C.white, white: C.green900, outline: C.ink }[kind];
   return (
-    <Pressable
-      onPress={onPress} disabled={disabled || loading} accessibilityRole="button"
-      style={({ pressed }) => [s.btn, { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
+    <PressScale
+      onPress={onPress} disabled={disabled || loading} accessibilityRole="button" to={0.96}
+      style={({ pressed }) => [s.btn, { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.9 : 1 },
         kind === 'outline' && { borderWidth: 1, borderColor: C.line }, style]}>
       {loading ? <ActivityIndicator color={fg} /> : (
         <>
@@ -20,22 +21,23 @@ export function Button({ title, onPress, kind = 'primary', disabled, loading, st
           <T w="sb" style={{ color: fg, fontSize: 16 }}>{title}</T>
         </>
       )}
-    </Pressable>
+    </PressScale>
   );
 }
 
 export function Stepper({ qty, onInc, onDec, small }) {
   const { t, num } = useT();
+  const pop = usePop(qty);
   return (
-    <View style={[s.stepper, small && { height: 36 }]}>
-      <Pressable onPress={onInc} hitSlop={6} style={s.stepBtn} accessibilityLabel={t('inc')}><T w="b" style={s.stepTxt}>+</T></Pressable>
-      <T w="b" style={{ minWidth: 22, textAlign: 'center' }}>{num(qty)}</T>
-      <Pressable onPress={onDec} hitSlop={6} style={s.stepBtn} accessibilityLabel={t('dec')}><T w="b" style={s.stepTxt}>−</T></Pressable>
-    </View>
+    <FadeIn dy={0} style={[s.stepper, small && { height: 36 }]}>
+      <PressScale to={0.8} onPress={onInc} hitSlop={6} style={s.stepBtn} accessibilityLabel={t('inc')}><T w="b" style={s.stepTxt}>+</T></PressScale>
+      <Animated.View style={{ transform: [{ scale: pop }] }}><T w="b" style={{ minWidth: 22, textAlign: 'center' }}>{num(qty)}</T></Animated.View>
+      <PressScale to={0.8} onPress={onDec} hitSlop={6} style={s.stepBtn} accessibilityLabel={t('dec')}><T w="b" style={s.stepTxt}>−</T></PressScale>
+    </FadeIn>
   );
 }
 
-export function ProductCard({ p, width }) {
+export function ProductCard({ p, width, index = 0 }) {
   const { cart, setQty, setBuilderFor } = useStore();
   const { t, en, kd, num, pn, po, vl } = useT();
   const [size, setSize] = useState(null);
@@ -58,7 +60,7 @@ export function ProductCard({ p, width }) {
   const sub = p.options ? t('pickN') : po(p) ? t('origin', { o: po(p) }) : (p.note ? (en && p.note_en ? p.note_en : p.note) : '');
 
   return (
-    <View style={[s.card, { width }]}>
+    <FadeIn delay={Math.min(index, 8) * 50} style={[s.card, { width }]}>
       <Pressable onPress={p.options ? openBuilder : undefined} style={s.cardImg}>
         <Image source={(variant && variant.img) || p.img} style={{ width: '100%', height: '100%' }} contentFit="contain" transition={150} />
         {tag ? <View style={[s.tag, { backgroundColor: tag[1] }]}><T w="b" style={{ color: tag[2], fontSize: 11 }}>{tag[0]}</T></View> : null}
@@ -85,12 +87,12 @@ export function ProductCard({ p, width }) {
             <T w="sb" style={{ color: C.ink, fontSize: 15 }}>{kd(variant ? variant.price : fromPrice !== null ? fromPrice : p.price)}</T>
           </View>
           {!canBuy ? <View style={[s.add, { backgroundColor: '#cfd5d1' }]}><T w="b" style={s.addTxt}>+</T></View>
-            : p.options ? <Pressable onPress={openBuilder} style={[s.add, { width: 'auto', paddingHorizontal: 12 }]}><T w="sb" style={{ color: C.lime, fontSize: 13 }}>{t('pick')}</T></Pressable>
+            : p.options ? <PressScale onPress={openBuilder} style={[s.add, { width: 'auto', paddingHorizontal: 12 }]}><T w="sb" style={{ color: C.lime, fontSize: 13 }}>{t('pick')}</T></PressScale>
             : q ? <Stepper small qty={q} onInc={() => setQty(key, q + 1)} onDec={() => setQty(key, q - 1)} />
-            : <Pressable onPress={() => setQty(key, 1)} style={s.add} accessibilityLabel={t('add', { name })}><T w="b" style={s.addTxt}>+</T></Pressable>}
+            : <PressScale to={0.85} onPress={() => setQty(key, 1)} style={s.add} accessibilityLabel={t('add', { name })}><T w="b" style={s.addTxt}>+</T></PressScale>}
         </View>
       </View>
-    </View>
+    </FadeIn>
   );
 }
 
@@ -122,14 +124,14 @@ export function LangButton({ style }) {
 
 export function Empty({ icon = 'basket-outline', title, body, action }) {
   return (
-    <View style={{ alignItems: 'center', padding: 40, gap: 10 }}>
+    <FadeIn style={{ alignItems: 'center', padding: 40, gap: 10 }}>
       <View style={{ width: 84, height: 84, borderRadius: 28, backgroundColor: C.lime100, alignItems: 'center', justifyContent: 'center' }}>
         {/^[a-z-]+$/.test(icon) ? <Ionicons name={icon} size={38} color={C.green900} /> : <T style={{ fontSize: 38 }}>{icon}</T>}
       </View>
       <T w="b" style={{ fontSize: 18 }}>{title}</T>
       {body ? <T style={{ color: C.muted, textAlign: 'center' }}>{body}</T> : null}
       {action}
-    </View>
+    </FadeIn>
   );
 }
 

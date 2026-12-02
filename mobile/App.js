@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { PressScale, FadeIn, usePop } from './src/motion';
 import { ActivityIndicator, Animated, BackHandler, Platform, Pressable, View, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,11 +30,13 @@ function Main() {
   const [toastMsg, setToastMsg] = useState('');
   const toastO = useRef(new Animated.Value(0)).current;
   const insets = useSafeAreaInsets();
+  const badgePop = usePop(totals.count);
 
   const toast = useCallback(msg => {
     setToastMsg(msg);
+    toastO.setValue(0);
     Animated.sequence([
-      Animated.timing(toastO, { toValue: 1, duration: 180, useNativeDriver: Platform.OS !== 'web' }),
+      Animated.spring(toastO, { toValue: 1, speed: 16, bounciness: 9, useNativeDriver: Platform.OS !== 'web' }),
       Animated.delay(1600),
       Animated.timing(toastO, { toValue: 0, duration: 220, useNativeDriver: Platform.OS !== 'web' }),
     ]).start();
@@ -86,27 +89,28 @@ function Main() {
   return (
     <View style={[{ flex: 1, backgroundColor: C.cream, overflow: 'hidden' }, dir]}>
       {screen.name !== 'home' ? <Header title={d.titles[screen.name]} onBack={top ? back : null} /> : null}
-      <View style={{ flex: 1 }}>{body}</View>
+      <FadeIn key={screen.name + stack.length} dy={10} style={{ flex: 1 }}>{body}</FadeIn>
 
       {!top ? (
         <View style={[st.tabs, { paddingBottom: Math.max(insets.bottom, 8) }]}>
           {TABS.map(([name, icon]) => {
             const on = tab.name === name, label = d.tabs[name];
             return (
-              <Pressable key={name} onPress={() => go(name)} style={st.tabBtn} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}>
+              <PressScale key={name} to={0.9} onPress={() => go(name)} style={st.tabBtn} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}>
                 <View style={[st.tabIc, on && st.tabIcOn]}>
                   <Ionicons name={on ? icon : `${icon}-outline`} size={22} color={on ? C.green900 : C.muted} />
-                  {name === 'cart' && totals.count ? <View style={st.badge}><T w="b" style={{ color: C.lime, fontSize: 11 }}>{num(totals.count)}</T></View> : null}
+                  {name === 'cart' && totals.count ? <Animated.View style={[st.badge, { transform: [{ scale: badgePop }] }]}><T w="b" style={{ color: C.lime, fontSize: 11 }}>{num(totals.count)}</T></Animated.View> : null}
                 </View>
                 <T w={on ? 'sb' : 'r'} style={{ fontSize: 11.5, color: on ? C.green900 : C.muted }}>{label}</T>
-              </Pressable>
+              </PressScale>
             );
           })}
         </View>
       ) : null}
 
       <Builder onAdded={toast} />
-      <Animated.View pointerEvents="none" style={[st.toast, { bottom: 90 + insets.bottom, opacity: toastO }]}>
+      <Animated.View pointerEvents="none" style={[st.toast, { bottom: 90 + insets.bottom, opacity: toastO.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ translateY: toastO.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }, { scale: toastO.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }]}>
         <T style={{ color: C.white, fontSize: 14 }}>{toastMsg}</T>
       </Animated.View>
     </View>

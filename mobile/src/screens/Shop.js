@@ -54,7 +54,7 @@ export default function Shop({ params }) {
         columnWrapperStyle={{ gap: 10 }}
         ListHeaderComponent={<T style={{ color: C.muted, marginBottom: 2 }}>{t('products', { n: num(list.length) })}</T>}
         ListEmptyComponent={<Empty icon="search-outline" title={t('noResults')} body={t('tryOther', { q })} />}
-        renderItem={({ item }) => <ProductCard p={item} width={cardW} />}
+        renderItem={({ item, index }) => <ProductCard p={item} index={index} width={cardW} />}
         keyboardShouldPersistTaps="handled"
       />
     </View>

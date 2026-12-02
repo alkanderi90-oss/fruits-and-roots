@@ -119,7 +119,7 @@ export default function Home({ go }) {
       {/* Kuwaiti */}
       <Section title={t('kwH')} action={() => go('shop', { cat: 'kw' })} actionLabel={t('seeAll')}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }} style={{ marginHorizontal: -16 }}>
-          {kw.map(p => <ProductCard key={p.id} p={p} width={160} />)}
+          {kw.map((p, i) => <ProductCard key={p.id} p={p} index={i} width={160} />)}
         </ScrollView>
       </Section>
 

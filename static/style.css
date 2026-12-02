@@ -546,3 +546,39 @@ footer li svg{vertical-align:-3px;margin-inline-end:6px;color:var(--lime)}
   .card .stepper{height:38px}
   .card .stepper button{width:30px;height:38px}
 }
+
+/* ---- Motion v1: entrance, press, cart feedback (all off with reduced motion) ---- */
+@keyframes riseIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{transform:scale(1)}35%{transform:scale(1.28)}65%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes barPop{0%{transform:none}40%{transform:translateY(-6px) scale(1.03)}100%{transform:none}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.fly{position:fixed;z-index:80;object-fit:cover;border-radius:16px;pointer-events:none;box-shadow:0 12px 30px rgba(15,61,36,.3)}
+@media (prefers-reduced-motion:no-preference){
+  /* hero: pieces arrive in order */
+  .hero-content>*{animation:riseIn .7s var(--ease) both}
+  .hero-content>*:nth-child(2){animation-delay:.08s}
+  .hero-content>*:nth-child(3){animation-delay:.16s}
+  .hero-content>*:nth-child(4){animation-delay:.24s}
+  .hero-content>*:nth-child(5){animation-delay:.32s}
+  .collage img{animation:riseIn .8s var(--ease) both}
+  .collage img:nth-child(2){animation-delay:.15s}
+  .collage img:nth-child(3){animation-delay:.3s}
+  /* product cards rise one after another */
+  .card.enter{animation:riseIn .55s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+  /* press feedback */
+  .btn:active,.add:active,.tab:active,.icon-btn:active,.pick:active{transform:scale(.94)}
+  .add,.tab,.icon-btn,.stepper button{transition:transform .12s var(--ease),background .2s}
+  .stepper button:active{transform:scale(.85)}
+  /* categories float a little on hover */
+  .cat:hover img{animation:floatY 1.6s ease-in-out infinite}
+  /* cart feedback */
+  .badge.show.bump{animation:popIn .5s var(--ease)}
+  .mbar.show.bump{animation:barPop .45s var(--ease)}
+  .toast{transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+  .drawer.opening .item{animation:slideIn .4s var(--ease) both}
+  .drawer.opening .item:nth-child(2){animation-delay:.04s}
+  .drawer.opening .item:nth-child(3){animation-delay:.08s}
+  .drawer.opening .item:nth-child(4){animation-delay:.12s}
+  .drawer.opening .item:nth-child(n+5){animation-delay:.16s}
+}
