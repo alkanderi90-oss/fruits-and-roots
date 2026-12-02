@@ -37,15 +37,17 @@ Expo SDK 58 (React Native), one codebase for iOS + Android, forced RTL. Node liv
 - Languages: Arabic (default) and English. Website texts in `i18n.py` + English names in `catalog.py` (NAME_EN, AREA_EN, SLOTS_EN…); app texts in `mobile/src/i18n.js`. The app sets native RTL/LTR at runtime and reloads once when the language changes.
 - Not yet done: EAS build, store listings/screenshots, Apple/Google developer accounts (owner).
 
-## Hosting (test)
-Live on Render free plan: https://fruits-and-roots-sltv.onrender.com (service `fruits-and-roots`, Frankfurt, from GitHub `alkanderi90-oss/fruits-and-roots`, branch main — pushing to main redeploys).
-Free plan sleeps after 15 min and loses orders on restart; PAYMENT_MODE=mock. Admin password is the ADMIN_PASSWORD env var in Render.
+## Hosting
+Live on Render Starter ($7) + 1GB disk at /var/data: https://fruits-and-roots-sltv.onrender.com (service `fruits-and-roots`, Frankfurt, Blueprint-managed via render.yaml, from GitHub `alkanderi90-oss/fruits-and-roots`, branch main — pushing to main redeploys). DB_PATH=/var/data/orders.db, MEDIA_DIR=/var/data/media, so orders and dashboard edits survive restarts.
+PAYMENT_MODE=mock still. Admin password is the ADMIN_PASSWORD env var in Render (owner sets it; never ask for it in chat).
 `mobile/.env` points the app at this URL.
 
-## Open items
-- Real MyFatoorah test payment (waiting for the owner's test key in `.env`).
-- Inventory / POS integration (Foodics, Odoo, Loyverse or built-in stock) — owner hasn't chosen.
-- Hosting (e.g. Render with a persistent disk for `orders.db`) and pointing the domain.
+## Open items (status as of 2026-12-02) — where to pick up
+- Domain: owner checks whether fruitsandrootskw.com is in their own Cloudflare. Plan: connect new.fruitsandrootskw.com to Render first, then the root + www, then cancel Ordable. If Ordable controls the domain, draft a message to Ordable.
+- App stores: owner is signing up for Apple Developer ($99/yr) and Google Play ($25), recommended as Organization with D-U-N-S. Once approved: owner adds us + the Expo account (team madawdols-team); switch mobile runtimeVersion policy from sdkVersion to appVersion; EAS build; store listings in Arabic + English; submit.
+- Real payments: owner rotates the MyFatoorah key (it was pasted in chat once) and sets MYFATOORAH_API_KEY on Render themselves; then PAYMENT_MODE=live only with the owner's explicit OK.
+- Owner fills in the dashboard Settings: real delivery slots, and invoice header fields (IBAN, commercial registration).
+- Owner to review custom-box items priced above the store prices.
 
 ## Owner dashboard (/admin)
 - Code: admin.py (routes), storedb.py (database, stock, settings), templates/admin/, static/admin.css + admin.js. Login = ADMIN_PASSWORD (basic auth).
