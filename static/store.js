@@ -154,16 +154,23 @@ function setQty(key, q) {
   renderCart();
 }
 
+// delivery for the area picked in the checkout form (or remembered from last time); 0 free-over there = never free
+function areaRule() {
+  const a = document.getElementById('f-area'), x = (S.areaFees || {})[a && a.value];
+  return x ? { fee: x.fee, freeOver: x.freeOver, never: x.freeOver === 0 } : { fee: S.fee, freeOver: S.freeOver, never: false };
+}
+
 function totals() {
   const keys = Object.keys(cart);
   const count = keys.reduce((s, k) => s + cart[k], 0);
   const sub = Math.round(keys.reduce((s, k) => s + linePrice(parseKey(k)) * cart[k], 0) * 1000) / 1000;
-  const del = sub === 0 || sub >= S.freeOver ? 0 : S.fee;
-  return { keys, count, sub, del, total: sub + del };
+  const r = areaRule();
+  const del = sub === 0 || (!r.never && sub >= r.freeOver) ? 0 : r.fee;
+  return { keys, count, sub, del, total: sub + del, rule: r };
 }
 
 function renderCart() {
-  const { keys, count, sub, del, total } = totals();
+  const { keys, count, sub, del, total, rule } = totals();
   if (count > lastCount) { bump($('#badge')); bump($('#mbar')); }
   lastCount = count;
   $('#badge').textContent = ar(count); $('#badge').classList.toggle('show', count > 0);
@@ -175,11 +182,12 @@ function renderCart() {
     const img = (l.variant && l.variant.img) || l.p.img;
     return `<div class="item"><img src="${img}" alt=""><div class="t">${esc(lineName(l))}<span>${kd(linePrice(l) * cart[k])}</span>${picks}</div><div class="stepper"><button data-inc="${k}">+</button><span>${ar(cart[k])}</span><button data-dec="${k}">−</button></div></div>`;
   }).join('') : `<div class="empty">${L.empty_cart}</div>`;
-  const left = S.freeOver - sub;
-  $('#prog').innerHTML = sub === 0 ? f('free_over', { v: kd(S.freeOver) })
-    : left > 0 ? `${f('left_free', { v: kd(left) })}<div class="bar"><i style="width:${sub / S.freeOver * 100}%"></i></div>`
+  const left = rule.freeOver - sub;
+  $('#prog').hidden = rule.never;
+  $('#prog').innerHTML = rule.never ? '' : sub === 0 ? f('free_over', { v: kd(rule.freeOver) })
+    : left > 0 ? `${f('left_free', { v: kd(left) })}<div class="bar"><i style="width:${sub / rule.freeOver * 100}%"></i></div>`
     : `${L.free_ok}<div class="bar"><i style="width:100%"></i></div>`;
-  $('#sub').textContent = kd(sub); $('#del').textContent = del ? kd(del) : L.free;
+  $('#sub').textContent = kd(sub); $('#del').textContent = $('#del2').textContent = del ? kd(del) : L.free;
   $('#tot').textContent = kd(total); $('#tot2').textContent = kd(total);
   const belowMin = sub > 0 && sub < S.minOrder;
   $('#minWarn').textContent = belowMin ? f('min_warn', { min: kd(S.minOrder), left: kd(S.minOrder - sub) }) : '';
@@ -236,6 +244,7 @@ function restoreForm() {
     FIELDS.forEach(k => { if (saved[k] && !form.elements[k].value) form.elements[k].value = saved[k]; });
   } catch (e) { /* ignore */ }
 }
+form.elements.area.addEventListener('change', renderCart);   // far areas cost more to deliver
 form.elements.phone.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); });
 
 function showErrors(errors) {
@@ -364,7 +373,7 @@ $('#bAdd').onclick = () => {
 $('#bClose').onclick = closeBuilder; $('#bOverlay').onclick = closeBuilder;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBuilder(); });
 
-renderGrid(); renderCart();
+restoreForm(); renderGrid(); renderCart();
 
 // Sections fade up gently as they scroll into view (CSS skips it when the phone asks for less motion)
 if ('IntersectionObserver' in window) {

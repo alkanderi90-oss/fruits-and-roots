@@ -97,14 +97,19 @@ export function StoreProvider({ children }) {
   }, []);
   const clearCart = useCallback(() => { setCart({}); save('cart', {}); }, []);
 
-  const totals = useMemo(() => {
+  // Totals for a delivery area (far areas can cost more; 0 free-over there = never free).
+  // Without an area we use the one remembered from the last order, else the general fee.
+  const totalsFor = useCallback(area => {
     const keys = Object.keys(cart).filter(k => parseKey(byId, k).p);
     const count = keys.reduce((s, k) => s + cart[k], 0);
     const sub = Math.round(keys.reduce((s, k) => s + linePrice(parseKey(byId, k)) * cart[k], 0) * 1000) / 1000;
     const st = data?.settings || { fee: 0, freeOver: 0, minOrder: 0 };
-    const del = sub === 0 || sub >= st.freeOver ? 0 : st.fee;
-    return { keys, count, sub, del, total: sub + del, belowMin: sub > 0 && sub < st.minOrder, settings: st };
+    const x = (st.areaFees || {})[area];
+    const rule = x ? { fee: x.fee, freeOver: x.freeOver, never: x.freeOver === 0 } : { fee: st.fee, freeOver: st.freeOver, never: false };
+    const del = sub === 0 || (!rule.never && sub >= rule.freeOver) ? 0 : rule.fee;
+    return { keys, count, sub, del, total: sub + del, belowMin: sub > 0 && sub < st.minOrder, settings: st, rule };
   }, [cart, byId, data]);
+  const totals = useMemo(() => totalsFor(customer?.area), [totalsFor, customer]);
 
   const addOrder = useCallback(o => {
     setOrders(list => { const next = [o, ...list.filter(x => x.publicId !== o.publicId)].slice(0, 50); save('orders', next); return next; });
@@ -124,7 +129,7 @@ export function StoreProvider({ children }) {
   }, []);
 
   const value = {
-    data, error, refresh, byId, cart, setQty, clearCart, totals, orders, addOrder,
+    data, error, refresh, byId, cart, setQty, clearCart, totals, totalsFor, orders, addOrder,
     customer, saveCustomer, builderFor, setBuilderFor, ready, orderPaid, lang, setLang,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

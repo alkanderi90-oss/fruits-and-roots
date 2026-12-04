@@ -161,8 +161,29 @@ def localized_products(lang):
     return out
 
 
-def delivery_fee(subtotal: Decimal) -> Decimal:
-    return Decimal("0") if subtotal >= FREE_DELIVERY_OVER else DELIVERY_FEE
+# Per-area delivery rules the owner set in the dashboard: {area: {"fee": Decimal, "free_over": Decimal}}.
+# An area that isn't listed uses the general fee / free-over. free_over 0 means delivery there is never free.
+AREA_FEES = {}
+
+
+def area_rule(area=None):
+    r = AREA_FEES.get(area or "", {})
+    return r.get("fee", DELIVERY_FEE), r.get("free_over", FREE_DELIVERY_OVER)
+
+
+def delivery_fee(subtotal: Decimal, area=None) -> Decimal:
+    fee, free_over = area_rule(area)
+    never_free = area in AREA_FEES and free_over == 0
+    return Decimal("0") if not never_free and subtotal >= free_over else fee
+
+
+def area_fees_public():
+    """Resolved fee / free-over for every area that differs from the general rule (for the site and app)."""
+    out = {}
+    for a in AREA_FEES:
+        fee, free_over = area_rule(a)
+        out[a] = {"fee": float(fee), "freeOver": float(free_over)}
+    return out
 
 
 def line_price_before_discount(p, choices=()):
@@ -236,7 +257,7 @@ def build_product(base, e, ves, ces):
 
 def apply_edits(products, variants, choices, custom, settings):
     """Rebuild PRODUCTS and the delivery settings from what the owner saved in the dashboard."""
-    global PRODUCTS, DELIVERY_FEE, FREE_DELIVERY_OVER, MIN_ORDER, DELIVERY_SLOTS, SLOTS_EN
+    global PRODUCTS, DELIVERY_FEE, FREE_DELIVERY_OVER, MIN_ORDER, DELIVERY_SLOTS, SLOTS_EN, AREA_FEES
     out = {}
     bases = list(_BASE.values()) + custom
     for b in bases:
@@ -245,6 +266,20 @@ def apply_edits(products, variants, choices, custom, settings):
     DELIVERY_FEE = _dec(settings.get("fee"), DEFAULTS["fee"])
     FREE_DELIVERY_OVER = _dec(settings.get("free_over"), DEFAULTS["free_over"])
     MIN_ORDER = _dec(settings.get("min_order"), DEFAULTS["min_order"])
+    fees = {}
+    for a, r in (settings.get("area_fees") or {}).items():
+        if a not in ALL_AREAS or not isinstance(r, dict):
+            continue
+        rule = {}
+        for k in ("fee", "free_over"):
+            try:
+                if r.get(k) not in (None, ""):
+                    rule[k] = Decimal(str(r[k]))
+            except Exception:
+                pass
+        if rule:
+            fees[a] = rule
+    AREA_FEES = fees
     slots = settings.get("slots")
     if slots:
         DELIVERY_SLOTS = [s["ar"] for s in slots]

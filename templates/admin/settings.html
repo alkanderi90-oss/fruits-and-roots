@@ -25,6 +25,28 @@
       <label>توصيل مجاني فوق (د.ك)<input class="money" type="number" step="0.005" min="0" name="free_over" value="{{ free_over }}"></label>
       <label>الحد الأدنى للطلب (د.ك)<input class="money" type="number" step="0.005" min="0" name="min_order" value="{{ min_order }}"></label>
     </div>
+    <h3>رسوم التوصيل حسب المنطقة</h3>
+    <p class="muted small">اترك الخانة فاضية والمنطقة تاخذ الرسوم العامة فوق. «مجاني فوق» = إذا الطلب وصل هالمبلغ يصير التوصيل مجاني؛ حط <b>0</b> إذا التوصيل لهالمنطقة ما يصير مجاني أبداً.
+      تقدر تعبّي المحافظة كلها مرة وحدة من السطر الأخضر.</p>
+    <div class="area-fees">
+      <div class="af-head"><span>المنطقة</span><span>الرسوم (د.ك)</span><span>مجاني فوق (د.ك)</span></div>
+      {% for gov, list in areas.items() %}
+      <details class="af-gov"{% if list|select('in', area_fees)|list %} open{% endif %}>
+        <summary><b>{{ gov }}</b> <small class="muted">({{ list|length }} منطقة{% set n = list|select('in', area_fees)|list|length %}{% if n %} · {{ n }} لها سعر خاص{% endif %})</small></summary>
+        <div class="af-row af-all">
+          <span>كل مناطق {{ gov }}</span>
+          <input class="money" type="number" step="0.005" min="0" placeholder="الرسوم" data-fill="fee" aria-label="رسوم كل مناطق {{ gov }}">
+          <input class="money" type="number" step="0.005" min="0" placeholder="مجاني فوق" data-fill="free_over" aria-label="مجاني فوق لكل مناطق {{ gov }}">
+        </div>
+        {% for a in list %}{% set r = area_fees.get(a, {}) %}
+        <div class="af-row">
+          <span>{{ a }}</span>
+          <input class="money" type="number" step="0.005" min="0" name="af_fee_{{ a }}" value="{{ r.fee or '' }}" placeholder="{{ fee }}" aria-label="رسوم التوصيل – {{ a }}">
+          <input class="money" type="number" step="0.005" min="0" name="af_free_over_{{ a }}" value="{{ r.free_over or '' }}" placeholder="{{ free_over }}" aria-label="مجاني فوق – {{ a }}">
+        </div>{% endfor %}
+      </details>
+      {% endfor %}
+    </div>
     <h3>أوقات التوصيل</h3>
     <div id="slots">
       {% for sl in slots %}<div class="slot"><input name="slot_ar" value="{{ sl.ar }}" placeholder="مثلاً: ٤ عصراً – ٩ مساءً"><input name="slot_en" dir="ltr" value="{{ sl.en }}" placeholder="4 PM – 9 PM"><button type="button" class="mini" onclick="this.parentNode.remove()" aria-label="حذف">✕</button></div>{% endfor %}
@@ -56,6 +78,12 @@
     <h2>المخزون</h2>
     <label>نبهني إذا المخزون وصل أو نزل عن<input class="qty" type="number" min="0" name="low_alert" value="{{ s.get('low_alert', 5) }}"></label>
   </section>
+  <script>
+    document.querySelectorAll('.af-all input').forEach(i => i.addEventListener('input', () => {
+      const box = i.closest('.af-gov'), k = i.dataset.fill;
+      box.querySelectorAll(`input[name^="af_${k}_"]`).forEach(x => { x.value = i.value; });
+    }));
+  </script>
   <div class="save-bar"><button class="btn">حفظ الإعدادات</button></div>
 </form>
 <template id="slotTpl"><div class="slot"><input name="slot_ar" placeholder="الوقت بالعربي"><input name="slot_en" dir="ltr" placeholder="Time in English"><button type="button" class="mini" onclick="this.parentNode.remove()" aria-label="حذف">✕</button></div></template>

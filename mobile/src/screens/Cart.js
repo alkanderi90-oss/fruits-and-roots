@@ -7,21 +7,21 @@ import { Button, Stepper, Empty } from '../components';
 
 export default function Cart({ go }) {
   const { byId, cart, setQty, totals } = useStore();
-  const { keys, sub, del, total, belowMin, settings } = totals;
+  const { keys, sub, del, total, belowMin, rule, settings } = totals;
   const { t, kd, pn, vl, ch: chName, sep, num } = useT();
 
   if (!keys.length) {
     return <Empty title={t('emptyCart')} body={t('emptyCartP')} action={<Button title={t('shopNow')} onPress={() => go('shop')} style={{ marginTop: 10 }} />} />;
   }
-  const left = settings.freeOver - sub;
+  const left = rule.freeOver - sub;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.cream }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-        <View style={st.progress}>
+        {rule.never ? null : <View style={st.progress}>
           <T style={{ fontSize: 14 }}>{left > 0 ? t('leftFree', { v: kd(left) }) : t('freeOk')}</T>
-          <View style={st.bar}><View style={[st.barFill, { width: `${Math.min(100, (sub / settings.freeOver) * 100)}%` }]} /></View>
-        </View>
+          <View style={st.bar}><View style={[st.barFill, { width: `${Math.min(100, (sub / rule.freeOver) * 100)}%` }]} /></View>
+        </View>}
 
         <View style={st.box}>
           {keys.map((k, i) => {

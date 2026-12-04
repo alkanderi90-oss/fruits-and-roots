@@ -538,10 +538,20 @@ def settings():
         slots = [{"ar": a[:60], "en": (e or a)[:60]} for a, e in zip(ar, en) if a]
         if not slots:
             errors.append("لازم وقت توصيل واحد على الأقل")
+        area_fees = {}
+        for a in catalog.ALL_AREAS:
+            r = {}
+            for k, label in (("fee", "رسوم التوصيل"), ("free_over", "مجاني فوق")):
+                v = dec(f.get(f"af_{k}_{a}", "").strip(), f"{a} – {label}", errors, allow_empty=True)
+                if v is not None:
+                    r[k] = str(v)
+            if r:
+                area_fees[a] = r
         low = to_int(f.get("low_alert"), 0, 10000)
         if not errors:
             storedb.set_settings({
                 "fee": str(fee), "free_over": str(free_over), "min_order": str(min_order), "slots": slots,
+                "area_fees": area_fees,
                 "store_open": f.get("store_open") == "1",
                 "closed_msg": f.get("closed_msg", "").strip()[:200], "closed_msg_en": f.get("closed_msg_en", "").strip()[:200],
                 "announce": f.get("announce", "").strip()[:200], "announce_en": f.get("announce_en", "").strip()[:200],
@@ -555,4 +565,5 @@ def settings():
     slots = s.get("slots") or [{"ar": a, "en": e} for a, e in zip(catalog.DELIVERY_SLOTS, catalog.SLOTS_EN)]
     return render_template("admin/settings.html", tab="settings", s=s, slots=slots, saved=saved, errors=errors,
                            fee=s.get("fee", str(catalog.DEFAULTS["fee"])), free_over=s.get("free_over", str(catalog.DEFAULTS["free_over"])),
-                           min_order=s.get("min_order", str(catalog.DEFAULTS["min_order"])))
+                           min_order=s.get("min_order", str(catalog.DEFAULTS["min_order"])),
+                           areas=catalog.AREAS, area_fees=s.get("area_fees") or {})

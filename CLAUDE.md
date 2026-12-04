@@ -16,7 +16,7 @@ Paused 2026-11-30 while the owners decide. The approved design is saved as git t
 
 ## Decisions already made
 - UI is Arabic, right-to-left, mobile-first. Talk to the owner in Kuwaiti Arabic.
-- Delivery: fee 1.500 KWD, free from 20 KWD, minimum order 4.500 KWD. Delivery time slots in `catalog.py` are still placeholders.
+- Delivery: general fee 1.500 KWD, free from 20 KWD, minimum order 4.500 KWD. Per-area fee and free-over are set by the owner in dashboard Settings (setting `area_fees`, `catalog.AREA_FEES`; blank = general, free-over 0 = never free there). Delivery time slots in `catalog.py` are still placeholders.
 - Payments: MyFatoorah (`payments.py`, modes mock/test/live). The owner adds API keys to `.env` themselves; never ask for keys in chat.
 - Prices are recalculated on the server from `catalog.py`; never trust client prices.
 - Product photos live in `static/img/` (downloaded from Ordable, resized). Category images are 3D-style SVGs from `tools/category_art.py` — owner wants realistic/3D looks, not flat drawings.

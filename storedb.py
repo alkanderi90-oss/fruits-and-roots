@@ -108,7 +108,7 @@ def init_db():
 
 
 # ---------------- settings ----------------
-SETTING_KEYS = ("fee", "free_over", "min_order", "slots", "store_open", "closed_msg", "closed_msg_en",
+SETTING_KEYS = ("fee", "free_over", "min_order", "area_fees", "slots", "store_open", "closed_msg", "closed_msg_en",
                 "announce", "announce_en", "low_alert")
 
 

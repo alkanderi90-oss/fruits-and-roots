@@ -14,13 +14,14 @@ import { registerForOrderUpdates } from '../notifications';
 const FIELDS = ['name', 'phone', 'area', 'block', 'street', 'avenue', 'house'];
 
 export default function Checkout({ go, replace }) {
-  const { data, cart, totals, customer, saveCustomer, addOrder } = useStore();
+  const { data, cart, totalsFor, customer, saveCustomer, addOrder } = useStore();
   const { t, en, kd, area: areaLabel, slot: slotLabel } = useT();
   const methods = data.paymentMethods || [];
   const [f, setF] = useState(() => ({ ...Object.fromEntries(FIELDS.map(k => [k, customer[k] || ''])), notes: '', slot: data.slots[0], method: methods[0]?.id }));
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [areaOpen, setAreaOpen] = useState(false);
+  const totals = totalsFor(f.area);
   const set = k => v => setF(x => ({ ...x, [k]: k === 'phone' ? v.replace(/\D/g, '').slice(0, 8) : v }));
 
   const submit = async () => {
@@ -100,6 +101,9 @@ export default function Checkout({ go, replace }) {
 
       <View style={st.foot}>
         {general ? <View style={st.err}><T style={{ color: C.red, fontSize: 14 }}>{general}</T></View> : null}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <T style={{ color: C.muted }}>{t('delivery')}</T><T style={{ color: C.muted }}>{totals.del ? kd(totals.del) : t('free')}</T>
+        </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <T w="b" style={{ fontSize: 18 }}>{t('total')}</T><T w="b" style={{ fontSize: 18 }}>{kd(totals.total)}</T>
         </View>

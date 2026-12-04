@@ -438,3 +438,19 @@ svg.ic{display:inline-block;vertical-align:-3px;flex:none}
   .steps button.on[data-status=new]{background:var(--lime);color:var(--green-900)}
   .steps button.on[data-status=cancelled]{background:#fbe5e3;color:#a3271f}
 }
+
+/* per-area delivery fees (settings) */
+.area-fees{display:flex;flex-direction:column;gap:8px;margin:8px 0 18px}
+.af-gov{border:1px solid var(--line,#e6ebe3);border-radius:14px;background:#fff;overflow:hidden}
+.af-gov summary{cursor:pointer;padding:12px 14px;list-style:none}
+.af-gov summary::-webkit-details-marker{display:none}
+.af-gov summary::before{content:"‹";display:inline-block;margin-inline-end:8px;transition:transform .2s}
+.af-gov[open] summary::before{transform:rotate(-90deg)}
+.af-row{display:grid;grid-template-columns:1fr 110px 110px;gap:8px;align-items:center;padding:6px 14px;border-top:1px solid var(--line,#e6ebe3)}
+.af-row input{height:38px;margin:0}
+.af-all{background:#eef9dc}
+.af-all span{font-weight:600}
+@media (max-width:560px){.af-row{grid-template-columns:1fr 84px 84px}}
+.af-row input:not(:placeholder-shown){background:#eef9dc;border-color:#b2e04f;font-weight:600}
+.af-head{display:grid;grid-template-columns:1fr 110px 110px;gap:8px;padding:0 14px;font-size:12.5px;color:var(--muted,#5f6e64)}
+@media (max-width:560px){.af-head{grid-template-columns:1fr 84px 84px}}

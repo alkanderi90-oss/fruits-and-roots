@@ -143,7 +143,7 @@ def api_store():
         products=products, categories=cats, areas=catalog.AREAS, slots=catalog.DELIVERY_SLOTS,
         areasEn=catalog.AREA_EN, govEn=catalog.GOV_EN, slotsEn=catalog.SLOTS_EN,
         settings={"fee": float(catalog.DELIVERY_FEE), "freeOver": float(catalog.FREE_DELIVERY_OVER),
-                  "minOrder": float(catalog.MIN_ORDER)},
+                  "minOrder": float(catalog.MIN_ORDER), "areaFees": catalog.area_fees_public()},
         whatsapp=catalog.STORE_WHATSAPP, phone=catalog.STORE_PHONE, paymentMode=payments.mode(),
         featured=catalog.FEATURED, paymentMethods=payments.methods(), store=storedb.store_settings(),
     )
@@ -242,6 +242,7 @@ def index():
             "fee": float(catalog.DELIVERY_FEE),
             "freeOver": float(catalog.FREE_DELIVERY_OVER),
             "minOrder": float(catalog.MIN_ORDER),
+            "areaFees": catalog.area_fees_public(),
         },
         whatsapp=catalog.STORE_WHATSAPP,
         payment_mode=payments.mode(),
@@ -381,7 +382,7 @@ def checkout():
     if errors:
         return jsonify(ok=False, errors=errors), 400
 
-    delivery = catalog.delivery_fee(subtotal)
+    delivery = catalog.delivery_fee(subtotal, area)
     total = subtotal + delivery
     if en:
         address = f"Block {block}, Street {street}" + (f", Avenue {avenue}" if avenue else "") + f", House {house}"
