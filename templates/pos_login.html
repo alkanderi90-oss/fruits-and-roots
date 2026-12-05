@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>{% include "pos_head.html" %}<title>الكاشير · فروتس اند روتس</title></head>
+<body class="lock">
+<main class="lock-box">
+  <img class="lock-logo" src="{{ url_for('static', filename='img/logo.jpg') }}" alt="">
+  <h1>الكاشير</h1>
+  {% if has_pin %}
+  <p class="muted">اكتب رمز الكاشير</p>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="pad" id="pad">
+    {% for k in ['1','2','3','4','5','6','7','8','9','clear','0','ok'] %}
+      <button type="button" data-k="{{ k }}" class="{{ 'fn' if k in ('clear','ok') }}">{% if k == 'clear' %}مسح{% elif k == 'ok' %}دخول{% else %}{{ k }}{% endif %}</button>
+    {% endfor %}
+  </div>
+  <script>
+  (() => {
+    let pin = '';
+    const dots = document.getElementById('dots'), err = document.getElementById('err');
+    const draw = () => { const n = Math.max(4, pin.length); dots.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join(''); };
+    const go = async () => {
+      if (pin.length < 4) return;
+      const r = await fetch('/pos/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) });
+      const j = await r.json().catch(() => ({}));
+      if (j.ok) return location.reload();
+      err.textContent = j.error || 'الرمز غلط'; pin = ''; draw();
+      dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+    };
+    const key = k => { err.textContent = '';
+      if (k === 'clear') pin = ''; else if (k === 'ok') return go(); else if (pin.length < 8) pin += k;
+      draw(); if (pin.length === 8) go(); };
+    document.getElementById('pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) key(b.dataset.k); });
+    addEventListener('keydown', e => { if (/^\d$/.test(e.key)) key(e.key); else if (e.key === 'Enter') key('ok'); else if (e.key === 'Backspace') { pin = pin.slice(0, -1); draw(); } });
+    draw();
+  })();
+  </script>
+  {% else %}
+  <p class="muted">ما في رمز كاشير للحين. حطه من الداشبورد ← الإعدادات ← «الكاشير (آيباد المحل)».</p>
+  {% endif %}
+</main>
+</body>
+</html>

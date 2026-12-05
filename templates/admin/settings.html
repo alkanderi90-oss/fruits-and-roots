@@ -75,6 +75,15 @@
     </div>
   </section>
   <section class="card">
+    <h2>الكاشير (آيباد المحل)</h2>
+    <p class="muted small">افتح <b dir="ltr">{{ request.host_url }}pos</b> على الآيباد، وادخل بالرمز. من Safari اضغط مشاركة ← «إضافة إلى الشاشة الرئيسية» عشان يصير مثل التطبيق.</p>
+    <div class="two">
+      <label>رمز الكاشير (٤–٨ أرقام)
+        <input type="password" name="pos_pin" inputmode="numeric" pattern="[0-9]{4,8}" autocomplete="new-password" placeholder="{{ 'محفوظ ✓ — اكتب رمز جديد عشان تغيّره' if s.get('pos_pin') else 'اختر رمز' }}"></label>
+      <label class="check" style="align-self:end"><input type="checkbox" name="pos_lock" value="1"> اقفل كل أجهزة الكاشير (لازم يدخلون الرمز من جديد)</label>
+    </div>
+  </section>
+  <section class="card">
     <h2>المخزون</h2>
     <div class="two">
     <label>نبهني إذا المخزون وصل أو نزل عن<input class="qty" type="number" min="0" name="low_alert" value="{{ s.get('low_alert', 5) }}"></label>

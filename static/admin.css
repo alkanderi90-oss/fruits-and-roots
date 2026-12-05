@@ -592,3 +592,6 @@ html[data-theme=dark] .cr-help summary,html[data-theme=dark] .cr-ic{color:#b7ec6
 html[data-theme=dark] .danger-link{color:#ff8a80!important}
 }
 .seg-radio input,.check input[type=checkbox]{width:auto;padding:0;border:0;box-shadow:none;accent-color:var(--green-700);width:16px;height:16px}
+
+.pill.pos-pill{background:#f1e8fb;color:#6b3fa0}
+@media screen{html[data-theme=dark] .pill.pos-pill{background:#2c2140;color:#cdb2f0}}

@@ -178,9 +178,10 @@ def home():
         customers.add(r["phone"])
         for it in json.loads(r["items"]):
             key = it["name"]
-            qty[key] += int(it["qty"])
-            revenue[key] += Decimal(it["price"]) * int(it["qty"])
-            items_sold += int(it["qty"])
+            q = Decimal(str(it["qty"]))
+            qty[key] += q
+            revenue[key] += Decimal(it["price"]) * q
+            items_sold += q
     chart_days = max(days, 7)
     chart = [(today - timedelta(days=i), by_day.get(today - timedelta(days=i), Decimal("0"))) for i in range(chart_days - 1, -1, -1)]
     top = sorted(revenue.items(), key=lambda x: -x[1])[:8]
@@ -220,6 +221,10 @@ def order_query():
     if pay in PAY:
         q += " AND payment_status=?"
         args.append(pay)
+    if a.get("ch") == "pos":
+        q += " AND channel='pos'"
+    elif a.get("ch") == "online":
+        q += " AND COALESCE(channel,'')!='pos'"
     st = a.get("status", "")
     if st == "open":
         q += " AND fulfilment IN ('new','preparing','out')"
@@ -391,7 +396,7 @@ def products():
     since = datetime.now(KW) - timedelta(days=30)
     for r in sold_orders(since):
         for it in json.loads(r["items"]):
-            sold[it["id"]] += int(it["qty"])
+            sold[it["id"]] += float(it["qty"])
     items = []
     for p in catalog.PRODUCTS.values():
         e = edits.get(p["id"], {})
@@ -685,6 +690,17 @@ def settings():
             if r:
                 area_fees[a] = r
         low = to_int(f.get("low_alert"), 0, 10000)
+        pin = (f.get("pos_pin") or "").strip()
+        till = {}
+        if pin:
+            import pos
+            if not pos.check_pin_format(pin):
+                errors.append("رمز الكاشير لازم يكون من ٤ إلى ٨ أرقام")
+            else:
+                from werkzeug.security import generate_password_hash
+                till = {"pos_pin": generate_password_hash(pin, method="pbkdf2:sha256"), "pos_rev": (s.get("pos_rev") or 0) + 1}
+        if f.get("pos_lock") == "1":
+            till["pos_rev"] = (s.get("pos_rev") or 0) + 1
         exp_alert = to_int(f.get("expiry_alert"), 0, 60)
         if not errors:
             storedb.set_settings({
@@ -695,6 +711,7 @@ def settings():
                 "announce": f.get("announce", "").strip()[:200], "announce_en": f.get("announce_en", "").strip()[:200],
                 "low_alert": 5 if low is None else low,
                 "expiry_alert": 2 if exp_alert is None else exp_alert,
+                **till,
                 **{k: f.get(k, "").strip()[:300] for k in ("inv_name", "inv_name_en", "inv_phone", "inv_address", "inv_cr",
                                                            "inv_iban", "inv_footer", "inv_prefix")},
                 "inv_due_days": to_int(f.get("inv_due_days"), 0, 365) or 0,

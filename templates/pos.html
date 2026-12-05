@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>{% include "pos_head.html" %}<title>الكاشير · {{ shop }}</title></head>
+<body>
+<div class="app">
+  <section class="shelf">
+    <header class="top">
+      <img class="logo" src="{{ url_for('static', filename='img/logo.jpg') }}" alt="">
+      <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="ابحث عن منتج" autocomplete="off"></div>
+      <button class="tb" id="customBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>صنف حر</span></button>
+      <button class="tb" id="reportBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>مبيعات اليوم</span></button>
+      <button class="tb icon" id="lockBtn" type="button" aria-label="قفل"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+    </header>
+    <nav class="cats" id="cats">
+      <button class="on" data-cat="">الكل</button>
+      {% for c in cats %}<button data-cat="{{ c.id }}">{{ c.name }}</button>{% endfor %}
+    </nav>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <aside class="till">
+    <header class="till-head">
+      <h2>الفاتورة <span id="count" class="count"></span></h2>
+      <button class="chip" id="custBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="custLabel">زبون</span></button>
+      <button class="chip ghost" id="clearBtn" type="button">مسح</button>
+    </header>
+    <ul class="lines" id="lines"></ul>
+    <div class="empty" id="empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg><p>اضغط على أي منتج عشان ينضاف</p></div>
+    <footer class="sum">
+      <div class="row"><span>المجموع</span><b id="sub">0.000</b></div>
+      <button class="row disc" id="discBtn" type="button"><span>خصم</span><b id="disc">إضافة</b></button>
+      <div class="row total"><span>الإجمالي</span><b id="tot">0.000 <small>د.ك</small></b></div>
+      <div class="pay">
+        <button class="pay-btn cash" data-pay="cash" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>كاش</button>
+        <button class="pay-btn knet" data-pay="knet" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>كي نت</button>
+      </div>
+    </footer>
+  </aside>
+</div>
+
+<dialog id="dlg" class="dlg"><div id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.POS = {{ {'products': products, 'cats': cats}|tojson }};</script>
+<script src="{{ url_for('static', filename='pos.js') }}"></script>
+</body>
+</html>

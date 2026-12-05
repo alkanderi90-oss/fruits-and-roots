@@ -13,6 +13,11 @@
     <option value="open" {{ 'selected' if a.status == 'open' }}>المفتوحة (لم تُسلّم)</option>
     {% for k, v in FUL.items() %}<option value="{{ k }}" {{ 'selected' if a.status == k }}>{{ v }}</option>{% endfor %}
   </select>
+  <select name="ch">
+    <option value="">كل الطلبات</option>
+    <option value="online" {{ 'selected' if a.ch == 'online' }}>أونلاين</option>
+    <option value="pos" {{ 'selected' if a.ch == 'pos' }}>بيع بالمحل</option>
+  </select>
   <select name="pay">
     {% for k, v in PAY.items() %}<option value="{{ k }}" {{ 'selected' if (a.pay or 'paid') == k }}>{{ v }}</option>{% endfor %}
     <option value="all" {{ 'selected' if a.pay == 'all' }}>كل حالات الدفع</option>
@@ -29,6 +34,7 @@
     <header>
       <h3>#{{ o.id }} · {{ o.name }}</h3>
       <span class="pill p-{{ o.payment_status }}">{{ PAY[o.payment_status] }}</span>
+      {% if o.channel == 'pos' %}<span class="pill pos-pill">بيع بالمحل · {{ {'cash': 'كاش', 'knet': 'كي نت', 'link': 'رابط دفع'}.get(o.pos_pay, '') }}</span>{% endif %}
       <span class="muted small">{{ o.kw.strftime('%Y-%m-%d %H:%M') }}</span>
     </header>
     <div class="ord-body">
@@ -45,7 +51,7 @@
         <div class="sum"><span>التوصيل {{ o.delivery|kd }}</span><b>{{ o.total|kd }}</b></div>
       </div>
     </div>
-    {% if o.payment_status == 'paid' and o.fulfilment != 'cancelled' %}
+    {% if o.payment_status == 'paid' and o.fulfilment != 'cancelled' and o.channel != 'pos' %}
     <div class="cr-bar" data-order="{{ o.id }}">
       <span class="cr-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
       {% if o.courier %}

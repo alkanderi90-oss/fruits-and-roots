@@ -70,6 +70,12 @@ PAYMENT_MODE=mock still. Admin password is the ADMIN_PASSWORD env var in Render 
 - Orders keep address pieces in `orders.addr` (JSON); older orders are parsed from the address text.
 - Not yet tried against the real Armada/Mashkor accounts (tests mock their APIs).
 
+## Shop till / POS (pos.py, /pos)
+- iPad web app at /pos (add to home screen from Safari). Unlock with the cashier PIN the owner sets in Dashboard → Settings → «الكاشير» (stored hashed as `pos_pin`; changing it or «اقفل كل أجهزة الكاشير» bumps `pos_rev` and locks every iPad). Session cookie lasts 30 days; Flask secret is made once and kept in settings (`secret`).
+- Sale = an order with channel 'pos', paid, delivered, `pos_pay` cash/knet, `discount`, `cash_given`; prices recalculated on the server; stock taken (quantities may be decimal, e.g. 1.5 kg). Free items use id "custom" (no stock). Build-your-own boxes are not sold at the till.
+- 80mm receipt at /pos/receipt/<id> (AirPrint), WhatsApp receipt if a phone is entered, «مبيعات اليوم» with cash/KNET totals, reprint and same-day cancel (stock goes back).
+- Dashboard orders: filter «بيع بالمحل», purple pill; till sales count in the overview sales.
+
 ## Restaurant supply (b2b.py, /admin/restaurants)
 - Restaurants with their own prices (restaurant_prices), invoices (draft → issued → paid / cancelled), payments (invoice_payments).
 - Issuing takes stock (records what was really taken per line as "taken"); cancelling puts exactly that back. Free-text lines don't touch stock. Quantities can be fractional (kg).

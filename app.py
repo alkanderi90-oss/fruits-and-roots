@@ -2,7 +2,7 @@ import json
 import os
 import re
 import secrets
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import requests
@@ -44,6 +44,9 @@ FULFILMENT_EN = {"new": "Received", "preparing": "Preparing", "out": "Out for de
 # ---------------- database ----------------
 app.teardown_appcontext(storedb.close_db)
 storedb.init_db()
+app.secret_key = storedb.app_secret()
+app.config.update(SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_HTTPONLY=True,
+                  SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER")), PERMANENT_SESSION_LIFETIME=timedelta(days=30))
 
 
 @app.before_request
@@ -496,6 +499,8 @@ import b2b  # noqa: E402  (restaurant supply pages, added to the admin blueprint
 admin.init(notify=notify_order, fulfilment=FULFILMENT)
 app.register_blueprint(admin.bp)
 app.register_blueprint(couriers.hooks)
+import pos  # noqa: E402  (shop till for the iPad)
+app.register_blueprint(pos.bp)
 couriers.init(notify_order)
 app.register_blueprint(b2b.public)
 

@@ -59,7 +59,9 @@ def init_db():
                          ("addr", "TEXT"),
                          # who delivers it: armada / mashkor / agency / driver, their reference, status (JSON), tracking link…
                          ("courier", "TEXT"), ("courier_ref", "TEXT"), ("courier_state", "TEXT"), ("courier_link", "TEXT"),
-                         ("courier_fee", "TEXT"), ("courier_token", "TEXT"), ("courier_driver", "TEXT"), ("courier_at", "TEXT")):
+                         ("courier_fee", "TEXT"), ("courier_token", "TEXT"), ("courier_driver", "TEXT"), ("courier_at", "TEXT"),
+                         # shop till (pos.py): channel 'pos', paid by cash/knet/link, discount, cash handed over
+                         ("channel", "TEXT"), ("pos_pay", "TEXT"), ("discount", "TEXT"), ("cash_given", "TEXT")):
             if col not in cols:
                 c.execute(f"ALTER TABLE orders ADD COLUMN {col} {ddl}")
         # edits on top of the imported catalog; NULL = keep the imported value
@@ -140,6 +142,18 @@ def set_settings(values, c=None):
         c.execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                   (k, json.dumps(v, ensure_ascii=False)))
     bump(c)
+
+
+def app_secret():
+    """Key that signs the till's login cookie; made once and kept in the database (survives deploys)."""
+    import secrets
+    with sqlite3.connect(DB_PATH) as c:
+        r = c.execute("SELECT value FROM settings WHERE key='secret'").fetchone()
+        if r:
+            return json.loads(r[0])
+        v = secrets.token_hex(32)
+        c.execute("INSERT INTO settings (key, value) VALUES ('secret', ?)", (json.dumps(v),))
+        return v
 
 
 def bump(c):
@@ -259,7 +273,8 @@ def take_stock(c, row):
     if row["stock_taken"]:
         return
     for it in json.loads(row["items"]):
-        change_stock(c, it["id"], it.get("variant_id"), -int(it["qty"]), "sale", row["id"])
+        if it["id"] != "custom":
+            change_stock(c, it["id"], it.get("variant_id"), -qround(it["qty"]), "sale", row["id"])
     c.execute("UPDATE orders SET stock_taken=1 WHERE id=?", (row["id"],))
     bump(c)
 
@@ -269,7 +284,8 @@ def return_stock(c, row):
     if not row["stock_taken"]:
         return
     for it in json.loads(row["items"]):
-        change_stock(c, it["id"], it.get("variant_id"), int(it["qty"]), "cancel", row["id"])
+        if it["id"] != "custom":
+            change_stock(c, it["id"], it.get("variant_id"), qround(it["qty"]), "cancel", row["id"])
     c.execute("UPDATE orders SET stock_taken=0 WHERE id=?", (row["id"],))
     bump(c)
 
