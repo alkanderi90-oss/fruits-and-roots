@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+{% block title %}التوصيل{% endblock %}
+{% macro sw(name, on) %}<label class="switch"><input type="checkbox" name="{{ name }}" value="1" {{ 'checked' if on }}><span></span></label>{% endmacro %}
+{% macro secret(kind, field, label, has) %}
+  <label>{{ label }}
+    <input type="password" name="{{ kind }}_{{ field }}" autocomplete="new-password" dir="ltr"
+           placeholder="{{ 'محفوظ ✓ — اتركه فاضي عشان يبقى' if has else 'الصقه هني' }}">
+    {% if has %}<span class="check small"><input type="checkbox" name="{{ kind }}_{{ field }}_clear" value="1"> امسح المفتاح المحفوظ</span>{% endif %}
+  </label>
+{% endmacro %}
+{% block body %}
+<div class="head"><div><h1>التوصيل</h1>
+  <p class="muted">فعّل الطرق اللي تستخدمها، وبعدها من صفحة الطلبات تختار لكل طلب مين يوصّله.</p></div></div>
+{% if msg %}<div class="alert ok">{{ msg }}</div>{% endif %}
+{% if err %}<div class="alert bad">{{ err }}</div>{% endif %}
+
+<form method="post" class="couriers">
+  <div class="grid2 cr-grid">
+  <section class="card cr {{ 'is-on' if c.armada.on }}">
+    <header><span class="cr-logo armada">A</span><div><h2>أرمادا</h2><p class="muted small">ربط مباشر: الطلب يروح لهم وتوصلك حالة المندوب ورابط التتبع.</p></div>{{ sw('armada_on', c.armada.on) }}</header>
+    {{ secret('armada', 'key', 'مفتاح الـ API (من لوحة تاجر أرمادا)', c.armada.key) }}
+    <label>النوع<select name="armada_env">
+      <option value="live" {{ 'selected' if c.armada.env != 'test' }}>حقيقي</option>
+      <option value="test" {{ 'selected' if c.armada.env == 'test' }}>تجربة (staging)</option></select></label>
+    <details class="cr-help"><summary>رابط تحديثات الحالة (webhook)</summary>
+      <p class="small">حطه في لوحة أرمادا ← Settings ← Webhook:</p><code dir="ltr">{{ base }}/hooks/armada</code></details>
+    {% if ready.armada %}<button class="btn ghost sm" name="test" value="armada">جرّب الاتصال</button>{% endif %}
+  </section>
+
+  <section class="card cr {{ 'is-on' if c.mashkor.on }}">
+    <header><span class="cr-logo mashkor">M</span><div><h2>مشكور</h2><p class="muted small">ربط مباشر مثل أرمادا. البيانات تعطيك إياها مشكور لما تطلب الربط (API).</p></div>{{ sw('mashkor_on', c.mashkor.on) }}</header>
+    {{ secret('mashkor', 'token', 'API Token', c.mashkor.token) }}
+    {{ secret('mashkor', 'secret', 'Secret Key', c.mashkor.secret) }}
+    <div class="two">
+      <label>Branch ID<input name="mashkor_branch_id" dir="ltr" value="{{ c.mashkor.branch_id or '' }}" placeholder="xxxxxxxx-xxxx-…"></label>
+      <label>رابط الـ API<input name="mashkor_host" dir="ltr" value="{{ c.mashkor.host or '' }}" placeholder="https://…"></label>
+    </div>
+    <details class="cr-help" {{ 'open' if c.mashkor.on and c.mashkor.hook }}><summary>رابط تحديثات الحالة (webhook)</summary>
+      {% if c.mashkor.hook %}<p class="small">أرسل لمشكور هالرابط والرمز عشان توصلك الحالة أول بأول:</p>
+      <code dir="ltr">{{ base }}/hooks/mashkor</code><code dir="ltr">webhook_token: {{ c.mashkor.hook }}</code>
+      {% else %}<p class="small muted">يطلع بعد أول حفظ.</p>{% endif %}</details>
+    {% if ready.mashkor %}<button class="btn ghost sm" name="test" value="mashkor">جرّب الاتصال</button>{% endif %}
+  </section>
+
+  <section class="card cr {{ 'is-on' if c.agency.on }}">
+    <header><span class="cr-logo agency"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
+      <div><h2>شركة المناديب</h2><p class="muted small">ينرسل لهم الطلب بالواتساب مع رابط يضغطون فيه «استلمت» و«توصّل».</p></div>{{ sw('agency_on', c.agency.on) }}</header>
+    <div class="two">
+      <label>اسم الشركة<input name="agency_name" value="{{ c.agency.name or '' }}" placeholder="مثلاً: مناديب السريع"></label>
+      <label>رقم الواتساب<input name="agency_phone" dir="ltr" inputmode="tel" value="{{ c.agency.phone or '' }}" placeholder="9xxxxxxx"></label>
+    </div>
+  </section>
+
+  <section class="card cr {{ 'is-on' if c.driver.on }}">
+    <header><span class="cr-logo driver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span>
+      <div><h2>سايق المحل</h2><p class="muted small">نفس الشي: الطلب يوصله بالواتساب ويحدّث الحالة من الرابط، والزبون يوصله إشعار.</p></div>{{ sw('driver_on', c.driver.on) }}</header>
+    <div class="two">
+      <label>اسم السايق<input name="driver_name" value="{{ c.driver.name or '' }}"></label>
+      <label>رقم الواتساب<input name="driver_phone" dir="ltr" inputmode="tel" value="{{ c.driver.phone or '' }}" placeholder="9xxxxxxx"></label>
+    </div>
+  </section>
+  </div>
+
+  <section class="card">
+    <h2>الإرسال التلقائي</h2>
+    <p class="muted small">إذا اخترت شركة، كل طلب مدفوع يروح لها على طول بدون ما تضغط شي. إذا صار خطأ يطلع لك تنبيه على الطلب.</p>
+    <div class="seg-radio">
+      <label><input type="radio" name="auto" value="" {{ 'checked' if not auto }}> يدوي (أنا أختار لكل طلب)</label>
+      <label><input type="radio" name="auto" value="armada" {{ 'checked' if auto == 'armada' }}> تلقائي لأرمادا</label>
+      <label><input type="radio" name="auto" value="mashkor" {{ 'checked' if auto == 'mashkor' }}> تلقائي لمشكور</label>
+    </div>
+  </section>
+  <div class="save-bar"><button class="btn">حفظ إعدادات التوصيل</button></div>
+</form>
+<p class="muted small">المفاتيح تنحفظ بالسيرفر بس، وما تطلع مرة ثانية بالصفحة.</p>
+{% endblock %}

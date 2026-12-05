@@ -168,6 +168,23 @@
     toast('تغيرت الحالة: ' + b.textContent + (['preparing', 'out', 'delivered'].includes(b.dataset.status) ? ' · وصل إشعار للزبون' : ''));
   }));
 
+  // ---- delivery: send an order to Armada / Mashkor / the courier company / the shop driver ----
+  $$('.cr-bar').forEach(bar => bar.addEventListener('click', async e => {
+    const b = e.target.closest('[data-cr]');
+    if (!b) return;
+    const act = b.dataset.cr;
+    if (act === 'cancel' && !confirm('تلغي إرسال هالطلب لشركة التوصيل؟')) return;
+    // WhatsApp needs a window opened right on the click (popup blockers), then we point it at the message
+    const win = act === 'send' && ['agency', 'driver'].includes(b.dataset.kind) ? window.open('', '_blank') : null;
+    b.disabled = true;
+    try {
+      const j = await post(`/admin/order/${bar.dataset.order}/courier/${act}`, { kind: b.dataset.kind });
+      if (win && j.wa) win.location = j.wa; else if (win) win.close();
+      toast(j.note || 'تم ✓');
+      setTimeout(() => location.reload(), win ? 1200 : 600);
+    } catch { if (win) win.close(); b.disabled = false; }
+  }));
+
   // ---- settings: delivery times ----
   $('#addSlot')?.addEventListener('click', () => $('#slots').append($('#slotTpl').content.cloneNode(true)));
 

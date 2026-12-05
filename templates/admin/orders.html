@@ -45,6 +45,29 @@
         <div class="sum"><span>التوصيل {{ o.delivery|kd }}</span><b>{{ o.total|kd }}</b></div>
       </div>
     </div>
+    {% if o.payment_status == 'paid' and o.fulfilment != 'cancelled' %}
+    <div class="cr-bar" data-order="{{ o.id }}">
+      <span class="cr-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
+      {% if o.courier %}
+        <b>{{ (cfg[o.courier].name if o.courier in ('agency', 'driver') and cfg[o.courier].name) or KINDS[o.courier] }}</b>
+        {% if o.courier_label %}<span class="pill cr-st">{{ o.courier_label }}</span>{% endif %}
+        {% if o.courier_driver %}<span class="small muted">المندوب: {{ o.courier_driver }}</span>{% endif %}
+        {% if o.courier_ref %}<span class="small muted" dir="ltr">{{ o.courier_ref }}</span>{% endif %}
+        {% if o.courier_fee %}<span class="small muted">رسومهم {{ o.courier_fee }} د.ك</span>{% endif %}
+        <span class="cr-actions">
+          {% if o.courier_link %}<a class="link" target="_blank" rel="noopener" href="{{ o.courier_link }}">تتبّع ↗</a>{% endif %}
+          {% if o.courier in ('armada', 'mashkor') %}<button type="button" class="btn ghost sm" data-cr="refresh">تحديث</button>
+          {% else %}<button type="button" class="btn ghost sm" data-cr="send" data-kind="{{ o.courier }}">أرسل الواتساب مرة ثانية</button>{% endif %}
+          {% if o.fulfilment != 'delivered' %}<button type="button" class="link danger-link" data-cr="cancel">إلغاء الإرسال</button>{% endif %}
+        </span>
+      {% elif o.fulfilment != 'delivered' %}
+        {% if ways %}
+          <span>أرسل التوصيل مع:</span>
+          <span class="cr-ways">{% for k, label in ways %}<button type="button" class="btn ghost sm" data-cr="send" data-kind="{{ k }}">{{ label }}</button>{% endfor %}</span>
+        {% else %}<span class="muted small">ما في طريقة توصيل مفعّلة — <a class="link" href="{{ url_for('admin.delivery_settings') }}">فعّلها من صفحة التوصيل</a></span>{% endif %}
+      {% endif %}
+    </div>
+    {% endif %}
     <footer>
       <div class="steps" data-order="{{ o.id }}">
         {% for k, v in FUL.items() %}<button type="button" data-status="{{ k }}" class="{{ 'on' if o.fulfilment == k }} st-{{ k }}">{{ v }}</button>{% endfor %}

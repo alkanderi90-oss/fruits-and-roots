@@ -18,6 +18,7 @@ from urllib.parse import urlparse
 from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 
 import catalog
+import couriers
 import storedb
 from storedb import KW, db
 
@@ -246,9 +247,11 @@ def order_query():
 def orders():
     q, args = order_query()
     rows = db().execute(q + " ORDER BY id DESC LIMIT 300", args).fetchall()
-    orders = [{**dict(r), "items_list": json.loads(r["items"]), "kw": kw_time(r["created_at"])} for r in rows]
+    orders = [{**dict(r), "items_list": json.loads(r["items"]), "kw": kw_time(r["created_at"]),
+               "courier_label": couriers.label(r) if r["courier"] else ""} for r in rows]
     total = sum((Decimal(o["total"]) for o in orders if o["payment_status"] == "paid" and o["fulfilment"] != "cancelled"), Decimal("0"))
-    return render_template("admin/orders.html", tab="orders", orders=orders, total=total, a=request.args)
+    return render_template("admin/orders.html", tab="orders", orders=orders, total=total, a=request.args,
+                           ways=couriers.options(), KINDS=couriers.KINDS, cfg=couriers.config())
 
 
 @bp.post("/order/<int:oid>/status")
@@ -270,6 +273,80 @@ def order_status(oid):
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(ok=True)
     return redirect(request.referrer or url_for("admin.orders"))
+
+
+# ---------------- delivery (Armada, Mashkor, outside couriers, shop driver) ----------------
+def _base_url():
+    return (os.environ.get("BASE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or request.host_url).rstrip("/")
+
+
+@bp.post("/order/<int:oid>/courier/<action>")
+def order_courier(oid, action):
+    c = db()
+    row = c.execute("SELECT * FROM orders WHERE id=?", (oid,)).fetchone()
+    if not row:
+        abort(404)
+    data = request.get_json(silent=True) or {}
+    try:
+        if action == "send":
+            kind = data.get("kind")
+            if kind not in couriers.KINDS:
+                abort(400)
+            out = couriers.send(c, row, kind, _base_url())
+        elif action == "refresh" and row["courier"] in couriers.API_KINDS:
+            couriers.refresh(c, row)
+            out = {"note": "تحدّثت الحالة"}
+        elif action == "cancel" and row["courier"]:
+            couriers.cancel(c, row)
+            out = {"note": "انلغى الإرسال"}
+        else:
+            abort(400)
+    except couriers.CourierError as e:
+        return jsonify(ok=False, error=str(e)), 400
+    return jsonify(ok=True, **out)
+
+
+SECRET_FIELDS = {"armada": ("key",), "mashkor": ("token", "secret")}
+
+
+@bp.route("/delivery", methods=["GET", "POST"])
+def delivery_settings():
+    cfg = couriers.config()
+    msg = err = None
+    if request.method == "POST":
+        f = request.form
+        if f.get("test") in couriers.API_KINDS:
+            try:
+                msg = couriers.test(f["test"])
+            except couriers.CourierError as e:
+                err = str(e)
+        else:
+            new = {"auto": f.get("auto") if f.get("auto") in couriers.API_KINDS else ""}
+            fields = {"armada": ("env",), "mashkor": ("branch_id", "host"), "agency": ("name", "phone"), "driver": ("name", "phone")}
+            for kind in couriers.KINDS:
+                old, x = cfg.get(kind) or {}, {"on": f.get(f"{kind}_on") == "1"}
+                for k in fields[kind]:
+                    x[k] = (f.get(f"{kind}_{k}") or "").strip()[:200]
+                for k in SECRET_FIELDS.get(kind, ()):  # empty box = keep the saved key
+                    v = (f.get(f"{kind}_{k}") or "").strip()
+                    x[k] = v[:500] if v else old.get(k, "")
+                    if f.get(f"{kind}_{k}_clear") == "1":
+                        x[k] = ""
+                if kind in ("agency", "driver"):
+                    x["phone"] = re.sub(r"\D", "", x["phone"])[-8:]
+                if kind == "mashkor" and x["host"] and not x["host"].startswith("https://"):
+                    err = "رابط مشكور لازم يبدأ بـ https://"
+                if kind in couriers.API_KINDS:
+                    x["hook"] = old.get("hook") or secrets.token_urlsafe(18)  # proves status updates really come from them
+                new[kind] = x
+            if new["auto"] and not couriers.ready(new, new["auto"]):
+                err = "الإرسال التلقائي يحتاج الشركة تكون مفعّلة وكل بياناتها معبّاة"
+            if not err:
+                storedb.set_settings({"couriers": new})
+                cfg, msg = couriers.config(), "انحفظت إعدادات التوصيل ✓"
+    view = {k: {**v, **{s: bool(v.get(s)) for s in SECRET_FIELDS.get(k, ())}} for k, v in cfg.items() if isinstance(v, dict)}
+    return render_template("admin/delivery.html", tab="delivery", c=view, auto=cfg.get("auto", ""), msg=msg, err=err,
+                           base=_base_url(), ready={k: couriers.ready(cfg, k) for k in couriers.KINDS}, KINDS=couriers.KINDS)
 
 
 @bp.post("/order/<int:oid>/note")

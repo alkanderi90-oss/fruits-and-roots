@@ -54,7 +54,12 @@ def init_db():
             fulfilment TEXT NOT NULL DEFAULT 'new')""")
         cols = {r[1] for r in c.execute("PRAGMA table_info(orders)")}
         for col, ddl in (("push_token", "TEXT"), ("lang", "TEXT NOT NULL DEFAULT 'ar'"), ("pay_method", "INTEGER"),
-                         ("stock_taken", "INTEGER NOT NULL DEFAULT 0"), ("paid_at", "TEXT"), ("staff_note", "TEXT")):
+                         ("stock_taken", "INTEGER NOT NULL DEFAULT 0"), ("paid_at", "TEXT"), ("staff_note", "TEXT"),
+                         # address pieces as JSON (block, street, avenue, house) for delivery companies
+                         ("addr", "TEXT"),
+                         # who delivers it: armada / mashkor / agency / driver, their reference, status (JSON), tracking link…
+                         ("courier", "TEXT"), ("courier_ref", "TEXT"), ("courier_state", "TEXT"), ("courier_link", "TEXT"),
+                         ("courier_fee", "TEXT"), ("courier_token", "TEXT"), ("courier_driver", "TEXT"), ("courier_at", "TEXT")):
             if col not in cols:
                 c.execute(f"ALTER TABLE orders ADD COLUMN {col} {ddl}")
         # edits on top of the imported catalog; NULL = keep the imported value
@@ -115,7 +120,7 @@ def init_db():
 
 # ---------------- settings ----------------
 SETTING_KEYS = ("fee", "free_over", "min_order", "area_fees", "slots", "store_open", "closed_msg", "closed_msg_en",
-                "announce", "announce_en", "low_alert", "expiry_alert")
+                "announce", "announce_en", "low_alert", "expiry_alert", "couriers")
 
 
 def get_settings(c=None):

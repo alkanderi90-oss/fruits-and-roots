@@ -17,6 +17,7 @@ import i18n  # noqa: E402
 import storedb  # noqa: E402
 from storedb import db  # noqa: E402
 import payments  # noqa: E402
+import couriers  # noqa: E402
 
 app = Flask(__name__)
 # Behind a hosting proxy (Render): trust its X-Forwarded-* headers so links use https and the real host
@@ -392,6 +393,7 @@ def checkout():
         "public_id": secrets.token_urlsafe(10),
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "name": name, "phone": phone, "area": area, "address": address,
+        "addr": json.dumps({"block": block, "street": street, "avenue": avenue, "house": house}, ensure_ascii=False),
         "slot": slot, "notes": notes, "items": json.dumps(items, ensure_ascii=False),
         "subtotal": str(subtotal), "delivery": str(delivery), "total": str(total), "lang": lang,
         "pay_method": method,
@@ -428,6 +430,7 @@ def payment_callback():
     if row["payment_status"] != "paid":
         if st["paid"] and st["amount"] == Decimal(row["total"]):
             storedb.mark_paid(c, row, st["invoice_id"])
+            couriers.auto_send(c, row["id"], base_url())
         elif not st["paid"]:
             c.execute("UPDATE orders SET payment_status='failed', invoice_id=? WHERE id=?", (st["invoice_id"], row["id"]))
         else:
@@ -450,6 +453,7 @@ def mock_pay(public_id):
         if row["payment_status"] == "pending":
             if ok:
                 storedb.mark_paid(c, row, "MOCK-" + str(row["id"]))
+                couriers.auto_send(c, row["id"], base_url())
             else:
                 c.execute("UPDATE orders SET payment_status='failed', invoice_id=? WHERE id=?", ("MOCK-" + str(row["id"]), row["id"]))
                 c.commit()
@@ -491,6 +495,8 @@ import b2b  # noqa: E402  (restaurant supply pages, added to the admin blueprint
 
 admin.init(notify=notify_order, fulfilment=FULFILMENT)
 app.register_blueprint(admin.bp)
+app.register_blueprint(couriers.hooks)
+couriers.init(notify_order)
 app.register_blueprint(b2b.public)
 
 

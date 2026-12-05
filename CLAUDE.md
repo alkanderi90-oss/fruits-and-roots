@@ -61,6 +61,15 @@ PAYMENT_MODE=mock still. Admin password is the ADMIN_PASSWORD env var in Render 
 - Night/day mode: button in the sidebar, saved in localStorage `adminTheme` (default = device setting). Dark colors are the `html[data-theme=dark]` block at the end of admin.css; invoices stay white paper.
 - New products' photos go to MEDIA_DIR (next to the database). On Render free plan the disk is wiped on each deploy/restart — orders, edits and photos need a paid plan with a disk (set DB_PATH and MEDIA_DIR onto it).
 
+## Delivery (couriers.py, /admin/delivery)
+- Four ways, each switched on in Dashboard → التوصيل (setting `couriers`; keys stay on the server, never shown back):
+  Armada (API v0, `Authorization: Key`, staging/live), Mashkor (Order Integration API; token + secret + branch_id + API host from Mashkor — host not public),
+  outside courier company and shop driver (WhatsApp message + public link /courier/<token> where they press «استلمت» / «تم التوصيل»).
+- Orders page: per paid order «أرسل التوصيل مع…» buttons; shows courier status, driver, tracking link, refresh/cancel. Optional auto-send of every paid order to Armada or Mashkor (failure → staff note).
+- Status webhooks: /hooks/armada (Authorization = our order-webhook-key), /hooks/mashkor (webhook_token); courier status moves our order to out/delivered and pushes to the app.
+- Orders keep address pieces in `orders.addr` (JSON); older orders are parsed from the address text.
+- Not yet tried against the real Armada/Mashkor accounts (tests mock their APIs).
+
 ## Restaurant supply (b2b.py, /admin/restaurants)
 - Restaurants with their own prices (restaurant_prices), invoices (draft → issued → paid / cancelled), payments (invoice_payments).
 - Issuing takes stock (records what was really taken per line as "taken"); cancelling puts exactly that back. Free-text lines don't touch stock. Quantities can be fractional (kg).
