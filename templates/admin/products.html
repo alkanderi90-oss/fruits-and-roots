@@ -23,7 +23,7 @@
   {% for p in items %}
   {% set low = p.stock is not none and p.stock <= threshold %}
   <tr data-id="{{ p.id }}" data-cat="{{ p.cats|join(' ') }}" data-name="{{ p.name }} {{ p.name_en }}"
-      data-out="{{ 0 if p.in_stock else 1 }}" data-low="{{ 1 if low else 0 }}" data-tracked="{{ 0 if p.stock is none else 1 }}" data-hidden="{{ 1 if p.hidden else 0 }}"
+      data-out="{{ 0 if p.in_stock else 1 }}" data-low="{{ 1 if low else 0 }}" data-tracked="{{ 0 if p.stock is none else 1 }}" data-hidden="{{ 1 if p.hidden else 0 }}" data-shelf="{{ p.edit.shelf_days or '' }}"
       class="{{ 'is-hidden' if p.hidden }}">
     <td><img class="thumb" src="{{ p.img }}" alt="" loading="lazy"></td>
     <td><a href="{{ url_for('admin.product_page', pid=p.id) }}" class="pname">{{ p.name }}</a>
@@ -61,7 +61,10 @@
       <label>المنشأ<input name="origin" maxlength="60" placeholder="مثلاً: الكويت"></label>
       <label>المنشأ بالإنجليزي<input name="origin_en" maxlength="60" dir="ltr" placeholder="Kuwait"></label>
     </div>
-    <label>الكمية بالمخزون <small class="muted">(اتركه فاضي إذا ما تبي تعدّ)</small><input name="stock" type="number" min="0" step="1"></label>
+    <div class="two">
+      <label>الكمية بالمخزون <small class="muted">(فاضي = بدون عدّ)</small><input name="stock" type="number" min="0" step="any"></label>
+      <label>تصلح كم يوم؟ <small class="muted">(من يوم الوصول)</small><input name="shelf_days" type="number" min="1" max="365" placeholder="مثلاً 5"></label>
+    </div>
     <label>الصورة<input name="photo" type="file" accept="image/*" required></label>
     <p class="muted small">الصورة تترتب بروحها: تنقص الفراغات وتتوسّط على خلفية بيضا مثل باقي المنتجات.</p>
     <div class="dlg-actions"><button class="btn">حفظ المنتج</button><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">إلغاء</button></div>

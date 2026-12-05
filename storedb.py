@@ -63,6 +63,12 @@ def init_db():
             name TEXT, name_en TEXT, cat TEXT, low_alert INTEGER, updated_at TEXT)""")
         if "rules" not in {r[1] for r in c.execute("PRAGMA table_info(product_edits)")}:
             c.execute("ALTER TABLE product_edits ADD COLUMN rules TEXT")  # box rules as JSON (min, max, min_total…)
+        if "shelf_days" not in {r[1] for r in c.execute("PRAGMA table_info(product_edits)")}:
+            c.execute("ALTER TABLE product_edits ADD COLUMN shelf_days INTEGER")  # how many days a delivery stays good
+        # deliveries (what arrived when, and until when it is good); what is left of each is worked out first-in-first-out
+        c.execute("""CREATE TABLE IF NOT EXISTS stock_batches (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, product_id TEXT NOT NULL, variant_id TEXT,
+            qty REAL NOT NULL, arrived TEXT NOT NULL, expires TEXT, closed INTEGER NOT NULL DEFAULT 0)""")
         c.execute("""CREATE TABLE IF NOT EXISTS variant_edits (
             product_id TEXT, variant_id TEXT, price TEXT, available INTEGER, stock INTEGER,
             PRIMARY KEY (product_id, variant_id))""")
@@ -109,7 +115,7 @@ def init_db():
 
 # ---------------- settings ----------------
 SETTING_KEYS = ("fee", "free_over", "min_order", "area_fees", "slots", "store_open", "closed_msg", "closed_msg_en",
-                "announce", "announce_en", "low_alert")
+                "announce", "announce_en", "low_alert", "expiry_alert")
 
 
 def get_settings(c=None):
@@ -207,6 +213,34 @@ def change_stock(c, pid, vid, delta, reason, order_id=None, invoice_id=None):
     new = qround(max(0, cur + delta))
     set_stock(c, pid, vid, new, reason, order_id, invoice_id)
     return new
+
+
+def add_batch(c, pid, vid, qty, arrived, shelf_days):
+    """Log a delivery: arrived is a date; shelf_days None = no expiry date known."""
+    expires = (arrived + timedelta(days=shelf_days)).isoformat() if shelf_days else None
+    c.execute("INSERT INTO stock_batches (created_at, product_id, variant_id, qty, arrived, expires) VALUES (?,?,?,?,?,?)",
+              (now_iso(), pid, vid or None, qty, arrived.isoformat(), expires))
+
+
+def live_batches(c, pid=None):
+    """Deliveries still on the shelf with how much of each is left. First in, first out: the current stock
+    belongs to the newest deliveries; older ones were sold (or thrown away) first."""
+    q, args = "SELECT * FROM stock_batches WHERE closed=0", []
+    if pid:
+        q += " AND product_id=?"
+        args.append(pid)
+    groups = {}
+    for b in c.execute(q + " ORDER BY arrived DESC, id DESC", args):
+        groups.setdefault((b["product_id"], b["variant_id"]), []).append(dict(b))
+    out = []
+    for (p, v), bs in groups.items():
+        left = _stock_target(c, p, v) or 0
+        for b in bs:
+            take = min(b["qty"], left)
+            left -= take
+            if take > 0:
+                out.append({**b, "left": qround(take)})
+    return out
 
 
 def available_qty(p, variant):

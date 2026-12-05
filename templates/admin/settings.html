@@ -76,7 +76,10 @@
   </section>
   <section class="card">
     <h2>المخزون</h2>
+    <div class="two">
     <label>نبهني إذا المخزون وصل أو نزل عن<input class="qty" type="number" min="0" name="low_alert" value="{{ s.get('low_alert', 5) }}"></label>
+    <label>نبهني قبل انتهاء الصلاحية بـ (أيام)<input class="qty" type="number" min="0" max="60" name="expiry_alert" value="{{ s.get('expiry_alert', 2) }}"></label>
+    </div>
   </section>
   <script>
     document.querySelectorAll('.af-all input').forEach(i => i.addEventListener('input', () => {

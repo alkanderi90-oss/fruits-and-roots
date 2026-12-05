@@ -35,7 +35,7 @@
 </section>
 
 {% if not p.variants and not p.options %}
-<section class="card stock-card" data-id="{{ p.id }}">
+<section class="card stock-card" data-id="{{ p.id }}" data-name="{{ p.name }}" data-shelf="{{ edit.shelf_days or '' }}">
   <h2>المخزون</h2>
   {% if p.stock is none %}
     <p class="muted">العدّ مو مفعّل: المنتج ينباع بدون حد.</p>
@@ -53,6 +53,13 @@
   {% endif %}
 </section>
 {% endif %}
+{% if not p.options %}
+<section class="card flush exp-card" style="grid-column:1/-1">
+  <div class="exp-head"><h2>الدفعات والصلاحية</h2>
+    <span class="muted small">يصلح عادةً: <b>{{ edit.shelf_days ~ ' يوم' if edit.shelf_days else 'ما انحدد' }}</b></span></div>
+  {% set one = True %}{% include "admin/_batches.html" %}
+</section>
+{% endif %}
 </div>
 
 {% if variants %}
@@ -60,7 +67,7 @@
   <h2>الأحجام</h2>
   <table class="tbl"><thead><tr><th>الحجم</th><th>السعر</th><th>متوفر</th><th>المخزون</th></tr></thead><tbody>
   {% for v in variants %}
-  <tr data-variant="{{ v.id }}" data-pid="{{ p.id }}">
+  <tr data-variant="{{ v.id }}" data-pid="{{ p.id }}" data-name="{{ p.name }} – {{ v.label }}" data-shelf="{{ edit.shelf_days or '' }}">
     <td>{{ v.label }} <span class="muted small">{{ v.label_en }}</span></td>
     <td><input class="money" type="number" step="0.005" min="0" value="{{ '%.3f'|format(v.price) }}" data-vsave="price"></td>
     <td><label class="switch"><input type="checkbox" data-vsave="available" {{ 'checked' if v.avail }}><span></span></label></td>

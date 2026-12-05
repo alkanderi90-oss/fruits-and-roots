@@ -10,7 +10,7 @@ import os
 import re
 import secrets
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 from urllib.parse import urlparse
@@ -84,6 +84,35 @@ def to_qty(v, lo=0, hi=1_000_000):
     except (TypeError, ValueError):
         return None
     return storedb.qround(x) if lo <= x <= hi and x == x else None
+
+
+def kw_today():
+    return datetime.now(KW).date()
+
+
+def to_date(v):
+    try:
+        return date.fromisoformat(str(v).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def expiry_rows(pid=None):
+    """Deliveries still on the shelf with their age and days left, soonest to go bad first."""
+    today, alert = kw_today(), storedb.get_settings().get("expiry_alert", 2)
+    out = []
+    for b in storedb.live_batches(db(), pid):
+        arrived = date.fromisoformat(b["arrived"])
+        exp = date.fromisoformat(b["expires"]) if b["expires"] else None
+        age = (today - arrived).days
+        left = (exp - today).days if exp else None
+        life = (exp - arrived).days if exp else None
+        state = "none" if exp is None else "gone" if left < 0 else "today" if left == 0 else "soon" if left <= alert else "fresh"
+        out.append({**b, "label": product_label(b["product_id"], b["variant_id"]), "img": (catalog.PRODUCTS.get(b["product_id"]) or {}).get("img"),
+                    "arrived_d": arrived, "expires_d": exp, "age": age, "days_left": left, "state": state,
+                    "used": 100 if exp is None or life <= 0 else max(0, min(100, round(age / life * 100)))})
+    order = {"gone": 0, "today": 1, "soon": 2, "fresh": 3, "none": 4}
+    return sorted(out, key=lambda r: (order[r["state"]], r["days_left"] if r["days_left"] is not None else 0, r["label"]))
 
 
 def sold_orders(since=None, until=None):
@@ -168,6 +197,7 @@ def home():
         chart=chart, chart_max=max([v for _, v in chart] + [Decimal("1")]),
         top=top, top_qty=qty, areas=areas.most_common(8), slots=slots.most_common(),
         todo=todo, low=low_stock(threshold)[:12], threshold=threshold,
+        expiring=[b for b in expiry_rows() if b["state"] in ("gone", "today", "soon")],
         pending_pay=db().execute("SELECT COUNT(*) FROM orders WHERE payment_status='pending'").fetchone()[0],
         rest=rest,
     )
@@ -362,12 +392,36 @@ def product_stock(pid):
         if not d:
             return jsonify(ok=False, error="رقم غير صحيح"), 400
         reason = data.get("reason") if data.get("reason") in ("add", "waste", "set") else "add"
+        if reason == "add" and d > 0:  # a delivery: remember when it came and how long it stays good
+            arrived = to_date(data.get("arrived")) or kw_today()
+            if arrived > kw_today():
+                return jsonify(ok=False, error="تاريخ الوصول ما يصير بالمستقبل"), 400
+            shelf = to_int(data.get("shelf_days"), 1, 365) if str(data.get("shelf_days") or "").strip() else None
+            if shelf:
+                c.execute("INSERT OR IGNORE INTO product_edits (id) VALUES (?)", (pid,))
+                c.execute("UPDATE product_edits SET shelf_days=? WHERE id=?", (shelf, pid))
+            storedb.add_batch(c, pid, vid, d, arrived, shelf)
         new = storedb.change_stock(c, pid, vid, d, reason)
         if new is None:  # not tracked yet: start counting from this number
             new = max(0, d)
             storedb.set_stock(c, pid, vid, new, reason)
     storedb.bump(c)
     return jsonify(ok=True, stock=new)
+
+
+@bp.post("/api/batch/<int:bid>/waste")
+def batch_waste(bid):
+    """Throw away what is left of one delivery (it went bad) and stop following it."""
+    c = db()
+    b = c.execute("SELECT * FROM stock_batches WHERE id=?", (bid,)).fetchone()
+    if not b:
+        abort(404)
+    left = next((x["left"] for x in storedb.live_batches(c, b["product_id"]) if x["id"] == bid), 0)
+    if left:
+        storedb.change_stock(c, b["product_id"], b["variant_id"], -left, "waste")
+    c.execute("UPDATE stock_batches SET closed=1 WHERE id=?", (bid,))
+    storedb.bump(c)
+    return jsonify(ok=True, removed=left)
 
 
 @bp.post("/api/variant/<pid>/<vid>")
@@ -439,7 +493,7 @@ def product_page(pid):
                  else bool(vedits[v["id"]]["available"])} for v in p["variants"]]
     return render_template("admin/product.html", tab="products", p=p, base=base, choices=choices, edit=edit, avail=avail, variants=variants,
                            moves=[{**dict(m), "kw": kw_time(m["created_at"]), "label": product_label(pid, m["variant_id"])} for m in moves],
-                           reasons=CHANNEL_NAMES)
+                           reasons=CHANNEL_NAMES, batches=expiry_rows(pid))
 
 
 @bp.post("/products/new")
@@ -472,8 +526,13 @@ def new_product():
                (request.form.get("origin") or "").strip()[:60], (request.form.get("origin_en") or "").strip()[:60],
                f"/media/{fname}?v={secrets.token_hex(3)}", storedb.now_iso()))
     n = to_qty(request.form.get("stock"))
+    shelf = to_int(request.form.get("shelf_days"), 1, 365)
+    if shelf:
+        c.execute("INSERT INTO product_edits (id, shelf_days, updated_at) VALUES (?, ?, ?)", (pid, shelf, storedb.now_iso()))
     if n is not None and request.form.get("stock", "").strip():
         storedb.set_stock(c, pid, None, n, "add")
+        if n > 0:
+            storedb.add_batch(c, pid, None, n, kw_today(), shelf)
     storedb.bump(c)
     return redirect(url_for("admin.product_page", pid=pid))
 
@@ -501,7 +560,8 @@ def stock_log():
     return render_template("admin/stock.html", tab="stock", reasons=CHANNEL_NAMES,
                            moves=[{**dict(m), "kw": kw_time(m["created_at"]), "label": product_label(m["product_id"], m["variant_id"])}
                                   for m in moves],
-                           low=low_stock(storedb.get_settings().get("low_alert", 5)))
+                           low=low_stock(storedb.get_settings().get("low_alert", 5)), batches=expiry_rows(),
+                           alert=storedb.get_settings().get("expiry_alert", 2))
 
 
 # ---------------- customers ----------------
@@ -548,6 +608,7 @@ def settings():
             if r:
                 area_fees[a] = r
         low = to_int(f.get("low_alert"), 0, 10000)
+        exp_alert = to_int(f.get("expiry_alert"), 0, 60)
         if not errors:
             storedb.set_settings({
                 "fee": str(fee), "free_over": str(free_over), "min_order": str(min_order), "slots": slots,
@@ -556,6 +617,7 @@ def settings():
                 "closed_msg": f.get("closed_msg", "").strip()[:200], "closed_msg_en": f.get("closed_msg_en", "").strip()[:200],
                 "announce": f.get("announce", "").strip()[:200], "announce_en": f.get("announce_en", "").strip()[:200],
                 "low_alert": 5 if low is None else low,
+                "expiry_alert": 2 if exp_alert is None else exp_alert,
                 **{k: f.get(k, "").strip()[:300] for k in ("inv_name", "inv_name_en", "inv_phone", "inv_address", "inv_cr",
                                                            "inv_iban", "inv_footer", "inv_prefix")},
                 "inv_due_days": to_int(f.get("inv_due_days"), 0, 365) or 0,

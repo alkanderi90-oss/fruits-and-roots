@@ -22,6 +22,14 @@
   <span>{% if rest.owed > 0 %}مستحق على المطاعم: <b class="owed">{{ rest.owed|kd }}</b>{% else %}ما في مبالغ مستحقة ✓{% endif %}</span>
 </a>
 
+{% if expiring %}
+<a class="card exp-alert" href="{{ url_for('admin.stock_log') }}">
+  <span class="exp-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>
+  <span><b>{{ expiring|length }} دفعة قربت تخرب أو خربت</b>
+    <span class="muted small">{% for b in expiring[:4] %}{{ b.label }} ({% if b.state == 'gone' %}انتهت{% elif b.state == 'today' %}اليوم{% elif b.days_left == 1 %}بكرة{% else %}باقي {{ b.days_left }} يوم{% endif %}){{ '، ' if not loop.last }}{% endfor %}{% if expiring|length > 4 %} …{% endif %}</span></span>
+  <span class="link">شوفها ←</span>
+</a>
+{% endif %}
 <div class="grid2">
   <section class="card">
     <h2>المبيعات اليومية</h2>

@@ -1,0 +1,15 @@
+{# deliveries still on the shelf: how long ago they arrived and how long they stay good. one=True on a product page #}
+{% macro days(n) %}{{ 'يوم' if n == 1 else 'يومين' if n == 2 else (n ~ ' أيام') if n <= 10 else (n ~ ' يوم') }}{% endmacro %}
+<table class="tbl exp-tbl"><thead><tr>{% if not one %}<th>المنتج</th>{% endif %}<th class="num">الباقي</th><th>وصل</th><th>الصلاحية</th><th></th></tr></thead><tbody>
+{% for b in batches %}<tr class="exp-row {{ b.state }}">
+  {% if not one %}<td><a class="exp-name" href="{{ url_for('admin.product_page', pid=b.product_id) }}">{% if b.img %}<img class="thumb" src="{{ b.img }}" alt="" loading="lazy">{% endif %}<span>{{ b.label }}</span></a></td>{% endif %}
+  <td class="num"><b>{{ b.left|qty }}</b>{% if b.left != b.qty %} <span class="muted small">من {{ b.qty|qty }}</span>{% endif %}</td>
+  <td class="nowrap"><b>{{ 'اليوم' if b.age == 0 else 'أمس' if b.age == 1 else 'قبل ' ~ days(b.age) }}</b><div class="muted small" dir="ltr">{{ b.arrived_d.strftime('%d/%m') }}</div></td>
+  <td class="exp-cell">{% if b.state == 'none' %}<span class="pill grey">ما انحددت الصلاحية</span>
+    {% else %}<span class="pill exp {{ b.state }}">{% if b.state == 'gone' %}انتهت من {{ days(-b.days_left) }}{% elif b.state == 'today' %}تنتهي اليوم{% elif b.days_left == 1 %}تنتهي بكرة{% else %}باقي {{ days(b.days_left) }}{% endif %}</span>
+    <div class="life" title="مضى {{ b.used }}٪ من عمرها"><i style="width:{{ b.used }}%"></i></div>
+    <div class="muted small">لين <span dir="ltr">{{ b.expires_d.strftime('%d/%m') }}</span></div>{% endif %}</td>
+  <td><button class="btn ghost sm" type="button" data-waste="{{ b.id }}" data-left="{{ b.left|qty }}" data-name="{{ b.label }}">تالف</button></td>
+</tr>
+{% else %}<tr><td colspan="5" class="muted">ما في بضاعة مسجّل وصولها. لما تضيف كمية (زر ＋) اكتب تاريخ الوصول وكم يوم تصلح، وتطلع هني.</td></tr>{% endfor %}
+</tbody></table>

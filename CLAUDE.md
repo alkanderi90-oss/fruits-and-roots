@@ -57,6 +57,8 @@ PAYMENT_MODE=mock still. Admin password is the ADMIN_PASSWORD env var in Render 
 - Code: admin.py (routes), storedb.py (database, stock, settings), templates/admin/, static/admin.css + admin.js. Login = ADMIN_PASSWORD (basic auth).
 - Dashboard edits live in the database (product_edits, variant_edits, choice_edits, custom_products, settings, stock_moves), applied over data/products.json by catalog.apply_edits(); a `rev` counter in settings makes every gunicorn worker reload after a change.
 - Stock: NULL = not counted. Paid order removes stock once (orders.stock_taken); cancelling a paid order puts it back.
+- Shelf life: adding stock opens a «وصلت بضاعة» dialog (qty, arrival date, days it stays good → product_edits.shelf_days). Each delivery is a row in stock_batches; what is left of each is worked out first-in-first-out from the current stock (storedb.live_batches). Stock page lists them with days since arrival / days left; «تالف» writes off what is left of one delivery. Alert days = setting expiry_alert (default 2).
+- Night/day mode: button in the sidebar, saved in localStorage `adminTheme` (default = device setting). Dark colors are the `html[data-theme=dark]` block at the end of admin.css; invoices stay white paper.
 - New products' photos go to MEDIA_DIR (next to the database). On Render free plan the disk is wiped on each deploy/restart — orders, edits and photos need a paid plan with a disk (set DB_PATH and MEDIA_DIR onto it).
 
 ## Restaurant supply (b2b.py, /admin/restaurants)

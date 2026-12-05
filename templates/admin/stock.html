@@ -2,6 +2,13 @@
 {% block title %}المخزون{% endblock %}
 {% block body %}
 <div class="head"><div><h1>المخزون</h1><p class="muted">تفعّل عدّ المخزون من صفحة المنتجات (اكتب الكمية جنب المنتج).</p></div></div>
+<section class="card flush exp-card">
+  <div class="exp-head"><h2>الصلاحية <small class="muted">(البضاعة الموجودة ومتى توصل ومتى تخرب)</small></h2>
+    {% set bad = batches|selectattr('state', 'in', ['gone', 'today', 'soon'])|list %}
+    {% if bad %}<span class="pill exp soon">{{ bad|length }} تحتاج تتصرف فيها</span>{% endif %}</div>
+  {% set one = False %}{% include "admin/_batches.html" %}
+  <p class="muted small exp-note">التنبيه يطلع إذا باقي {{ alert }} يوم أو أقل (تغيّره من الإعدادات). الكمية الباقية من كل دفعة تنحسب على أساس إن الأقدم ينباع أول.</p>
+</section>
 <div class="grid2">
   <section class="card">
     <h2>يحتاج تعبئة</h2>

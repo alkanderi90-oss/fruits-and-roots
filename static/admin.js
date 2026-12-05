@@ -28,15 +28,63 @@
     try { await post(`/admin/api/product/${id}`, { track: on, stock: el.value }); flash(el); toast(on ? 'المخزون صار ' + el.value : 'وقف عدّ المخزون'); }
     catch {}
   }));
-  const askAdd = async (url, input, extra = {}) => {
-    const n = prompt('كم الكمية اللي وصلت؟');
-    if (!n || !/^\d+(\.\d+)?$/.test(n.trim()) || +n === 0) return;
-    try { const j = await post(url, { delta: +n, reason: 'add', ...extra }); input.value = j.stock; flash(input); toast(`انضاف ${n} · المخزون ${j.stock}`); }
-    catch {}
+  // ---- a delivery arrived: quantity, arrival date, how many days it stays good ----
+  const dlg = $('#addDlg');
+  const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const dm = d => `${d.toLocaleDateString('ar-KW', { weekday: 'long' })} \u2066${d.getDate()}/${d.getMonth() + 1}\u2069`;
+  const preview = () => {
+    const f = $('#addForm'), days = parseInt(f.shelf.value, 10), a = f.arrived.value;
+    const out = $('#addExp');
+    if (!(days > 0) || !a) { out.textContent = 'إذا كتبت كم يوم تصلح، ننبهك قبل لا تخرب.'; out.className = 'small exp-preview muted'; return; }
+    const exp = new Date(a + 'T12:00'); exp.setDate(exp.getDate() + days);
+    const left = Math.round((exp - new Date(today() + 'T12:00')) / 864e5);
+    out.textContent = `تنتهي ${dm(exp)} · ${left < 0 ? 'منتهية من ' + -left + ' يوم' : left === 0 ? 'اليوم' : 'باقي ' + left + ' يوم'}`;
+    out.className = 'small exp-preview ' + (left <= 0 ? 'bad' : left <= 2 ? 'warn' : 'ok');
   };
+  if (dlg) {
+    const f = $('#addForm');
+    [f.shelf, f.arrived].forEach(i => i.addEventListener('input', preview));
+    $('[data-close]', dlg).addEventListener('click', () => dlg.close());
+  }
+  const askAdd = (url, holder, input, extra = {}, qty = '') => new Promise(done => {
+    const f = $('#addForm');
+    $('#addName').textContent = holder.dataset.name || '';
+    f.qty.value = qty; f.arrived.value = today(); f.arrived.max = today(); f.shelf.value = holder.dataset.shelf || '';
+    preview(); dlg.showModal(); f.qty.focus();
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const n = parseFloat(f.qty.value);
+      if (!(n > 0)) return toast('اكتب الكمية', true);
+      try {
+        const j = await post(url, { delta: n, reason: 'add', arrived: f.arrived.value, shelf_days: f.shelf.value, ...extra });
+        dlg.close();
+        const pid = holder.dataset.id || holder.dataset.pid;  // a product's sizes share its shelf life
+        if (f.shelf.value) $$('[data-shelf]').forEach(x => { if ((x.dataset.id || x.dataset.pid) === pid) x.dataset.shelf = f.shelf.value; });
+        if (input) { input.value = j.stock; flash(input); }
+        toast(`انضاف ${n} · المخزون ${j.stock}`); done(j);
+      } catch {}
+    };
+  });
   $$('[data-add]').forEach(b => b.addEventListener('click', () => {
-    const row = b.closest('[data-id]'); askAdd(`/admin/api/product/${row.dataset.id}/stock`, $('[data-stock]', row));
+    const row = b.closest('[data-id]'); askAdd(`/admin/api/product/${row.dataset.id}/stock`, row, $('[data-stock]', row));
   }));
+  // ---- a delivery went bad: throw away what is left of it ----
+  $$('[data-waste]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm(`تشيل ${b.dataset.left} من «${b.dataset.name}» من المخزون كتالف؟`)) return;
+    try { await post(`/admin/api/batch/${b.dataset.waste}/waste`, {}); location.reload(); } catch {}
+  }));
+  // ---- night / day ----
+  const tb = $('#themeBtn');
+  if (tb) {
+    const show = () => { const dark = document.documentElement.dataset.theme === 'dark'; $('span', tb).textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي'; tb.setAttribute('aria-label', $('span', tb).textContent); };
+    show();
+    tb.addEventListener('click', () => {
+      const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('adminTheme', t); } catch {}
+      show();
+    });
+  }
 
   // ---- product page: stock card ----
   const sc = $('.stock-card');
@@ -53,6 +101,7 @@
     });
     $$('[data-move]', sc).forEach(b => b.addEventListener('click', async () => {
       const n = parseFloat($('#moveQty').value), kind = b.dataset.move;
+      if (kind === 'add') { await askAdd(`/admin/api/product/${id}/stock`, sc, null, {}, n > 0 ? n : ''); return location.reload(); }
       if (!(n >= 0) || (kind !== 'set' && !n)) return toast('اكتب الكمية', true);
       const body = kind === 'set' ? { set: n } : { delta: kind === 'waste' ? -n : n, reason: kind };
       await post(`/admin/api/product/${id}/stock`, body); location.reload();
@@ -71,7 +120,7 @@
   }));
   $$('[data-vadd]').forEach(b => b.addEventListener('click', () => {
     const r = b.closest('[data-variant]');
-    askAdd(`/admin/api/product/${r.dataset.pid}/stock`, $('[data-vstock]', r), { variant: r.dataset.variant });
+    askAdd(`/admin/api/product/${r.dataset.pid}/stock`, r, $('[data-vstock]', r), { variant: r.dataset.variant });
   }));
   $$('[data-csave]').forEach(el => el.addEventListener('change', async () => {
     const r = el.closest('[data-choice]');
