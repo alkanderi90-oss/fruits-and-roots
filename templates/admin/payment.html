@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+{% block title %}الدفع{% endblock %}
+{% macro secret(m, label, has) %}
+  <label>{{ label }}
+    <textarea name="key_{{ m }}" rows="3" dir="ltr" autocomplete="off" spellcheck="false" class="key-box"
+      placeholder="{{ 'محفوظ ✓ — اتركه فاضي عشان يبقى، أو الصق مفتاح جديد' if has else 'الصق المفتاح هني' }}"></textarea>
+    {% if has %}<span class="check small"><input type="checkbox" name="key_{{ m }}_clear" value="1"> امسح المفتاح المحفوظ</span>{% endif %}
+  </label>
+{% endmacro %}
+{% block body %}
+<div class="head"><div><h1>الدفع (ماي فاتورة)</h1>
+  <p class="muted">الصق مفاتيح ماي فاتورة هني واختر وضع الدفع. المفاتيح تنحفظ بالسيرفر وما تطلع مرة ثانية بالصفحة.</p></div>
+  <span class="pill pay-mode {{ mode }}">الوضع الحالي: {{ {'mock': 'تجريبي بدون بنك', 'test': 'تجربة ماي فاتورة', 'live': 'دفع حقيقي'}[mode] }}</span></div>
+{% if msg %}<div class="alert ok">{{ msg }}</div>{% endif %}
+{% if err %}<div class="alert bad">{{ err }}</div>{% endif %}
+
+<form method="post">
+  <section class="card">
+    <h2>وضع الدفع</h2>
+    <div class="pay-modes">
+      <label class="pm"><input type="radio" name="mode" value="mock" {{ 'checked' if mode == 'mock' }}>
+        <b>تجريبي بدون بنك</b><span class="muted small">صفحة دفع وهمية للتجربة. <b class="warn">انتبه: أي أحد يقدر يسوي طلب «مدفوع» بدون فلوس.</b></span></label>
+      <label class="pm"><input type="radio" name="mode" value="test" {{ 'checked' if mode == 'test' }}>
+        <b>تجربة ماي فاتورة</b><span class="muted small">بوابة ماي فاتورة التجريبية مع بطاقات تجربة. ما في فلوس حقيقية.</span></label>
+      <label class="pm live"><input type="radio" name="mode" value="live" {{ 'checked' if mode == 'live' }}>
+        <b>دفع حقيقي</b><span class="muted small">الزبون يدفع كي نت أو فيزا والفلوس توصل حسابك بماي فاتورة.</span></label>
+    </div>
+    {% if mode != 'live' %}
+    <label class="check confirm-live"><input type="checkbox" name="confirm_live" value="1"> أأكد إني أبي أشغّل الدفع الحقيقي (لازم بس إذا اخترت «دفع حقيقي»)</label>
+    {% endif %}
+  </section>
+
+  <div class="grid2 cr-grid">
+    <section class="card">
+      <h2>مفتاح الدفع الحقيقي (Live)</h2>
+      <p class="muted small">من حسابك بماي فاتورة: <b>Integration Settings ← API Key</b>.</p>
+      {{ secret('live', 'API Key', has.live) }}
+      {% if has.live %}<button class="btn ghost sm" name="test" value="live">جرّب المفتاح</button>{% endif %}
+    </section>
+    <section class="card">
+      <h2>مفتاح التجربة (Test)</h2>
+      <p class="muted small">من حساب التجربة (demo) بماي فاتورة. اختياري.</p>
+      {{ secret('test', 'API Key', has.test) }}
+      {% if has.test %}<button class="btn ghost sm" name="test" value="test">جرّب المفتاح</button>{% endif %}
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>معلومات تحتاجها ماي فاتورة</h2>
+    <p class="muted small">إذا طلبوا منك رابط الرجوع بعد الدفع:</p>
+    <code class="copy" dir="ltr">{{ base }}/payment/callback</code>
+    {% if env_key and not has.live and not has.test %}<p class="muted small">فيه مفتاح محطوط من قبل بإعدادات Render، ويستخدم إذا ما حطيت مفتاح هني.</p>{% endif %}
+  </section>
+  <div class="save-bar"><button class="btn">حفظ إعدادات الدفع</button></div>
+</form>
+{% endblock %}

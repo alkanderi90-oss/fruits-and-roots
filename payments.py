@@ -1,6 +1,9 @@
 """MyFatoorah payment integration (API v2).
 
-Modes (env PAYMENT_MODE):
+The owner sets the mode and keys in the dashboard (Dashboard → الدفع, setting `payment`: mode + key_test + key_live).
+Without that, the env vars PAYMENT_MODE / MYFATOORAH_API_KEY are used.
+
+Modes:
   mock  – no real gateway; a local fake payment page, for development.
   test  – MyFatoorah sandbox (https://apitest.myfatoorah.com) with a test API key.
   live  – real payments (https://api.myfatoorah.com) with the live API key.
@@ -21,16 +24,35 @@ class PaymentError(Exception):
     pass
 
 
+def dashboard() -> dict:
+    """What the owner saved in the dashboard (empty outside a request, e.g. in scripts)."""
+    try:
+        import storedb
+        return storedb.get_settings().get("payment") or {}
+    except RuntimeError:
+        return {}
+
+
 def mode() -> str:
-    m = os.environ.get("PAYMENT_MODE", "mock").strip().lower()
+    m = (dashboard().get("mode") or os.environ.get("PAYMENT_MODE", "mock")).strip().lower()
     return m if m in ("mock", "test", "live") else "mock"
 
 
-def _call(path: str, payload: dict) -> dict:
-    key = os.environ.get("MYFATOORAH_API_KEY", "").strip()
+def api_key(m=None) -> str:
+    m = m or mode()
+    return (dashboard().get(f"key_{m}") or "").strip() or os.environ.get("MYFATOORAH_API_KEY", "").strip()
+
+
+def forget_methods():
+    _methods_cache.update(at=0.0, list=None)
+
+
+def _call(path: str, payload: dict, m=None) -> dict:
+    m = m or mode()
+    key = api_key(m)
     if not key:
         raise PaymentError("MYFATOORAH_API_KEY is not set")
-    url = os.environ.get("MYFATOORAH_BASE_URL") or BASE_URLS[mode()]
+    url = os.environ.get("MYFATOORAH_BASE_URL") or BASE_URLS[m]
     try:
         r = requests.post(
             url.rstrip("/") + path,
@@ -76,6 +98,12 @@ def methods() -> list:
     except PaymentError:
         pass
     return _methods_cache["list"] or DEFAULT_METHODS
+
+
+def check(m) -> int:
+    """Try the key of one mode: returns how many payment methods the account has (raises PaymentError)."""
+    data = _call("/v2/InitiatePayment", {"InvoiceAmount": 10, "CurrencyIso": "KWD"}, m)
+    return len(data.get("PaymentMethods", []))
 
 
 def create_invoice(order: dict, items: list, base_url: str, method_id: int = 1) -> str:

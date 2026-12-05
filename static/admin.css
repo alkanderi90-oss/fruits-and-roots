@@ -595,3 +595,22 @@ html[data-theme=dark] .danger-link{color:#ff8a80!important}
 
 .pill.pos-pill{background:#f1e8fb;color:#6b3fa0}
 @media screen{html[data-theme=dark] .pill.pos-pill{background:#2c2140;color:#cdb2f0}}
+
+/* payment gateway page */
+.pay-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pm{flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;font-weight:500}
+.pm input{width:18px;height:18px;accent-color:var(--green-700);padding:0}
+.pm b{font-size:15px}
+.pm:has(input:checked){box-shadow:inset 0 0 0 2px var(--green-600);background:var(--lime-100)}
+.pm.live:has(input:checked){box-shadow:inset 0 0 0 2px #b5600f;background:var(--orange-100)}
+.pm .warn{color:#a3271f}
+.confirm-live{margin-top:14px}
+.key-box{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;-webkit-text-security:disc}
+.copy{display:block;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px;user-select:all;word-break:break-all}
+.pill.pay-mode{font-size:13px;padding:6px 12px}
+.pill.pay-mode.mock{background:var(--red-100);color:#a3271f}
+.pill.pay-mode.test{background:var(--orange-100);color:#b5600f}
+.pill.pay-mode.live{background:var(--lime-100);color:var(--green-900)}
+@media screen and (max-width:860px){.pay-modes{grid-template-columns:1fr}}
+@media screen{html[data-theme=dark] .pm .warn{color:#ff9d95}html[data-theme=dark] .pill.pay-mode.live{color:var(--lime)}
+html[data-theme=dark] .pill.pay-mode.mock{color:#ff9d95}html[data-theme=dark] .pill.pay-mode.test{color:#ffb86b}}

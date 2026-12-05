@@ -354,6 +354,38 @@ def delivery_settings():
                            base=_base_url(), ready={k: couriers.ready(cfg, k) for k in couriers.KINDS}, KINDS=couriers.KINDS)
 
 
+# ---------------- payment gateway (MyFatoorah) ----------------
+@bp.route("/payment", methods=["GET", "POST"])
+def payment_settings():
+    import payments
+    cur = storedb.get_settings().get("payment") or {}
+    msg = err = None
+    if request.method == "POST":
+        f = request.form
+        if f.get("test") in ("test", "live"):
+            try:
+                n = payments.check(f["test"])
+                msg = f"المفتاح شغال ✓ ({n} طرق دفع مفعّلة بحسابك)"
+            except payments.PaymentError as e:
+                err = "المفتاح ما اشتغل: " + ("ما في مفتاح محفوظ" if "not set" in str(e) else str(e)[:200])
+        else:
+            new = {"mode": f.get("mode") if f.get("mode") in ("mock", "test", "live") else cur.get("mode", "")}
+            for m in ("test", "live"):
+                v = (f.get(f"key_{m}") or "").strip()
+                new[f"key_{m}"] = "" if f.get(f"key_{m}_clear") == "1" else (v[:2000] if v else cur.get(f"key_{m}", ""))
+            if new["mode"] == "live" and cur.get("mode") != "live" and f.get("confirm_live") != "1":
+                err = "عشان تشغّل الدفع الحقيقي، أكّد بالمربع تحت"
+            elif new["mode"] in ("test", "live") and not (new[f"key_{new['mode']}"] or os.environ.get("MYFATOORAH_API_KEY")):
+                err = "حط المفتاح أول قبل لا تختار هالوضع"
+            else:
+                storedb.set_settings({"payment": new})
+                payments.forget_methods()
+                cur, msg = new, "انحفظ ✓"
+    return render_template("admin/payment.html", tab="payment", mode=payments.mode(), saved_mode=cur.get("mode", ""),
+                           has={m: bool(cur.get(f"key_{m}")) for m in ("test", "live")}, env_key=bool(os.environ.get("MYFATOORAH_API_KEY")),
+                           env_mode=os.environ.get("PAYMENT_MODE", "mock"), msg=msg, err=err, base=_base_url())
+
+
 @bp.post("/order/<int:oid>/note")
 def order_note(oid):
     c = db()
