@@ -656,3 +656,4 @@ dialog.inside::backdrop{background:#0f3d2466;backdrop-filter:blur(2px)}
 .inside .if{padding:14px 20px 20px}.inside .if .btn{width:100%}
 @media (max-width:480px){.inside ul{grid-template-columns:1fr}}
 .inside li .noimg{width:44px;height:44px;border-radius:10px;background:#fff;flex:none}
+.inside .in-swap{margin:10px 20px 0;font-size:12.5px;color:#5b7363}

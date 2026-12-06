@@ -128,6 +128,7 @@ function InsideSheet({ p, onClose, onAdd }) {
             </View>
           ))}
         </ScrollView>
+        <T style={{ fontSize: 12, color: C.muted, marginBottom: 10 }}>{t('insideSwap')}</T>
         {onAdd ? <Button title={t('insideAdd', { p: kd(p.price) })} onPress={onAdd} /> : null}
       </View>
     </Modal>
