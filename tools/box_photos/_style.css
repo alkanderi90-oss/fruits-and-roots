@@ -4,8 +4,8 @@ body{font-family:"Readex Pro",sans-serif;background:#f6f8f4;color:#0f3d24;positi
 .glow{position:absolute;right:-200px;bottom:-260px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,#c6f36b55,#c6f36b00 70%)}
 .glow2{position:absolute;top:-260px;left:-220px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,#0f3d2414,#0f3d2400 70%)}
 .grid{position:relative;margin:0 84px;display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
-.c3 .grid{margin:0 150px;gap:22px}
-.c4 .t{width:calc((100% - 60px)/4)}.c3 .t{width:calc((100% - 44px)/3)}
+.c3 .grid{margin:0 120px;gap:24px}
+.c4 .t{width:calc((100% - 60px)/4)}.c3 .t{width:calc((100% - 49px)/3)}
 .t{aspect-ratio:1;background:#fff;border-radius:34px;box-shadow:0 10px 30px #0f3d2414;display:flex;align-items:center;justify-content:center}
 .t img{width:86%;height:86%;object-fit:contain;border-radius:20px}
 .more{background:#0f3d24;flex-direction:column;color:#c6f36b}

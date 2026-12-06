@@ -9,12 +9,12 @@ AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 for p in data:
     n = len(p["contents"])
     items = bag_tiles(p["contents"])
-    cols = 3 if len(items) <= 9 else 4
-    cap = cols * 3
-    show = items if len(items) <= cap else items[:cap - 1]
+    cols, cap = 3, 6  # a few items, then «+N»
+    show = items[:cap] if n <= cap else items[:cap - 1]
     tiles = "".join(f'<div class="t"><img src="{c}"></div>' for c in show)
-    if len(items) > cap:
-        tiles += f'<div class="t more"><b>+{str(n - len(show)).translate(AR)}</b><span>أصناف</span></div>'
+    if n > cap:
+        left = n - len(show)
+        tiles += f'<div class="t more"><b>+{str(left).translate(AR)}</b><span>{"أصناف" if 3 <= left <= 10 else "صنف"}</span></div>'
     first, rest = p["name"].split(" ", 1)
     sub = p["note"].split(" · ")[0].replace(" 🇰🇼","")
     cnt = f"{str(n).translate(AR)} {'أصناف' if 3 <= n <= 10 else 'صنف'}"
