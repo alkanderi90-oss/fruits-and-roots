@@ -640,3 +640,18 @@ footer li svg{vertical-align:-3px;margin-inline-end:6px;color:var(--lime)}
   .hero-art .s1{margin:-105px 0 0 30px}.hero-art .s2{margin:60px 0 0 -140px}.hero-art .s3{margin:105px 0 0 -30px}.hero-art .s4{margin:-10px 0 0 150px}
 }
 @media (prefers-reduced-motion:reduce){.hero-art,.hero-art *{animation:none!important}}
+
+/* What's inside a value box */
+.inside-btn{display:inline-flex;align-items:center;gap:6px;margin:4px 0 2px;padding:4px 10px;border:0;border-radius:999px;background:#eef9dc;color:#0f3d24;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;align-self:flex-start}
+.inside-btn small{font-weight:400;color:#3d5c48}
+.inside-btn:hover{background:#c6f36b}
+dialog.inside{border:0;padding:0;margin:auto;border-radius:24px;width:min(520px,94vw);max-height:86vh;background:#fff;color:#0f3d24;box-shadow:0 30px 80px #0f3d2440;font-family:inherit}
+dialog.inside[open]{display:flex;flex-direction:column}
+dialog.inside::backdrop{background:#0f3d2466;backdrop-filter:blur(2px)}
+.inside .ih{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 20px 12px}
+.inside .ih h3{margin:0;font-size:20px}.inside .ih p{margin:4px 0 0;color:#2f7d32;font-size:14px;font-weight:600}
+.inside ul{list-style:none;margin:0;padding:0 20px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inside li{display:flex;align-items:center;gap:10px;background:#f6f8f4;border-radius:14px;padding:6px;padding-inline-end:10px;font-size:14px}
+.inside li img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#fff;flex:none}
+.inside .if{padding:14px 20px 20px}.inside .if .btn{width:100%}
+@media (max-width:480px){.inside ul{grid-template-columns:1fr}}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Animated, Pressable, StyleSheet, View, ActivityIndicator } from 'react-native';
+import { Animated, Modal, Pressable, ScrollView, StyleSheet, View, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { C, T, shadow } from './theme';
@@ -41,6 +41,7 @@ export function ProductCard({ p, width, index = 0 }) {
   const { cart, setQty, setBuilderFor } = useStore();
   const { t, en, kd, num, pn, po, vl } = useT();
   const [size, setSize] = useState(null);
+  const [inside, setInside] = useState(false);
   const variant = p.variants.length
     ? (p.variants.find(v => v.id === size) || p.variants.find(v => v.in_stock) || p.variants[0]) : null;
   const key = variant ? `${p.id}:${variant.id}` : p.id;
@@ -62,13 +63,18 @@ export function ProductCard({ p, width, index = 0 }) {
 
   return (
     <FadeIn delay={Math.min(index, 8) * 50} style={[s.card, { width }]}>
-      <Pressable onPress={p.options ? openBuilder : undefined} style={s.cardImg}>
+      <Pressable onPress={p.options ? openBuilder : p.contents ? () => setInside(true) : undefined} style={s.cardImg}>
         <Image source={(variant && variant.img) || p.img} style={{ width: '100%', height: '100%' }} contentFit="contain" transition={150} />
         {tag ? <View style={[s.tag, { backgroundColor: tag[1] }]}><T w="b" style={{ color: tag[2], fontSize: 11 }}>{tag[0]}</T></View> : null}
       </Pressable>
       <View style={{ paddingHorizontal: 6, paddingTop: 8, paddingBottom: 4, gap: 2, flex: 1 }}>
         <T w="m" numberOfLines={2} style={{ fontSize: 14, minHeight: 40, lineHeight: 20 }}>{name}</T>
         {sub ? <T style={{ fontSize: 12, color: p.options ? C.green700 : C.muted }} numberOfLines={2}>{sub}</T> : <View style={{ height: 17 }} />}
+        {p.contents ? (
+          <Pressable onPress={() => setInside(true)} style={s.insideBtn} accessibilityRole="button" hitSlop={6}>
+            <T w="sb" style={{ fontSize: 12, color: C.green900 }} numberOfLines={1}>{t('inside')}{tight ? '' : ' '}{tight ? null : <T style={{ fontSize: 11, color: C.green700 }}>{t('insideN', { n: num(p.contents.length) })}</T>}</T>
+          </Pressable>
+        ) : null}
         {p.variants.length ? (
           <View style={s.sizes} accessibilityRole="radiogroup" accessibilityLabel={t('size')}>
             {p.variants.map(v => {
@@ -93,7 +99,38 @@ export function ProductCard({ p, width, index = 0 }) {
             : <PressScale to={0.85} onPress={() => setQty(key, 1)} style={[s.add, tight && { width: '100%', height: 36 }]} accessibilityLabel={t('add', { name })}><T w="b" style={s.addTxt}>+</T></PressScale>}
         </View>
       </View>
+      {inside ? <InsideSheet p={p} onClose={() => setInside(false)} onAdd={canBuy ? () => { setQty(key, q + 1); setInside(false); } : null} /> : null}
     </FadeIn>
+  );
+}
+
+// What is inside a value box: each item with its photo
+function InsideSheet({ p, onClose, onAdd }) {
+  const { t, en, kd, num, pn, dir } = useT();  // a Modal does not inherit the screen's direction
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={s.inBack} onPress={onClose} accessibilityLabel={t('close')} />
+      <View style={[s.inSheet, dir]}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T w="b" style={{ fontSize: 18 }}>{pn(p)}</T>
+            <T w="sb" style={{ fontSize: 13, color: C.green700 }}>
+              {p.old > p.price ? t('youSave', { v: kd(p.old - p.price) }) : t('insideN', { n: num(p.contents.length) })}
+            </T>
+          </View>
+          <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t('close')} style={s.inClose}><Ionicons name="close" size={20} color={C.ink} /></Pressable>
+        </View>
+        <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 6, paddingVertical: 12 }}>
+          {p.contents.map((c, i) => (
+            <View key={i} style={s.inRow}>
+              <Image source={c.img} style={s.inImg} contentFit="contain" />
+              <T style={{ flex: 1, fontSize: 14 }}>{en ? c.en : c.ar}</T>
+            </View>
+          ))}
+        </ScrollView>
+        {onAdd ? <Button title={t('insideAdd', { p: kd(p.price) })} onPress={onAdd} /> : null}
+      </View>
+    </Modal>
   );
 }
 
@@ -145,6 +182,12 @@ export const s = StyleSheet.create({
   cardImg: { aspectRatio: 1, backgroundColor: C.white, borderRadius: 16, overflow: 'hidden' },
   tag: { position: 'absolute', top: 6, start: 6, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   cardFoot: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 'auto', paddingTop: 6, gap: 6 },
+  insideBtn: { alignSelf: 'flex-start', backgroundColor: C.lime100, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, marginTop: 2 },
+  inBack: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15,61,36,0.4)' },
+  inSheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '82%', backgroundColor: C.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18, paddingBottom: 30, alignSelf: 'center', width: '100%', maxWidth: 560 },
+  inClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.cream, alignItems: 'center', justifyContent: 'center' },
+  inRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.cream, borderRadius: 14, padding: 6 },
+  inImg: { width: 44, height: 44, borderRadius: 10, backgroundColor: C.white },
   cardFootTight: { flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-end', gap: 6 },
   old: { fontSize: 11.5, color: C.muted, textDecorationLine: 'line-through' },
   add: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.green900, alignItems: 'center', justifyContent: 'center' },

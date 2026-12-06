@@ -107,8 +107,10 @@ function cardHtml(p) {
   const sub = p.options ? `<div class="origin build-hint">${L.choose_hint}</div>`
     : p.origin ? `<div class="origin">${L.origin}: ${esc(p.origin)}</div>`
     : p.note ? `<div class="origin">${esc(p.note)}</div>` : '';
-  return `<article class="card" data-card="${p.id}"><div class="img"${p.options ? ` data-build="${p.id}" style="cursor:pointer"` : ''}>${tag}<img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></div>
-    <div class="body"><h4>${esc(p.name)}</h4>${sub}${sizesHtml(p)}
+  const inside = p.contents ? `<button type="button" class="inside-btn" data-inside="${p.id}">${L.inside} <small>${f('inside_n', { n: ar(p.contents.length) })}</small></button>` : '';
+  const open = p.options ? ` data-build="${p.id}" style="cursor:pointer"` : p.contents ? ` data-inside="${p.id}" style="cursor:pointer"` : '';
+  return `<article class="card" data-card="${p.id}"><div class="img"${open}>${tag}<img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></div>
+    <div class="body"><h4>${esc(p.name)}</h4>${sub}${inside}${sizesHtml(p)}
     <div class="foot"><div class="price">${priceHtml(p)}</div><div data-ctl="${p.id}">${control(p)}</div></div></div></article>`;
 }
 function renderGrid() {
@@ -201,6 +203,8 @@ document.addEventListener('click', e => {
   if (sz) { const [pid, vid] = sz.dataset.size.split(':'); pickedSize[pid] = vid; refreshCard(pid); return; }
   const b = e.target.closest('[data-build]');
   if (b) { openBuilder(b.dataset.build); return; }
+  const ins = e.target.closest('[data-inside]');
+  if (ins) { openInside(ins.dataset.inside); return; }
   const a = e.target.closest('[data-add]'), i = e.target.closest('[data-inc]'), d = e.target.closest('[data-dec]');
   const t = e.target.closest('[data-tab]'), tab = e.target.closest('.tab[data-t]'), c = e.target.closest('[data-close]');
   if (a) {
@@ -216,6 +220,25 @@ document.addEventListener('click', e => {
   if (tab) pickTab(tab.dataset.t, false);
   if (c) openCart(false);
 });
+
+// ---- what's inside a value box ----
+let insideId = null;
+function openInside(pid) {
+  const p = byId[pid], dlg = $('#inside');
+  if (!p || !p.contents) return;
+  insideId = pid;
+  $('#inTitle').textContent = p.name;
+  $('#inSub').textContent = p.old > p.price ? f('you_save', { v: kd(p.old - p.price) }) : f('inside_n', { n: ar(p.contents.length) });
+  $('#inList').innerHTML = p.contents.map(c => `<li><img loading="lazy" src="${c.img}" alt=""><span>${esc(c.ar)}</span></li>`).join('');
+  $('#inAdd').textContent = f('inside_add', { p: kd(p.price) });
+  $('#inAdd').disabled = !p.in_stock;
+  dlg.showModal();
+}
+$('#inAdd').onclick = () => {
+  const p = byId[insideId]; if (!p) return;
+  setQty(p.id, (cart[p.id] || 0) + 1); toast(L.added); $('#inside').close();
+};
+$('#inside').addEventListener('click', e => { if (e.target.id === 'inside' || e.target.closest('[data-inclose]')) $('#inside').close(); });
 
 function showView(id) { document.querySelectorAll('.drawer .view').forEach(v => v.classList.toggle('on', v.id === id)); }
 function openCart(o) {

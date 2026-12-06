@@ -1,0 +1,785 @@
+{
+ "_about": "The shop's own boxes, made by tools/house_boxes.py. Kept across Ordable re-imports.",
+ "products": [
+  {
+   "id": "9100001",
+   "cats": [
+    "pk"
+   ],
+   "name": "باقة الكشتة والشوي",
+   "name_en": "Camping & BBQ Box",
+   "price": 7.9,
+   "old": 9.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "كل خضار الشوي والسلطة للمخيم",
+   "note_en": "Everything for the grill and salad at camp",
+   "img": "box-camping.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null,
+   "contents": [
+    {
+     "id": "1805043",
+     "ar": "طماطم كويتية ٣ كيلو",
+     "en": "Kuwaiti tomatoes 3 kg",
+     "img": "93db74631258829d673e64fe4e29c3e3.jpg"
+    },
+    {
+     "id": "1805050",
+     "ar": "بصل أحمر ٣ كيلو",
+     "en": "Red onions 3 kg",
+     "img": "cf41617df44daa9e8c0c83d395378af1.jpg"
+    },
+    {
+     "id": "1805048",
+     "ar": "بطاطا ٣ كيلو",
+     "en": "Potatoes 3 kg",
+     "img": "3aa10d0e9aa69e0e947f1851c4468a31.jpg"
+    },
+    {
+     "id": "1805062",
+     "ar": "فلفل حلو أخضر ١ كيلو",
+     "en": "Green bell peppers 1 kg",
+     "img": "6a01a695f7968886256fa8df500fa22c.jpg"
+    },
+    {
+     "id": "1805063",
+     "ar": "فلفل أحمر حلو",
+     "en": "Red bell peppers",
+     "img": "717788920437dc433c597c88255087ea.jpg"
+    },
+    {
+     "id": "1805065",
+     "ar": "فلفل حار أخضر",
+     "en": "Green chillies",
+     "img": "6be1811e155005427a17bdd61dfdd233.jpg"
+    },
+    {
+     "id": "1805044",
+     "ar": "خيار كرتون ١٫٧ كيلو",
+     "en": "Cucumbers box 1.7 kg",
+     "img": "5d72397fbfe1ec812831bc80f7b5a30f.jpg"
+    },
+    {
+     "id": "1805082",
+     "ar": "ليمون أصفر ١ كيلو",
+     "en": "Lemons 1 kg",
+     "img": "10e99b92ea2c1dc44d893d715d5a040a.jpg"
+    },
+    {
+     "id": "1816357",
+     "ar": "بقدونس ٢ شدة",
+     "en": "Parsley ×2",
+     "img": "7b79dbf314d69374e63ae58ce4ba4916.jpg"
+    },
+    {
+     "id": "1809680",
+     "ar": "جرجير ٢ شدة",
+     "en": "Rocket ×2",
+     "img": "39caea1dc5f5556106745536389ea168.jpg"
+    }
+   ]
+  },
+  {
+   "id": "9100002",
+   "cats": [
+    "pk"
+   ],
+   "name": "باقة الشوربة الشتوية",
+   "name_en": "Winter Soup Box",
+   "price": 5.25,
+   "old": 6.0,
+   "origin": "",
+   "origin_en": "",
+   "note": "خضار الشوربة والعدس للشتا",
+   "note_en": "Vegetables for winter soups",
+   "img": "box-soup.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null,
+   "contents": [
+    {
+     "id": "1809685",
+     "ar": "قرع كويتي ١ كيلو",
+     "en": "Kuwaiti squash 1 kg",
+     "img": "9762df392c00061dbaa9602bc3aba42a.jpg"
+    },
+    {
+     "id": "1805059",
+     "ar": "جزر",
+     "en": "Carrots",
+     "img": "5d8e648ff45ad101cb93d26d111252c1.jpg"
+    },
+    {
+     "id": "1805048",
+     "ar": "بطاطا ١ كيلو",
+     "en": "Potatoes 1 kg",
+     "img": "3aa10d0e9aa69e0e947f1851c4468a31.jpg"
+    },
+    {
+     "id": "1805077",
+     "ar": "بطاطا حلوة ١ كيلو",
+     "en": "Sweet potatoes 1 kg",
+     "img": "ba3e8b8638b58086d6b78ce4503f2307.jpg"
+    },
+    {
+     "id": "1805056",
+     "ar": "بصل أبيض ١ كيلو",
+     "en": "White onions 1 kg",
+     "img": "c75f4ab83d82631a45ef80848eb4e4e1.jpg"
+    },
+    {
+     "id": "1805057",
+     "ar": "ثوم ٢٥٠ غرام",
+     "en": "Garlic 250 g",
+     "img": "6e91155c5c1a82d68470103ff2bef13b.jpg"
+    },
+    {
+     "id": "1805060",
+     "ar": "كوسا",
+     "en": "Zucchini",
+     "img": "484a65fcbc295589e361f3243fc9145b.jpg"
+    },
+    {
+     "id": "1805069",
+     "ar": "بروكلي",
+     "en": "Broccoli",
+     "img": "4b3e60cb35f0fef58b7b1a65b557c582.jpg"
+    },
+    {
+     "id": "1805082",
+     "ar": "ليمون أصفر ١ كيلو",
+     "en": "Lemons 1 kg",
+     "img": "10e99b92ea2c1dc44d893d715d5a040a.jpg"
+    },
+    {
+     "id": "1812957",
+     "ar": "كزبرة شدة",
+     "en": "Coriander",
+     "img": "80cd725afaa8a59cce0a27b578d76974.jpg"
+    }
+   ]
+  },
+  {
+   "id": "9100003",
+   "cats": [
+    "pk"
+   ],
+   "name": "باقة السلطة والفتوش",
+   "name_en": "Salad & Fattoush Box",
+   "price": 4.5,
+   "old": 4.9,
+   "origin": "",
+   "origin_en": "",
+   "note": "خضار وورقيات السلطة طازجة",
+   "note_en": "Fresh salad vegetables and herbs",
+   "img": "box-salad.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null,
+   "contents": [
+    {
+     "id": "1805070",
+     "ar": "خس روماني",
+     "en": "Romaine lettuce",
+     "img": "6d39a8e2dcd22925e96ce8c745cdfcfe.jpg"
+    },
+    {
+     "id": "1805043",
+     "ar": "طماطم كويتية ١ كيلو",
+     "en": "Kuwaiti tomatoes 1 kg",
+     "img": "01fa6d3d5f968e7b331616a79683f668.jpg"
+    },
+    {
+     "id": "1809682",
+     "ar": "طماطم شيري",
+     "en": "Cherry tomatoes",
+     "img": "4b65822b09233b1e6309c7a03a4a1c25.jpg"
+    },
+    {
+     "id": "1862403",
+     "ar": "خيار بيبي ٢ × ٢٥٠ غرام",
+     "en": "Baby cucumbers 2 × 250 g",
+     "img": "39f4e7b57ee04f260f91c86e4587026a.jpg"
+    },
+    {
+     "id": "1805067",
+     "ar": "ملفوف أحمر",
+     "en": "Red cabbage",
+     "img": "ddfa433e90e7d2cef0c839ff01f3f1b1.jpg"
+    },
+    {
+     "id": "1805082",
+     "ar": "ليمون أصفر ١ كيلو",
+     "en": "Lemons 1 kg",
+     "img": "10e99b92ea2c1dc44d893d715d5a040a.jpg"
+    },
+    {
+     "id": "1816357",
+     "ar": "بقدونس شدة",
+     "en": "Parsley",
+     "img": "7b79dbf314d69374e63ae58ce4ba4916.jpg"
+    },
+    {
+     "id": "1813401",
+     "ar": "نعناع شدة",
+     "en": "Mint",
+     "img": "7bc6626ac1413840deac79956111f4af.jpg"
+    },
+    {
+     "id": "1809901",
+     "ar": "بصل أخضر شدة",
+     "en": "Spring onions",
+     "img": "5f5ab185df1b9222e2eb40315ed64e8b.jpg"
+    },
+    {
+     "id": "1809680",
+     "ar": "جرجير شدة",
+     "en": "Rocket",
+     "img": "39caea1dc5f5556106745536389ea168.jpg"
+    }
+   ]
+  },
+  {
+   "id": "9100004",
+   "cats": [
+    "pk"
+   ],
+   "name": "باقة الطبخة الكويتية",
+   "name_en": "Kuwaiti Cooking Box",
+   "price": 7.9,
+   "old": 9.17,
+   "origin": "",
+   "origin_en": "",
+   "note": "أساس المجبوس والمرق",
+   "note_en": "The base for machboos and stews",
+   "img": "box-kuwaiti-cooking.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null,
+   "contents": [
+    {
+     "id": "1805050",
+     "ar": "بصل أحمر ٣ كيلو",
+     "en": "Red onions 3 kg",
+     "img": "cf41617df44daa9e8c0c83d395378af1.jpg"
+    },
+    {
+     "id": "1805043",
+     "ar": "طماطم كويتية ٣ كيلو",
+     "en": "Kuwaiti tomatoes 3 kg",
+     "img": "93db74631258829d673e64fe4e29c3e3.jpg"
+    },
+    {
+     "id": "1805048",
+     "ar": "بطاطا ٣ كيلو",
+     "en": "Potatoes 3 kg",
+     "img": "3aa10d0e9aa69e0e947f1851c4468a31.jpg"
+    },
+    {
+     "id": "1805057",
+     "ar": "ثوم ٢ × ٢٥٠ غرام",
+     "en": "Garlic 2 × 250 g",
+     "img": "6e91155c5c1a82d68470103ff2bef13b.jpg"
+    },
+    {
+     "id": "1805065",
+     "ar": "فلفل حار أخضر",
+     "en": "Green chillies",
+     "img": "6be1811e155005427a17bdd61dfdd233.jpg"
+    },
+    {
+     "id": "1805062",
+     "ar": "فلفل حلو أخضر ١ كيلو",
+     "en": "Green bell peppers 1 kg",
+     "img": "6a01a695f7968886256fa8df500fa22c.jpg"
+    },
+    {
+     "id": "1805081",
+     "ar": "ليمون أخضر ١ كيلو",
+     "en": "Limes 1 kg",
+     "img": "ed4c7d977b1190fc4d4ffc8deff0af2c.jpg"
+    },
+    {
+     "id": "1805059",
+     "ar": "جزر",
+     "en": "Carrots",
+     "img": "5d8e648ff45ad101cb93d26d111252c1.jpg"
+    },
+    {
+     "id": "1805060",
+     "ar": "كوسا",
+     "en": "Zucchini",
+     "img": "484a65fcbc295589e361f3243fc9145b.jpg"
+    },
+    {
+     "id": "1812957",
+     "ar": "كزبرة ٢ شدة",
+     "en": "Coriander ×2",
+     "img": "80cd725afaa8a59cce0a27b578d76974.jpg"
+    },
+    {
+     "id": "1816357",
+     "ar": "بقدونس شدة",
+     "en": "Parsley",
+     "img": "7b79dbf314d69374e63ae58ce4ba4916.jpg"
+    }
+   ]
+  },
+  {
+   "id": "9100005",
+   "cats": [
+    "pk"
+   ],
+   "name": "باقة العصير",
+   "name_en": "Juicing Box",
+   "price": 7.9,
+   "old": 9.24,
+   "origin": "",
+   "origin_en": "",
+   "note": "فواكه وخضار للعصير الطازج",
+   "note_en": "Fruit and veg for fresh juice",
+   "img": "box-juice.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null,
+   "contents": [
+    {
+     "id": "1806283",
+     "ar": "برتقال عصير × ٣",
+     "en": "Juice oranges ×3",
+     "img": "1ea966df1c3dbe74a706aa64df99991c.jpg"
+    },
+    {
+     "id": "1805047",
+     "ar": "تفاح أخضر × ٢",
+     "en": "Green apples ×2",
+     "img": "9370eb632eb4d5f612c6a5bd46d984ed.jpg"
+    },
+    {
+     "id": "1862427",
+     "ar": "جزر ٢٫٥ كيلو",
+     "en": "Carrots 2.5 kg",
+     "img": "83ea937592df71d26f255796e40a5205.jpg"
+    },
+    {
+     "id": "1862437",
+     "ar": "شمندر ١ كيلو",
+     "en": "Beetroot 1 kg",
+     "img": "e1c9f26271ff641c79082c6ee0766b7c.jpg"
+    },
+    {
+     "id": "1806293",
+     "ar": "رمان",
+     "en": "Pomegranates",
+     "img": "b24da340e733264707a5d1ba336d9e91.jpg"
+    },
+    {
+     "id": "1805078",
+     "ar": "زنجبيل",
+     "en": "Ginger",
+     "img": "7dc43049ef659f2667a88af188812631.jpg"
+    },
+    {
+     "id": "1805082",
+     "ar": "ليمون أصفر ١ كيلو",
+     "en": "Lemons 1 kg",
+     "img": "10e99b92ea2c1dc44d893d715d5a040a.jpg"
+    }
+   ]
+  },
+  {
+   "id": "9100006",
+   "cats": [
+    "pk"
+   ],
+   "name": "باقة العايلة الأسبوعية",
+   "name_en": "Weekly Family Box",
+   "price": 20.5,
+   "old": 23.11,
+   "origin": "",
+   "origin_en": "",
+   "note": "فواكه وخضار وورقيات الأسبوع كله · توصيل مجاني",
+   "note_en": "A full week of fruit, veg and herbs · free delivery",
+   "img": "box-family.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null,
+   "contents": [
+    {
+     "id": "1806282",
+     "ar": "موز × ٢",
+     "en": "Bananas ×2",
+     "img": "5d54e6978e33290ec32c652a4a05c029.jpg"
+    },
+    {
+     "id": "1805045",
+     "ar": "تفاح أحمر × ٢",
+     "en": "Red apples ×2",
+     "img": "b30a9c92f96d0ebfad08dd57c31b7736.jpg"
+    },
+    {
+     "id": "1806283",
+     "ar": "برتقال عصير × ٢",
+     "en": "Juice oranges ×2",
+     "img": "1ea966df1c3dbe74a706aa64df99991c.jpg"
+    },
+    {
+     "id": "1862563",
+     "ar": "أفندي × ٢",
+     "en": "Mandarins ×2",
+     "img": "34c48bbe6361633fb91c009d2e2c61af.jpg"
+    },
+    {
+     "id": "1862570",
+     "ar": "عنب مشكل",
+     "en": "Mixed grapes",
+     "img": "9caf3238518c64c1a1d6af5df2958ac0.jpg"
+    },
+    {
+     "id": "1806292",
+     "ar": "كيوي",
+     "en": "Kiwi",
+     "img": "0e2d32be6acf723bf4552a5b7269734a.jpg"
+    },
+    {
+     "id": "1862556",
+     "ar": "عرموط",
+     "en": "Pears",
+     "img": "e098e8fac277f134dcfa0424d462bb6b.jpg"
+    },
+    {
+     "id": "1862567",
+     "ar": "شمام سكري",
+     "en": "Sweet melon",
+     "img": "f949cc8d896511402cff18c827669108.jpg"
+    },
+    {
+     "id": "1805043",
+     "ar": "طماطم كويتية ٣ كيلو",
+     "en": "Kuwaiti tomatoes 3 kg",
+     "img": "93db74631258829d673e64fe4e29c3e3.jpg"
+    },
+    {
+     "id": "1805044",
+     "ar": "خيار كرتون ١٫٧ كيلو",
+     "en": "Cucumbers box 1.7 kg",
+     "img": "5d72397fbfe1ec812831bc80f7b5a30f.jpg"
+    },
+    {
+     "id": "1805048",
+     "ar": "بطاطا ٣ كيلو",
+     "en": "Potatoes 3 kg",
+     "img": "3aa10d0e9aa69e0e947f1851c4468a31.jpg"
+    },
+    {
+     "id": "1805050",
+     "ar": "بصل أحمر ٣ كيلو",
+     "en": "Red onions 3 kg",
+     "img": "cf41617df44daa9e8c0c83d395378af1.jpg"
+    },
+    {
+     "id": "1805059",
+     "ar": "جزر",
+     "en": "Carrots",
+     "img": "5d8e648ff45ad101cb93d26d111252c1.jpg"
+    },
+    {
+     "id": "1805060",
+     "ar": "كوسا",
+     "en": "Zucchini",
+     "img": "484a65fcbc295589e361f3243fc9145b.jpg"
+    },
+    {
+     "id": "1805061",
+     "ar": "باذنجان",
+     "en": "Aubergine",
+     "img": "c946a4c1de259b2195100cb3090a4323.jpg"
+    },
+    {
+     "id": "1805062",
+     "ar": "فلفل حلو أخضر ١ كيلو",
+     "en": "Green bell peppers 1 kg",
+     "img": "6a01a695f7968886256fa8df500fa22c.jpg"
+    },
+    {
+     "id": "1805070",
+     "ar": "خس روماني",
+     "en": "Romaine lettuce",
+     "img": "6d39a8e2dcd22925e96ce8c745cdfcfe.jpg"
+    },
+    {
+     "id": "1805082",
+     "ar": "ليمون أصفر ١ كيلو",
+     "en": "Lemons 1 kg",
+     "img": "10e99b92ea2c1dc44d893d715d5a040a.jpg"
+    },
+    {
+     "id": "1816357",
+     "ar": "بقدونس شدة",
+     "en": "Parsley",
+     "img": "7b79dbf314d69374e63ae58ce4ba4916.jpg"
+    },
+    {
+     "id": "1813401",
+     "ar": "نعناع شدة",
+     "en": "Mint",
+     "img": "7bc6626ac1413840deac79956111f4af.jpg"
+    },
+    {
+     "id": "1812957",
+     "ar": "كزبرة شدة",
+     "en": "Coriander",
+     "img": "80cd725afaa8a59cce0a27b578d76974.jpg"
+    },
+    {
+     "id": "1809680",
+     "ar": "جرجير شدة",
+     "en": "Rocket",
+     "img": "39caea1dc5f5556106745536389ea168.jpg"
+    }
+   ]
+  },
+  {
+   "id": "9100007",
+   "cats": [
+    "pk"
+   ],
+   "name": "باقة الأطفال واللنش بوكس",
+   "name_en": "Kids' Lunchbox Box",
+   "price": 6.9,
+   "old": 8.16,
+   "origin": "",
+   "origin_en": "",
+   "note": "حبات صغيرة تنحط بصندوق المدرسة",
+   "note_en": "Small bites for the school lunchbox",
+   "img": "box-kids.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null,
+   "contents": [
+    {
+     "id": "1806282",
+     "ar": "موز",
+     "en": "Bananas",
+     "img": "5d54e6978e33290ec32c652a4a05c029.jpg"
+    },
+    {
+     "id": "1874945",
+     "ar": "تفاح ذهبي",
+     "en": "Golden apples",
+     "img": "8b128fbd27f79a9bc16efec33b88778f.jpg"
+    },
+    {
+     "id": "1862560",
+     "ar": "عنب أخضر",
+     "en": "Green grapes",
+     "img": "df854245734a9b8f219e71168d5addf8.jpg"
+    },
+    {
+     "id": "1806292",
+     "ar": "كيوي",
+     "en": "Kiwi",
+     "img": "0e2d32be6acf723bf4552a5b7269734a.jpg"
+    },
+    {
+     "id": "1806301",
+     "ar": "توت أزرق ١٢٥ غرام",
+     "en": "Blueberries 125 g",
+     "img": "86d2719afacd1f0c01b733947d08ff67.jpg"
+    },
+    {
+     "id": "1862403",
+     "ar": "خيار بيبي ٢ × ٢٥٠ غرام",
+     "en": "Baby cucumbers 2 × 250 g",
+     "img": "39f4e7b57ee04f260f91c86e4587026a.jpg"
+    },
+    {
+     "id": "1809682",
+     "ar": "طماطم شيري × ٢",
+     "en": "Cherry tomatoes ×2",
+     "img": "4b65822b09233b1e6309c7a03a4a1c25.jpg"
+    },
+    {
+     "id": "1805059",
+     "ar": "جزر",
+     "en": "Carrots",
+     "img": "5d8e648ff45ad101cb93d26d111252c1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "9100008",
+   "cats": [
+    "pk"
+   ],
+   "name": "باقة المزارع الكويتية",
+   "name_en": "Kuwaiti Farms Box",
+   "price": 6.9,
+   "old": 8.13,
+   "origin": "",
+   "origin_en": "",
+   "note": "خضار محلي من مزارع الكويت 🇰🇼",
+   "note_en": "Local vegetables from Kuwaiti farms 🇰🇼",
+   "img": "box-kuwaiti-farms.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null,
+   "contents": [
+    {
+     "id": "1805043",
+     "ar": "طماطم كويتية ٣ كيلو",
+     "en": "Kuwaiti tomatoes 3 kg",
+     "img": "93db74631258829d673e64fe4e29c3e3.jpg"
+    },
+    {
+     "id": "1805044",
+     "ar": "خيار كرتون ١٫٧ كيلو",
+     "en": "Cucumbers box 1.7 kg",
+     "img": "5d72397fbfe1ec812831bc80f7b5a30f.jpg"
+    },
+    {
+     "id": "1862403",
+     "ar": "خيار بيبي ٢٥٠ غرام",
+     "en": "Baby cucumbers 250 g",
+     "img": "39f4e7b57ee04f260f91c86e4587026a.jpg"
+    },
+    {
+     "id": "1809682",
+     "ar": "طماطم شيري",
+     "en": "Cherry tomatoes",
+     "img": "4b65822b09233b1e6309c7a03a4a1c25.jpg"
+    },
+    {
+     "id": "1805061",
+     "ar": "باذنجان",
+     "en": "Aubergine",
+     "img": "c946a4c1de259b2195100cb3090a4323.jpg"
+    },
+    {
+     "id": "1809685",
+     "ar": "قرع كويتي ١ كيلو",
+     "en": "Kuwaiti squash 1 kg",
+     "img": "9762df392c00061dbaa9602bc3aba42a.jpg"
+    },
+    {
+     "id": "1805065",
+     "ar": "فلفل حار أخضر",
+     "en": "Green chillies",
+     "img": "6be1811e155005427a17bdd61dfdd233.jpg"
+    },
+    {
+     "id": "1805062",
+     "ar": "فلفل حلو أخضر ١ كيلو",
+     "en": "Green bell peppers 1 kg",
+     "img": "6a01a695f7968886256fa8df500fa22c.jpg"
+    },
+    {
+     "id": "1809688",
+     "ar": "خس مدور",
+     "en": "Iceberg lettuce",
+     "img": "ec27b858ebf6f92c0a24a41f18d94505.jpg"
+    },
+    {
+     "id": "1805075",
+     "ar": "بامية",
+     "en": "Okra",
+     "img": "15b18062f1057446815ec47bdabfa710.jpg"
+    }
+   ]
+  },
+  {
+   "id": "9100009",
+   "cats": [
+    "pk"
+   ],
+   "name": "باقة رمضان",
+   "name_en": "Ramadan Box",
+   "price": 9.9,
+   "old": 11.61,
+   "origin": "",
+   "origin_en": "",
+   "note": "تمر وخضار الفتوش والشوربة للفطور",
+   "note_en": "Dates plus fattoush and soup veg for iftar",
+   "img": "box-ramadan.jpg",
+   "in_stock": true,
+   "variants": [],
+   "options": null,
+   "contents": [
+    {
+     "id": "1872259",
+     "ar": "تمر سكري رطب ١ كيلو",
+     "en": "Sukkari dates 1 kg",
+     "img": "613dca3154308dde1ee6cbd18eaea868.jpg"
+    },
+    {
+     "id": "1805043",
+     "ar": "طماطم كويتية ٣ كيلو",
+     "en": "Kuwaiti tomatoes 3 kg",
+     "img": "93db74631258829d673e64fe4e29c3e3.jpg"
+    },
+    {
+     "id": "1805044",
+     "ar": "خيار كرتون ١٫٧ كيلو",
+     "en": "Cucumbers box 1.7 kg",
+     "img": "5d72397fbfe1ec812831bc80f7b5a30f.jpg"
+    },
+    {
+     "id": "1805070",
+     "ar": "خس روماني × ٢",
+     "en": "Romaine lettuce ×2",
+     "img": "6d39a8e2dcd22925e96ce8c745cdfcfe.jpg"
+    },
+    {
+     "id": "1805050",
+     "ar": "بصل أحمر ٣ كيلو",
+     "en": "Red onions 3 kg",
+     "img": "cf41617df44daa9e8c0c83d395378af1.jpg"
+    },
+    {
+     "id": "1805048",
+     "ar": "بطاطا ٣ كيلو",
+     "en": "Potatoes 3 kg",
+     "img": "3aa10d0e9aa69e0e947f1851c4468a31.jpg"
+    },
+    {
+     "id": "1805059",
+     "ar": "جزر",
+     "en": "Carrots",
+     "img": "5d8e648ff45ad101cb93d26d111252c1.jpg"
+    },
+    {
+     "id": "1805057",
+     "ar": "ثوم ٢٥٠ غرام",
+     "en": "Garlic 250 g",
+     "img": "6e91155c5c1a82d68470103ff2bef13b.jpg"
+    },
+    {
+     "id": "1805082",
+     "ar": "ليمون أصفر ١ كيلو",
+     "en": "Lemons 1 kg",
+     "img": "10e99b92ea2c1dc44d893d715d5a040a.jpg"
+    },
+    {
+     "id": "1816357",
+     "ar": "بقدونس ٣ شدات",
+     "en": "Parsley ×3",
+     "img": "7b79dbf314d69374e63ae58ce4ba4916.jpg"
+    },
+    {
+     "id": "1813401",
+     "ar": "نعناع ٢ شدة",
+     "en": "Mint ×2",
+     "img": "7bc6626ac1413840deac79956111f4af.jpg"
+    },
+    {
+     "id": "1809901",
+     "ar": "بصل أخضر شدة",
+     "en": "Spring onions",
+     "img": "5f5ab185df1b9222e2eb40315ed64e8b.jpg"
+    }
+   ]
+  }
+ ]
+}

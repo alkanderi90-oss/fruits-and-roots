@@ -47,15 +47,20 @@ FEATURED = {"veg_box": "1835462", "celebration": "1833959", "custom_box": "18431
 
 _DATA = os.path.join(os.path.dirname(__file__), "data", "products.json")
 _OVERRIDES = os.path.join(os.path.dirname(__file__), "data", "overrides.json")
+_HOUSE = os.path.join(os.path.dirname(__file__), "data", "house_products.json")  # the shop's own boxes (tools/house_boxes.py)
 MAX_CHOICES = 50  # cap on picks when a choice list has no maximum
 
 
 def _load():
     raw = json.load(open(_DATA, encoding="utf-8"))["products"]
     overrides = json.load(open(_OVERRIDES, encoding="utf-8")) if os.path.exists(_OVERRIDES) else {}
+    if os.path.exists(_HOUSE):
+        raw = raw + json.load(open(_HOUSE, encoding="utf-8"))["products"]
     out = {}
     for p in raw:
         p = dict(p)
+        if p.get("contents"):  # what is inside a box: name + photo of each item
+            p["contents"] = [{**c, "img": img_url(c["img"])} for c in p["contents"]]
         o = overrides.get(p["id"], {})
         if o.get("options") and p.get("options"):
             p["options"] = {**p["options"], **o["options"]}
@@ -161,6 +166,8 @@ def localized_products(lang):
         p["name_ar"] = p["name"]
         if lang == "en":
             p.update(name=p["name_en"], origin=p["origin_en"], note=p["note_en"])
+            if p.get("contents"):
+                p["contents"] = [{**c, "ar": c["en"]} for c in p["contents"]]
             p["variants"] = [{**v, "name": v["name_en"], "label": v.get("label_en", v["name_en"])} for v in p["variants"]]
             if p["options"]:
                 p["options"] = {**p["options"], "title": p["options"]["title_en"],
