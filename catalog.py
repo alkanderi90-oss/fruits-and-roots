@@ -61,6 +61,8 @@ def _load():
             p["options"] = {**p["options"], **o["options"]}
         if o.get("choice_prices") and p.get("options"):
             p["options"]["choices"] = [{**c, "price": o["choice_prices"].get(c["id"], c["price"])} for c in p["options"]["choices"]]
+        if o.get("img"):  # owner's own photo instead of the imported one
+            p["img"] = o["img"]
         p["cat"] = p["cats"][0]
         p["price"] = Decimal(str(p["price"]))
         p["old"] = Decimal(str(p["old"]))
