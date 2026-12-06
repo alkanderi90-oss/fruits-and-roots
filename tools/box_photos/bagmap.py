@@ -15,3 +15,24 @@ def tiles(contents):
         if src and src not in seen:
             seen.add(src); out.append((0 if b else 1, src))
     return [s for _, s in sorted(out, key=lambda x: x[0])]
+
+
+# Each box gets its own grid so the shelf doesn't look the same everywhere.
+#   name: (columns, slots, hero)  hero = first photo spans 2×2
+LAYOUTS = {"six": (3, 6, False), "eight": (4, 8, False), "nine": (3, 9, False), "four": (2, 4, False),
+           "hero": (3, 6, True), "twelve": (4, 12, False)}
+LAYOUT_OF = {"1869081": "hero", "1842413": "eight", "1830411": "nine", "1865089": "twelve", "1835462": "six",
+             "9100001": "hero", "9100002": "four", "9100003": "nine", "9100004": "eight", "9100005": "hero",
+             "9100006": "twelve", "9100007": "eight", "9100008": "six", "9100009": "nine"}
+AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def grid_html(pid, items, n):
+    name = LAYOUT_OF.get(pid, "six")
+    cols, slots, hero = LAYOUTS[name]
+    show = items[:slots] if n <= slots else items[:slots - 1]
+    out = "".join(f'<div class="t{" big" if hero and i == 0 else ""}"><img src="{c}"></div>' for i, c in enumerate(show))
+    if n > slots:
+        left = n - len(show)
+        out += f'<div class="t more"><b>+{str(left).translate(AR)}</b><span>{"أصناف" if 3 <= left <= 10 else "صنف"}</span></div>'
+    return f"L-{name}", f'<div class="grid" style="grid-template-columns:repeat({cols},1fr)">{out}</div>'

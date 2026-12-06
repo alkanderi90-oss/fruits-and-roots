@@ -1,6 +1,6 @@
 import sys, subprocess, html, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bagmap import tiles as bag_tiles
+from bagmap import tiles as bag_tiles, grid_html
 SP, ROOT = sys.argv[1], sys.argv[2]
 sys.path.insert(0, ROOT); os.chdir(ROOT)
 import catalog
@@ -21,17 +21,12 @@ for pid, sub in SUB.items():
     if pid == "1869081":  # the athletes' photo has its own pineapple and bananas
         items = [{"fr_pineapple.png": "ath_pineapple.png", "one_banana.png": "ath_banana.png"}.get(x, x) for x in items]
     n = len(p["contents"])
-    cols, cap = 3, 6  # a few items, then «+N»
-    show = items[:cap] if n <= cap else items[:cap - 1]
-    tiles = "".join(f'<div class="t"><img src="{c}"></div>' for c in show)
-    if n > cap:
-        left = n - len(show)
-        tiles += f'<div class="t more"><b>+{str(left).translate(AR)}</b><span>{"أصناف" if 3 <= left <= 10 else "صنف"}</span></div>'
+    layout, grid = grid_html(p['id'] if 'id' in p else pid, items, n)
     rest = TITLE.get(pid) or p["name"].split(" ", 1)[1].strip()
     big = ' style="font-size:64px"' if len(rest) > 16 else ''
     doc = f'''<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=block" rel="stylesheet"><style>{CSS}</style></head><body class="c{cols}">
-<div class="glow"></div><div class="glow2"></div><div class="grid">{tiles}</div>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=block" rel="stylesheet"><style>{CSS}</style></head><body class="{layout}">
+<div class="glow"></div><div class="glow2"></div>{grid}
 <div class="foot"><h1{big}>مجموعة <em>{html.escape(rest)}</em></h1><p class="sub">{sub} <span class="cnt">{count(n)}</span></p></div></body></html>'''
     open(f"{SP}/boxes/old-{pid}.html", "w").write(doc)
     subprocess.run([CH, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1200,1200", "--virtual-time-budget=6000",
