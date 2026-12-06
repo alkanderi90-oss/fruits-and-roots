@@ -10,7 +10,8 @@ Paused 2026-11-30 while the owners decide. The approved design is saved as git t
 106 products imported from the original Ordable store (fruitsandrootskw.com). To refresh after the owner changes products there:
 `.venv/bin/python tools/import_ordable.py && .venv/bin/python tools/build_catalog.py` — then add any names it reports as missing to `data/english.json` and rebuild.
 - Product ids are Ordable ids. Cart keys: `<id>`, `<id>:<variant id>` (a size), `<id>|<choice>.<choice>` (choice lists).
-- Owner rules on top of the import live in `data/overrides.json` (kept across re-imports).
+- Owner rules on top of the import live in `data/overrides.json` (kept across re-imports; `img` there replaces a product photo).
+- The shop's own value boxes (ids 91000xx) live in `data/house_products.json`, made by `tools/house_boxes.py` (contents = real store items; `old` = items bought one by one). Each has `contents`, shown as «شنو فيها؟» on the website and app cards. Box photos `static/img/box-*.jpg` were rendered from the items' photos. Products are listed in category order.
 - Choice lists: custom box 1843102 (12–20 picks, same item may repeat, customer pays ≥ 10 KD after discount, price = sum − 5%), custom basket 1881966 (5.5 + extras, exactly 7 picks, same item may repeat), watermelon tray 1881816 (pick 1 weight).
 - Featured ids for home/offers in `catalog.FEATURED`.
 
