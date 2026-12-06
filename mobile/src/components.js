@@ -25,11 +25,11 @@ export function Button({ title, onPress, kind = 'primary', disabled, loading, st
   );
 }
 
-export function Stepper({ qty, onInc, onDec, small }) {
+export function Stepper({ qty, onInc, onDec, small, wide }) {
   const { t, num } = useT();
   const pop = usePop(qty);
   return (
-    <FadeIn dy={0} style={[s.stepper, small && { height: 36 }]}>
+    <FadeIn dy={0} style={[s.stepper, small && { height: 36 }, wide && { alignSelf: 'stretch', justifyContent: 'space-between' }]}>
       <PressScale to={0.8} onPress={onInc} hitSlop={6} style={s.stepBtn} accessibilityLabel={t('inc')}><T w="b" style={s.stepTxt}>+</T></PressScale>
       <Animated.View style={{ transform: [{ scale: pop }] }}><T w="b" style={{ minWidth: 22, textAlign: 'center' }}>{num(qty)}</T></Animated.View>
       <PressScale to={0.8} onPress={onDec} hitSlop={6} style={s.stepBtn} accessibilityLabel={t('dec')}><T w="b" style={s.stepTxt}>−</T></PressScale>
@@ -57,6 +57,7 @@ export function ProductCard({ p, width, index = 0 }) {
   // boxes priced by what you pick: show the lowest possible price
   const fromPrice = p.options && !p.price
     ? applyDiscount(p, p.options.choices.map(c => c.price).sort((a, b) => a - b).slice(0, Math.max(1, p.options.min)).reduce((a, b) => a + b, 0)) : null;
+  const tight = width < 150; // narrow card (next to the category rail): price on its own line, full-width button under it
   const sub = p.options ? t('pickN') : po(p) ? t('origin', { o: po(p) }) : (p.note ? (en && p.note_en ? p.note_en : p.note) : '');
 
   return (
@@ -81,15 +82,15 @@ export function ProductCard({ p, width, index = 0 }) {
             })}
           </View>
         ) : null}
-        <View style={s.cardFoot}>
+        <View style={[s.cardFoot, tight && s.cardFootTight]}>
           <View style={{ flexShrink: 1 }}>
             {fromPrice !== null ? <T style={{ fontSize: 11, color: C.muted }}>{t('from')}</T> : p.old ? <T style={s.old}>{kd(p.old)}</T> : null}
             <T w="sb" style={{ color: C.ink, fontSize: 15 }}>{kd(variant ? variant.price : fromPrice !== null ? fromPrice : p.price)}</T>
           </View>
-          {!canBuy ? <View style={[s.add, { backgroundColor: '#cfd5d1' }]}><T w="b" style={s.addTxt}>+</T></View>
-            : p.options ? <PressScale onPress={openBuilder} style={[s.add, { width: 'auto', paddingHorizontal: 12 }]}><T w="sb" style={{ color: C.lime, fontSize: 13 }}>{t('pick')}</T></PressScale>
-            : q ? <Stepper small qty={q} onInc={() => setQty(key, q + 1)} onDec={() => setQty(key, q - 1)} />
-            : <PressScale to={0.85} onPress={() => setQty(key, 1)} style={s.add} accessibilityLabel={t('add', { name })}><T w="b" style={s.addTxt}>+</T></PressScale>}
+          {!canBuy ? <View style={[s.add, { backgroundColor: '#cfd5d1' }, tight && { width: '100%', height: 36 }]}><T w="b" style={s.addTxt}>+</T></View>
+            : p.options ? <PressScale onPress={openBuilder} style={[s.add, { width: tight ? '100%' : 'auto', paddingHorizontal: 12 }]}><T w="sb" style={{ color: C.lime, fontSize: 13 }}>{t('pick')}</T></PressScale>
+            : q ? <Stepper small wide={tight} qty={q} onInc={() => setQty(key, q + 1)} onDec={() => setQty(key, q - 1)} />
+            : <PressScale to={0.85} onPress={() => setQty(key, 1)} style={[s.add, tight && { width: '100%', height: 36 }]} accessibilityLabel={t('add', { name })}><T w="b" style={s.addTxt}>+</T></PressScale>}
         </View>
       </View>
     </FadeIn>
@@ -144,6 +145,7 @@ export const s = StyleSheet.create({
   cardImg: { aspectRatio: 1, backgroundColor: C.white, borderRadius: 16, overflow: 'hidden' },
   tag: { position: 'absolute', top: 6, start: 6, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   cardFoot: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 'auto', paddingTop: 6, gap: 6 },
+  cardFootTight: { flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-end', gap: 6 },
   old: { fontSize: 11.5, color: C.muted, textDecorationLine: 'line-through' },
   add: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.green900, alignItems: 'center', justifyContent: 'center' },
   addTxt: { color: C.lime, fontSize: 22, lineHeight: 26 },
