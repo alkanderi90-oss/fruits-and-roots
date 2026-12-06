@@ -1,19 +1,21 @@
-import json, sys, subprocess, html
+import json, sys, subprocess, html, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bagmap import tiles as bag_tiles
 SP, ROOT = sys.argv[1], sys.argv[2]
 CH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 data = json.load(open(f"{ROOT}/data/house_products.json"))["products"]
 CSS = open(f"{SP}/boxes/_style.css").read()
 AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 for p in data:
-    items = p["contents"]
+    n = len(p["contents"])
+    items = bag_tiles(p["contents"])
     cols = 3 if len(items) <= 9 else 4
     cap = cols * 3
     show = items if len(items) <= cap else items[:cap - 1]
-    tiles = "".join(f'<div class="t"><img src="{c["img"]}"></div>' for c in show)
+    tiles = "".join(f'<div class="t"><img src="{c}"></div>' for c in show)
     if len(items) > cap:
-        tiles += f'<div class="t more"><b>+{str(len(items) - len(show)).translate(AR)}</b><span>أصناف</span></div>'
+        tiles += f'<div class="t more"><b>+{str(n - len(show)).translate(AR)}</b><span>أصناف</span></div>'
     first, rest = p["name"].split(" ", 1)
-    n = len(items)
     sub = p["note"].split(" · ")[0].replace(" 🇰🇼","")
     cnt = f"{str(n).translate(AR)} {'أصناف' if 3 <= n <= 10 else 'صنف'}"
     doc = f'''<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">

@@ -1,4 +1,6 @@
 import sys, subprocess, html, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bagmap import tiles as bag_tiles
 SP, ROOT = sys.argv[1], sys.argv[2]
 sys.path.insert(0, ROOT); os.chdir(ROOT)
 import catalog
@@ -11,15 +13,18 @@ SUB = {"1869081": "فواكه الطاقة للرياضيين", "1842413": "فو
 TITLE = {"1865089": "الفواكه والخضار والورقيات"}
 for pid, sub in SUB.items():
     p = catalog._BASE[pid]
-    items = [c for c in p["contents"] if c["img"]]
     if pid == "1865089":  # show fruit and vegetables side by side
-        f, v = items[:10], [c for c in items[10:] if c["id"] not in ("1805082",)]
+        f, v = bag_tiles(p["contents"][:10]), bag_tiles(p["contents"][10:])
         items = [x for pair in zip(f, v) for x in pair] + f[len(v):] + v[len(f):]
+    else:
+        items = bag_tiles(p["contents"])
+    if pid == "1869081":  # the athletes' photo has its own pineapple and bananas
+        items = [{"fr_pineapple.png": "ath_pineapple.png", "one_banana.png": "ath_banana.png"}.get(x, x) for x in items]
     n = len(p["contents"])
     cols = 3 if len(items) <= 9 else 4
     cap = cols * 3
     show = items if len(items) <= cap else items[:cap - 1]
-    tiles = "".join(f'<div class="t"><img src="{c["img"].split("/")[-1].split("?")[0]}"></div>' for c in show)
+    tiles = "".join(f'<div class="t"><img src="{c}"></div>' for c in show)
     if len(items) > cap:
         tiles += f'<div class="t more"><b>+{str(n - len(show)).translate(AR)}</b><span>أصناف</span></div>'
     rest = TITLE.get(pid) or p["name"].split(" ", 1)[1].strip()
