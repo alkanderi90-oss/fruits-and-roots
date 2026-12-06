@@ -123,7 +123,7 @@ function InsideSheet({ p, onClose, onAdd }) {
         <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 6, paddingVertical: 12 }}>
           {p.contents.map((c, i) => (
             <View key={i} style={s.inRow}>
-              <Image source={c.img} style={s.inImg} contentFit="contain" />
+              {c.img ? <Image source={c.img} style={s.inImg} contentFit="contain" /> : <View style={s.inImg} />}
               <T style={{ flex: 1, fontSize: 14 }}>{en ? c.en : c.ar}</T>
             </View>
           ))}

@@ -141,7 +141,7 @@ def api_store():
     """Everything the app needs to show the shop, with absolute image URLs."""
     b = base_url()
     products = [{**p, "img": b + p["img"], "variants": [{**v, "img": b + v["img"] if v["img"] else ""} for v in p["variants"]],
-                 **({"contents": [{**c, "img": b + c["img"]} for c in p["contents"]]} if p.get("contents") else {})}
+                 **({"contents": [{**c, "img": b + c["img"] if c["img"] else ""} for c in p["contents"]]} if p.get("contents") else {})}
                 for p in catalog.public_products()]
     cats = [{**c, "icon": f"{b}/static/cats/{c['icon']}.svg"} for c in catalog.CATEGORIES]
     return jsonify(

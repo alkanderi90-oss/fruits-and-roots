@@ -56,11 +56,15 @@ def _load():
     overrides = json.load(open(_OVERRIDES, encoding="utf-8")) if os.path.exists(_OVERRIDES) else {}
     if os.path.exists(_HOUSE):
         raw = raw + json.load(open(_HOUSE, encoding="utf-8"))["products"]
+    photo = {p["id"]: p["img"] for p in raw}
     out = {}
     for p in raw:
         p = dict(p)
+        o = overrides.get(p["id"], {})
+        if o.get("contents"):  # what is inside an imported box, read off its photo (photos taken from the store items)
+            p["contents"] = [{"ar": c["ar"], "en": c["en"], "id": c.get("id"), "img": photo.get(c.get("id"), "")} for c in o["contents"]]
         if p.get("contents"):  # what is inside a box: name + photo of each item
-            p["contents"] = [{**c, "img": img_url(c["img"])} for c in p["contents"]]
+            p["contents"] = [{**c, "img": img_url(c["img"]) if c["img"] else ""} for c in p["contents"]]
         o = overrides.get(p["id"], {})
         if o.get("options") and p.get("options"):
             p["options"] = {**p["options"], **o["options"]}

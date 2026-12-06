@@ -229,7 +229,7 @@ function openInside(pid) {
   insideId = pid;
   $('#inTitle').textContent = p.name;
   $('#inSub').textContent = p.old > p.price ? f('you_save', { v: kd(p.old - p.price) }) : f('inside_n', { n: ar(p.contents.length) });
-  $('#inList').innerHTML = p.contents.map(c => `<li><img loading="lazy" src="${c.img}" alt=""><span>${esc(c.ar)}</span></li>`).join('');
+  $('#inList').innerHTML = p.contents.map(c => `<li>${c.img ? `<img loading="lazy" src="${c.img}" alt="">` : '<i class="noimg"></i>'}<span>${esc(c.ar)}</span></li>`).join('');
   $('#inAdd').textContent = f('inside_add', { p: kd(p.price) });
   $('#inAdd').disabled = !p.in_stock;
   dlg.showModal();
