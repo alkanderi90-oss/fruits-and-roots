@@ -144,8 +144,14 @@ def _json_safe(p):
     return q
 
 
+def _cat_rank(p):
+    order = [c["id"] for c in CATEGORIES]
+    return min((order.index(c) for c in p.get("cats", []) if c in order), default=len(order))
+
+
 def public_products():
-    return [_json_safe(p) for p in PRODUCTS.values() if not p.get("hidden")]
+    """Visible products, grouped in the category order (so «الكل» starts with the first category)."""
+    return [_json_safe(p) for p in sorted(PRODUCTS.values(), key=_cat_rank) if not p.get("hidden")]
 
 
 def localized_products(lang):
