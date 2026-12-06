@@ -31,8 +31,8 @@ STORE_PHONE = "+96567747079"
 STORE_WHATSAPP = "96567747079"
 
 CATEGORIES = [
-    {"id": "fb", "name": "سلات فواكه", "name_en": "Fruit Baskets", "icon": "fruit-baskets"},
     {"id": "pk", "name": "باقات التوفير", "name_en": "Value Boxes", "icon": "packages"},
+    {"id": "fb", "name": "سلات فواكه", "name_en": "Fruit Baskets", "icon": "fruit-baskets"},
     {"id": "pl", "name": "أطباق الضيافة", "name_en": "Fruit Platters", "icon": "platters"},
     {"id": "kw", "name": "خضروات كويتية", "name_en": "Kuwaiti Vegetables", "icon": "kuwaiti-vegetables"},
     {"id": "vg", "name": "خضار", "name_en": "Vegetables", "icon": "vegetables"},
