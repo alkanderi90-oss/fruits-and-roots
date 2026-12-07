@@ -54,6 +54,12 @@
     <button type="button" class="link" id="addSlot">＋ وقت جديد</button>
   </section>
   <section class="card">
+    <h2>الاشتراك الأسبوعي</h2>
+    <label class="switch-row"><span><b>خل الزبون يقدر يكرر طلبه كل أسبوع</b><br><small class="muted">يطلع له خيار «كرر هالطلب كل أسبوع» بصفحة الدفع بالموقع والتطبيق. تتابعهم من صفحة «الاشتراكات».</small></span>
+      <label class="switch"><input type="checkbox" name="subs_on" value="1" {{ 'checked' if subcfg.on }}><span></span></label></label>
+    <label style="max-width:260px">خصم الاشتراك ٪<input class="qty" type="number" min="0" max="50" name="sub_pct" value="{{ subcfg.pct }}"></label>
+  </section>
+  <section class="card">
     <h2>فواتير المطاعم</h2>
     <p class="muted small">هذي البيانات تطلع فوق وتحت كل فاتورة تصدرها للمطاعم.</p>
     <div class="two">
@@ -88,6 +94,13 @@
     <div class="two">
     <label>نبهني إذا المخزون وصل أو نزل عن<input class="qty" type="number" min="0" name="low_alert" value="{{ s.get('low_alert', 5) }}"></label>
     <label>نبهني قبل انتهاء الصلاحية بـ (أيام)<input class="qty" type="number" min="0" max="60" name="expiry_alert" value="{{ s.get('expiry_alert', 2) }}"></label>
+    </div>
+    <h3>عروض اليوم (قبل لا تخرب)</h3>
+    <label class="switch-row"><span><b>نزّل سعر البضاعة اللي قربت تخرب بروحه</b><br><small class="muted">الصنف يطلع بقسم «عروض اليوم» بأول الموقع والتطبيق، ويرجع لسعره أول ما تخلص الدفعة القديمة. يشتغل بس على البضاعة اللي سجّلت لها «تصلح كم يوم» لما وصلت.</small></span>
+      <label class="switch"><input type="checkbox" name="deals_on" value="1" {{ 'checked' if deal.on }}><span></span></label></label>
+    <div class="two">
+      <label>نسبة الخصم ٪<input class="qty" type="number" min="1" max="90" name="deal_pct" value="{{ deal.pct }}"></label>
+      <label>يبدأ العرض إذا باقي على الصلاحية (أيام)<input class="qty" type="number" min="0" max="30" name="deal_days" value="{{ deal.days }}"><small class="muted">0 = بس آخر يوم · 1 = آخر يومين</small></label>
     </div>
   </section>
   <script>

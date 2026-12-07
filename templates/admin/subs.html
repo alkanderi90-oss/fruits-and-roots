@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block title %}الاشتراكات{% endblock %}
+{% block body %}
+<div class="head"><div><h1>الاشتراكات الأسبوعية</h1>
+  <p class="muted">{% if cfg.on %}الزبون يختارها من صفحة الدفع ويوفر {{ cfg.pct }}٪.{% else %}مطفية — تشغلها من الإعدادات.{% endif %}
+  قبل كل توصيلة بيوم ينسوى الطلب بروحه ويوصل للزبون رابط الدفع (بالتطبيق)، وتقدر ترسله بالواتساب من هني.</p></div></div>
+<nav class="filters card">
+  {% for k, label in [('live', 'الحالية'), ('active', 'شغّالة'), ('paused', 'موقّفة'), ('pending', 'بانتظار أول دفع'), ('cancelled', 'ملغية'), ('all', 'الكل')] %}
+  <a class="pill {{ 'green' if st == k }}" href="?st={{ k }}">{{ label }}{% if counts.get(k) %} · {{ counts[k] }}{% endif %}</a>{% endfor %}
+</nav>
+{% for r in rows %}
+<section class="card sub-card">
+  <div class="sub-top">
+    <div><b>{{ r.name }}</b> <a dir="ltr" href="tel:+965{{ r.phone }}" class="muted small">{{ r.phone }}</a><br>
+      <small class="muted">{{ r.area }} — {{ r.address }}</small></div>
+    <span class="pill {{ 'green' if r.status == 'active' else 'orange' if r.status in ('paused', 'pending') else 'red' }}">{{ r.status_ar }}</span>
+  </div>
+  <div class="sub-meta">
+    <span>📅 كل <b>{{ r.day }}</b> · {{ r.slot }}</span>
+    {% if r.status == 'active' %}<span>التوصيلة الجاية: <b>{{ r.next_d.strftime('%d/%m') }}</b> (الطلب ينسوى قبلها بيوم)</span>{% endif %}
+    <span>انطلب ودُفع {{ r.paid_n }} مرة · {{ r.paid_t|kd }}</span>
+  </div>
+  <div class="sub-items-a">{% for i in r.lines %}<span><img src="{{ i.img }}" alt="">{{ i.name }} × {{ i.qty }}</span>{% endfor %}</div>
+  {% if r.last %}<p class="small">آخر طلب: <a href="{{ url_for('admin.orders', q=r.last.id, pay='all') }}">#{{ r.last.id }}</a> · {{ r.last.total|kd }}
+    <span class="pill p-{{ r.last.payment_status }}">{{ {'paid': 'مدفوع', 'pending': 'بانتظار الدفع', 'failed': 'ما انخصم'}.get(r.last.payment_status, r.last.payment_status) }}</span>
+    {% if r.last_note %}<span class="muted">— {{ r.last_note }}</span>{% endif %}</p>{% endif %}
+  <div class="sub-act">
+    <a class="btn ghost" target="_blank" href="{{ r.wa }}">واتساب للزبون</a>
+    {% if r.status == 'active' %}
+      <form method="post" action="{{ url_for('admin.sub_action', sid=r.id, action='order') }}" onsubmit="return confirm('أسوي طلب هالأسبوع الحين؟')"><button class="btn ghost">اصنع طلب هالأسبوع الحين</button></form>
+      <form method="post" action="{{ url_for('admin.sub_action', sid=r.id, action='pause') }}"><button class="btn ghost">وقّف مؤقتاً</button></form>
+    {% elif r.status in ('paused', 'pending') %}
+      <form method="post" action="{{ url_for('admin.sub_action', sid=r.id, action='resume') }}"><button class="btn ghost">شغّل</button></form>
+    {% endif %}
+    {% if r.status != 'cancelled' %}<form method="post" action="{{ url_for('admin.sub_action', sid=r.id, action='cancel') }}" onsubmit="return confirm('تلغي اشتراك {{ r.name }}؟')"><button class="btn ghost danger">إلغاء</button></form>{% endif %}
+    <a class="small muted" href="{{ r.link }}" target="_blank">صفحة الزبون ↗</a>
+  </div>
+</section>
+{% else %}<div class="card"><p class="muted">ما في اشتراكات هني للحين. تطلع أول ما زبون يختار «كرر هالطلب كل أسبوع» بصفحة الدفع.</p></div>{% endfor %}
+{% endblock %}

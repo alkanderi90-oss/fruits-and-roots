@@ -97,6 +97,8 @@ export default function Order({ params }) {
         <Row label={t('total')} value={kd(o.total)} bold />
       </View>
 
+      {o.subUrl ? <Button kind="outline" icon="repeat" title={t('subManage')}
+        onPress={() => WebBrowser.openBrowserAsync(`${o.subUrl}?lang=${en ? 'en' : 'ar'}`, { toolbarColor: C.green800, controlsColor: C.white })} /> : null}
       <Button kind="outline" icon="logo-whatsapp" title={t('whatsapp')}
         onPress={() => Linking.openURL(`https://wa.me/${data.whatsapp}?text=${encodeURIComponent(t('waText', { n: o.id }))}`)} />
     </ScrollView>

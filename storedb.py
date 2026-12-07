@@ -170,7 +170,7 @@ def refresh_catalog(force=False):
     global _loaded_rev
     c = db()
     rev = c.execute("SELECT value FROM settings WHERE key='rev'").fetchone()
-    rev = rev["value"] if rev else "0"
+    rev = (rev["value"] if rev else "0") + "|" + datetime.now(KW).date().isoformat()  # deals change with the date too
     if rev == _loaded_rev and not force:
         return
     products = {r["id"]: dict(r) for r in c.execute("SELECT * FROM product_edits")}
@@ -180,8 +180,16 @@ def refresh_catalog(force=False):
     for r in c.execute("SELECT * FROM choice_edits"):
         choices.setdefault(r["product_id"], {})[r["choice_id"]] = dict(r)
     custom = [catalog.custom_product(r) for r in c.execute("SELECT * FROM custom_products ORDER BY created_at")]
-    catalog.apply_edits(products, variants, choices, custom, get_settings(c))
+    s = get_settings(c)
+    catalog.apply_edits(products, variants, choices, custom, s)
+    catalog.apply_deals(live_batches(c), datetime.now(KW).date(), deal_settings(s))
     _loaded_rev = rev
+
+
+def deal_settings(s=None):
+    """Near-expiry deals: on by default, 25% off on the last day."""
+    d = (s if s is not None else get_settings()).get("deals") or {}
+    return {"on": d.get("on", True), "pct": d.get("pct", 25), "days": d.get("days", 1)}
 
 
 def store_settings():
@@ -294,4 +302,6 @@ def mark_paid(c, row, invoice_id):
     c.execute("UPDATE orders SET payment_status='paid', invoice_id=?, paid_at=? WHERE id=?", (invoice_id, now_iso(), row["id"]))
     row = c.execute("SELECT * FROM orders WHERE id=?", (row["id"],)).fetchone()
     take_stock(c, row)
+    if "sub_id" in row.keys() and row["sub_id"]:  # first order of a weekly subscription paid → it starts
+        c.execute("UPDATE subscriptions SET status='active' WHERE id=? AND status='pending'", (row["sub_id"],))
     c.commit()

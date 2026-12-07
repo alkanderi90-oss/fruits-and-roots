@@ -101,12 +101,12 @@ S = {
 JS = {
     "ar": {
         "all": "الكل", "products": "منتج", "origin": "المنشأ", "out": "غير متوفر", "kw_tag": "🇰🇼 كويتي",
-        "off": "خصم {n}٪", "pick_hint": "🧺 اختر {n} صنف من الخضار والفواكه والورقيات", "pick": "اختر",
+        "off": "خصم {n}٪", "deal_tag": "عرض اليوم −{n}٪", "deal_note": "قريب الصلاحية، بسعر أقل", "pick_hint": "🧺 اختر {n} صنف من الخضار والفواكه والورقيات", "pick": "اختر",
         "added": "انضاف للسلة ✓", "bundle_added": "انضافت المجموعة للسلة ✓",
         "no_results": "ما لقينا نتائج لـ «{q}» 🥲", "empty_cart": "سلتك فاضية 🧺<br>ابدأ بإضافة منتجاتك",
         "free_over": "🚚 توصيل مجاني للطلبات فوق {v}", "left_free": "باقي <b>{v}</b> وتحصل توصيل مجاني 🚚",
         "free_ok": "🎉 طلبك عليه توصيل مجاني", "free": "مجاني", "min_warn": "الحد الأدنى للطلب {min} — باقي {left}",
-        "items_n": "{n} منتجات", "redirecting": "جاري التحويل لصفحة الدفع…", "pay_now": "ادفع الحين 🔒",
+        "items_n": "{n} منتجات", "err_weekday": "اختار يوم التوصيل الأسبوعي", "redirecting": "جاري التحويل لصفحة الدفع…", "pay_now": "ادفع الحين 🔒",
         "err_name": "اكتب الاسم", "err_phone": "رقم الهاتف لازم يكون ٨ أرقام", "err_area": "اختار المنطقة",
         "err_req": "مطلوب", "err_slot": "اختار وقت التوصيل", "err_method": "اختار طريقة الدفع", "err_generic": "صار خطأ، حاول مرة ثانية",
         "err_net": "تأكد من اتصال الإنترنت وحاول مرة ثانية",
@@ -121,12 +121,12 @@ JS = {
     },
     "en": {
         "all": "All", "products": "products", "origin": "Origin", "out": "Out of stock", "kw_tag": "🇰🇼 Kuwaiti",
-        "off": "{n}% off", "pick_hint": "🧺 Pick {n} items from vegetables, fruits and greens", "pick": "Pick",
+        "off": "{n}% off", "deal_tag": "Today's deal −{n}%", "deal_note": "Near best-before, lower price", "pick_hint": "🧺 Pick {n} items from vegetables, fruits and greens", "pick": "Pick",
         "added": "Added to cart ✓", "bundle_added": "Box added to cart ✓",
         "no_results": "No results for “{q}” 🥲", "empty_cart": "Your cart is empty 🧺<br>Start adding products",
         "free_over": "🚚 Free delivery on orders over {v}", "left_free": "<b>{v}</b> more for free delivery 🚚",
         "free_ok": "🎉 Your order gets free delivery", "free": "Free", "min_warn": "Minimum order is {min} — {left} to go",
-        "items_n": "{n} items", "redirecting": "Taking you to payment…", "pay_now": "Pay now 🔒",
+        "items_n": "{n} items", "err_weekday": "Choose your weekly delivery day", "redirecting": "Taking you to payment…", "pay_now": "Pay now 🔒",
         "err_name": "Enter your name", "err_phone": "Phone number must be 8 digits", "err_area": "Choose your area",
         "err_req": "Required", "err_slot": "Choose a delivery time", "err_method": "Choose a payment method", "err_generic": "Something went wrong, please try again",
         "err_net": "Check your internet connection and try again",
@@ -147,12 +147,14 @@ ERR = {
            "slot": "اختار وقت التوصيل", "empty": "السلة فاضية", "min": "الحد الأدنى للطلب {v}",
            "out": "«{n}» غير متوفر حالياً", "stock_left": "باقي من «{n}» {k} بس", "closed": "المتجر مسكّر حالياً، نرجع لكم قريب", "bundle_n": "«{n}» لازم تختار فيها {k} صنف",
            "bundle_bad": "اختيار غير صحيح في «{n}»", "choose_size": "اختار الحجم لـ «{n}»", "choose_one": "اختار {t} لـ «{n}»", "at_least": "على الأقل {n}", "box_min": "الحد الأدنى لـ «{n}» هو {v}", "bundle_out": "«{c}» في {n} غير متوفر حالياً، غيّره بصنف ثاني",
-           "payment": "صار خطأ بالاتصال ببوابة الدفع، حاول مرة ثانية", "method": "اختار طريقة الدفع"},
+           "payment": "صار خطأ بالاتصال ببوابة الدفع، حاول مرة ثانية", "method": "اختار طريقة الدفع",
+           "weekday": "اختار يوم التوصيل الأسبوعي"},
     "en": {"name": "Enter your name", "phone": "Phone number must be 8 digits", "area": "Choose your area", "req": "Required",
            "slot": "Choose a delivery time", "empty": "Your cart is empty", "min": "The minimum order is {v}",
            "out": "“{n}” is out of stock", "stock_left": "Only {k} left of “{n}”", "closed": "The store is closed right now, back soon", "bundle_n": "“{n}” needs {k} items",
            "bundle_bad": "Invalid choice in “{n}”", "choose_size": "Choose a size for “{n}”", "choose_one": "Choose the {t} for “{n}”", "at_least": "at least {n}", "box_min": "“{n}” must be at least {v}", "bundle_out": "“{c}” in {n} is out of stock, please swap it",
-           "payment": "Couldn't reach the payment gateway, please try again", "method": "Choose a payment method"},
+           "payment": "Couldn't reach the payment gateway, please try again", "method": "Choose a payment method",
+           "weekday": "Choose your weekly delivery day"},
 }
 
 ORDER = {
@@ -164,7 +166,8 @@ ORDER = {
            "back": "ارجع للمتجر", "wa_text": "استفسار عن طلب رقم {n}",
            "mock_title": "صفحة دفع تجريبية", "mock_banner": "🧪 صفحة دفع <b>تجريبية</b> — هذي تتبدل بصفحة MyFatoorah لما تحط مفتاح الـ API",
            "mock_pay": "ادفع {v}", "mock_order": "طلب رقم #{n} — {name}", "mock_ok": "✅ نجاح الدفع", "mock_fail": "❌ فشل الدفع",
-           "nf_title": "الصفحة مو موجودة", "nf_body": "ارجع للمتجر وكمّل تسوقك."},
+           "nf_title": "الصفحة مو موجودة", "nf_body": "ارجع للمتجر وكمّل تسوقك.",
+           "pay": "ادفع الحين", "sub_link": "🔁 إدارة اشتراكك الأسبوعي"},
     "en": {"title": "Your order", "paid_h": "Thank you {name}! Your order is in", "paid_p": "Payment received. We'll prepare your order and deliver it in the time you chose.",
            "failed_h": "Payment not completed", "failed_p": "The payment didn't go through and nothing was charged. You can try again.",
            "pending_h": "Waiting for payment", "pending_p": "Your order is saved. Complete the payment so we can start preparing it.",
@@ -173,5 +176,22 @@ ORDER = {
            "back": "Back to the store", "wa_text": "Question about order no. {n}",
            "mock_title": "Test payment page", "mock_banner": "🧪 <b>Test</b> payment page — replaced by MyFatoorah once the API key is set",
            "mock_pay": "Pay {v}", "mock_order": "Order #{n} — {name}", "mock_ok": "✅ Payment succeeds", "mock_fail": "❌ Payment fails",
-           "nf_title": "Page not found", "nf_body": "Head back to the store and keep shopping."},
+           "nf_title": "Page not found", "nf_body": "Head back to the store and keep shopping.",
+           "pay": "Pay now", "sub_link": "🔁 Manage your weekly subscription"},
+}
+
+# Weekly subscription: checkout box + the customer's page /sub/<token>
+SUB = {
+    "ar": {"title": "اشتراكك الأسبوعي", "repeat": "كرر هالطلب كل أسبوع", "repeat_p": "ووفّر {n}٪ على كل طلب. توقفه أو تلغيه متى ما تبي.",
+           "day": "يوم التوصيل", "status": "الحالة", "next": "التوصيلة الجاية", "slot": "الوقت", "addr": "العنوان",
+           "items_h": "شنو فيه", "how": "قبل كل توصيلة بيوم يوصلك رابط الدفع، وبعد ما تدفع نوصله بموعده. لو صنف خالص نشيله من طلب هذاك الأسبوع.",
+           "pause": "وقّفه مؤقتاً", "resume": "رجّع شغّله", "skip": "تخطّى الأسبوع الجاي", "change": "غيّر اليوم", "cancel": "ألغِ الاشتراك",
+           "cancel_q": "أكيد تبي تلغي الاشتراك؟", "last": "آخر طلب", "pay": "ادفع", "paid": "مدفوع", "save": "خصم {n}٪ على كل طلب",
+           "cancelled_p": "الاشتراك ملغي. تقدر تسوي اشتراك جديد من المتجر وقت ما تبي.", "back": "ارجع للمتجر", "off": "خصم الاشتراك"},
+    "en": {"title": "Your weekly subscription", "repeat": "Repeat this order every week", "repeat_p": "and save {n}% on every order. Pause or cancel any time.",
+           "day": "Delivery day", "status": "Status", "next": "Next delivery", "slot": "Time", "addr": "Address",
+           "items_h": "What's in it", "how": "A day before each delivery you get a payment link; once paid we deliver on time. If an item runs out we leave it out that week.",
+           "pause": "Pause", "resume": "Resume", "skip": "Skip next week", "change": "Change day", "cancel": "Cancel subscription",
+           "cancel_q": "Cancel the subscription?", "last": "Last order", "pay": "Pay", "paid": "Paid", "save": "{n}% off every order",
+           "cancelled_p": "This subscription is cancelled. You can start a new one from the store any time.", "back": "Back to the store", "off": "Subscription discount"},
 }

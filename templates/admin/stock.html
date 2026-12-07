@@ -9,6 +9,13 @@
   {% set one = False %}{% include "admin/_batches.html" %}
   <p class="muted small exp-note">التنبيه يطلع إذا باقي {{ alert }} يوم أو أقل (تغيّره من الإعدادات). الكمية الباقية من كل دفعة تنحسب على أساس إن الأقدم ينباع أول.</p>
 </section>
+<section class="card">
+  <h2>عروض اليوم <small class="muted">({% if deal_cfg.on %}خصم {{ deal_cfg.pct }}٪ تلقائي على اللي باقي له {{ deal_cfg.days }} يوم أو أقل{% else %}مطفية — تشغلها من الإعدادات{% endif %})</small></h2>
+  {% for d in deals %}<a class="row-link" href="{{ url_for('admin.product_page', pid=d.id) }}"><img class="thumb" src="{{ d.img }}" alt="">{{ d.name }}
+    <span class="pill orange">{{ 'آخر يوم' if d.days_left == 0 else 'باقي ' ~ d.days_left ~ ' يوم' }} · {{ d.qty|qty }} بالعرض</span>
+    {% if d.old|float %}<small class="muted" style="margin-inline-start:auto"><s>{{ d.old|kd }}</s> {{ d.price|kd }}</small>{% endif %}</a>
+  {% else %}<p class="muted">ما في شي معروض الحين.</p>{% endfor %}
+</section>
 <div class="grid2">
   <section class="card">
     <h2>يحتاج تعبئة</h2>

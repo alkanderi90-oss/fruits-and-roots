@@ -675,7 +675,10 @@ def stock_log():
                            moves=[{**dict(m), "kw": kw_time(m["created_at"]), "label": product_label(m["product_id"], m["variant_id"])}
                                   for m in moves],
                            low=low_stock(storedb.get_settings().get("low_alert", 5)), batches=expiry_rows(),
-                           alert=storedb.get_settings().get("expiry_alert", 2))
+                           alert=storedb.get_settings().get("expiry_alert", 2), deal_cfg=storedb.deal_settings(),
+                           deals=[{**d, "id": pid, "name": catalog.PRODUCTS[pid]["name"], "img": catalog.PRODUCTS[pid]["img"],
+                                   "price": catalog.PRODUCTS[pid]["price"], "old": catalog.PRODUCTS[pid]["old"]}
+                                  for pid, d in catalog.DEALS.items() if pid in catalog.PRODUCTS])
 
 
 # ---------------- customers ----------------
@@ -734,6 +737,10 @@ def settings():
         if f.get("pos_lock") == "1":
             till["pos_rev"] = (s.get("pos_rev") or 0) + 1
         exp_alert = to_int(f.get("expiry_alert"), 0, 60)
+        sub_pct = to_int(f.get("sub_pct"), 0, 50)
+        deal_pct, deal_days = to_int(f.get("deal_pct"), 1, 90), to_int(f.get("deal_days"), 0, 30)
+        if f.get("deals_on") == "1" and deal_pct is None:
+            errors.append("نسبة خصم «عروض اليوم» لازم تكون بين ١ و٩٠")
         if not errors:
             storedb.set_settings({
                 "fee": str(fee), "free_over": str(free_over), "min_order": str(min_order), "slots": slots,
@@ -743,6 +750,8 @@ def settings():
                 "announce": f.get("announce", "").strip()[:200], "announce_en": f.get("announce_en", "").strip()[:200],
                 "low_alert": 5 if low is None else low,
                 "expiry_alert": 2 if exp_alert is None else exp_alert,
+                "subs": {"on": f.get("subs_on") == "1", "pct": 5 if sub_pct is None else sub_pct},
+                "deals": {"on": f.get("deals_on") == "1", "pct": deal_pct or 25, "days": 1 if deal_days is None else deal_days},
                 **till,
                 **{k: f.get(k, "").strip()[:300] for k in ("inv_name", "inv_name_en", "inv_phone", "inv_address", "inv_cr",
                                                            "inv_iban", "inv_footer", "inv_prefix")},
@@ -751,7 +760,58 @@ def settings():
             saved = True
             s = storedb.get_settings()
     slots = s.get("slots") or [{"ar": a, "en": e} for a, e in zip(catalog.DELIVERY_SLOTS, catalog.SLOTS_EN)]
-    return render_template("admin/settings.html", tab="settings", s=s, slots=slots, saved=saved, errors=errors,
+    import subs
+    return render_template("admin/settings.html", tab="settings", s=s, deal=storedb.deal_settings(s), subcfg=subs.settings(s), slots=slots, saved=saved, errors=errors,
                            fee=s.get("fee", str(catalog.DEFAULTS["fee"])), free_over=s.get("free_over", str(catalog.DEFAULTS["free_over"])),
                            min_order=s.get("min_order", str(catalog.DEFAULTS["min_order"])),
                            areas=catalog.AREAS, area_fees=s.get("area_fees") or {})
+
+
+# ---------------- weekly subscriptions (subs.py) ----------------
+@bp.get("/subs")
+def subscriptions():
+    import subs
+    st = request.args.get("st", "live")
+    q = "SELECT * FROM subscriptions"
+    if st == "live":
+        q += " WHERE status IN ('active','paused','pending')"
+    elif st in subs.STATUS_AR:
+        q += " WHERE status=?"
+    rows = db().execute(q + " ORDER BY status='active' DESC, next_date, id DESC", (st,) if st in subs.STATUS_AR else ()).fetchall()
+    out = []
+    for r in rows:
+        last = db().execute("SELECT id, public_id, total, payment_status FROM orders WHERE id=?", (r["last_order"],)).fetchone() if r["last_order"] else None
+        paid = db().execute("SELECT COUNT(*) n, COALESCE(SUM(CAST(total AS REAL)),0) t FROM orders WHERE sub_id=? AND payment_status='paid'", (r["id"],)).fetchone()
+        link = f"{request.host_url}sub/{r['token']}"
+        pay_link = f"{request.host_url}order/{last['public_id']}" if last and last["payment_status"] != "paid" else None
+        msg = (f"هلا {r['name']} 👋 طلبك الأسبوعي من فروتس اند روتس جاهز. تقدر تدفع من هالرابط: {pay_link}" if pay_link
+               else f"هلا {r['name']} 👋 هذا رابط اشتراكك الأسبوعي بفروتس اند روتس (توقفه، تتخطى أسبوع، أو تغيّر اليوم): {link}")
+        out.append({**dict(r), "lines": subs.summary(r, "ar"), "day": subs.DAY_AR[r["weekday"]], "status_ar": subs.STATUS_AR[r["status"]],
+                    "next_d": date.fromisoformat(r["next_date"]), "last": last, "paid_n": paid["n"], "paid_t": paid["t"],
+                    "link": link, "wa": "https://wa.me/965" + r["phone"] + "?text=" + __import__("urllib.parse").parse.quote(msg)})
+    counts = {k: n for k, n in db().execute("SELECT status, COUNT(*) FROM subscriptions GROUP BY status")}
+    return render_template("admin/subs.html", tab="subs", rows=out, st=st, counts=counts, cfg=subs.settings())
+
+
+@bp.post("/sub/<int:sid>/<action>")
+def sub_action(sid, action):
+    import subs
+    c = db()
+    r = c.execute("SELECT * FROM subscriptions WHERE id=?", (sid,)).fetchone()
+    if not r:
+        abort(404)
+    if action == "pause" and r["status"] == "active":
+        c.execute("UPDATE subscriptions SET status='paused' WHERE id=?", (sid,))
+    elif action == "resume" and r["status"] in ("paused", "pending"):
+        c.execute("UPDATE subscriptions SET status='active', next_date=? WHERE id=?",
+                  (max(r["next_date"], subs.next_from(r["weekday"]).isoformat()), sid))
+    elif action == "cancel":
+        c.execute("UPDATE subscriptions SET status='cancelled' WHERE id=?", (sid,))
+    elif action == "order" and r["status"] == "active":  # make this week's order now instead of waiting for the day before
+        nd = date.fromisoformat(r["next_date"])
+        nd = nd if nd >= kw_today() else subs.next_from(r["weekday"])
+        c.execute("UPDATE subscriptions SET next_date=? WHERE id=?", ((nd + timedelta(days=7)).isoformat(), sid))
+        c.commit()
+        subs.make_order(c, r, nd, subs.PRICE_CART)
+    c.commit()
+    return redirect(request.referrer or url_for("admin.subscriptions"))

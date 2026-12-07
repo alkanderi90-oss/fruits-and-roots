@@ -4,9 +4,14 @@
     {
       "name": "store",
       "runtimeExecutable": ".venv/bin/python",
-      "runtimeArgs": ["app.py"],
+      "runtimeArgs": [
+        "app.py"
+      ],
       "port": 5050,
-      "env": { "PORT": "5050", "FLASK_DEBUG": "1" }
+      "env": {
+        "PORT": "5050",
+        "FLASK_DEBUG": "1"
+      }
     }
   ]
 }

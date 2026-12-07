@@ -21,7 +21,10 @@ export default function Checkout({ go, replace }) {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [areaOpen, setAreaOpen] = useState(false);
-  const totals = totalsFor(f.area);
+  const subs = data.subs || { on: false, pct: 0 };
+  const [repeat, setRepeat] = useState(false);
+  const [weekday, setWeekday] = useState(null);
+  const totals = totalsFor(f.area, repeat ? subs.pct : 0);
   const set = k => v => setF(x => ({ ...x, [k]: k === 'phone' ? v.replace(/\D/g, '').slice(0, 8) : v }));
 
   const submit = async () => {
@@ -31,12 +34,13 @@ export default function Checkout({ go, replace }) {
     if (!f.area) e.area = t('errArea');
     ['block', 'street', 'house'].forEach(k => { if (!f[k].trim()) e[k] = t('errReq'); });
     if (!f.method) e.method = t('errMethod');
+    if (repeat && weekday === null) e.weekday = t('errWeekday');
     setErrors(e);
     if (Object.keys(e).length) return;
 
     setBusy(true);
     try {
-      const r = await api.checkout({ ...f, cart, lang: en ? 'en' : 'ar' });
+      const r = await api.checkout({ ...f, cart, lang: en ? 'en' : 'ar', ...(repeat ? { repeat: 'weekly', weekday } : {}) });
       if (!r.ok || !r.data?.ok) { setErrors(r.data?.errors || { payment: t('errGeneric') }); return; }
       saveCustomer(Object.fromEntries(FIELDS.map(k => [k, f[k]])));
       addOrder({ publicId: r.data.publicId, total: r.data.total, createdAt: new Date().toISOString(), cart });
@@ -86,6 +90,34 @@ export default function Checkout({ go, replace }) {
           </Pressable>
         ))}
 
+        {subs.on ? (
+          <View style={[st.repeat, repeat && { borderStyle: 'solid', borderColor: C.green700 }]}>
+            <Pressable onPress={() => setRepeat(x => !x)} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}
+              accessibilityRole="checkbox" accessibilityState={{ checked: repeat }}>
+              <View style={[st.check, repeat && st.checkOn]}>{repeat ? <Ionicons name="checkmark" size={15} color={C.white} /> : null}</View>
+              <View style={{ flex: 1 }}>
+                <T w="b" style={{ color: C.green900 }}>{t('repeat')}</T>
+                <T style={{ color: C.muted, fontSize: 12.5 }}>{t('repeatP', { n: subs.pct })}</T>
+              </View>
+              <Ionicons name="repeat" size={22} color={C.green700} />
+            </Pressable>
+            {repeat ? (
+              <View style={{ gap: 6 }}>
+                <T style={{ fontSize: 13, color: C.muted }}>{t('subDay')}</T>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {(data.weekdays || []).map(d => (
+                    <Pressable key={d.id} onPress={() => setWeekday(d.id)} style={[st.day, weekday === d.id && st.dayOn]}
+                      accessibilityRole="radio" accessibilityState={{ checked: weekday === d.id }}>
+                      <T w="sb" style={{ fontSize: 13, color: weekday === d.id ? C.white : C.ink }}>{en ? d.en : d.ar}</T>
+                    </Pressable>
+                  ))}
+                </View>
+                {errors.weekday ? <T style={{ color: C.red, fontSize: 12.5 }}>{errors.weekday}</T> : null}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
         <T w="b" style={st.h}>{t('payH')}</T>
         {methods.map(m => (
           <Pressable key={m.id} onPress={() => set('method')(m.id)} style={[st.slot, f.method === m.id && st.slotOn]} accessibilityRole="radio" accessibilityState={{ checked: f.method === m.id }}>
@@ -101,6 +133,11 @@ export default function Checkout({ go, replace }) {
 
       <View style={st.foot}>
         {general ? <View style={st.err}><T style={{ color: C.red, fontSize: 14 }}>{general}</T></View> : null}
+        {totals.subOff ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <T style={{ color: C.green700 }}>{t('subOff')}</T><T style={{ color: C.green700 }}>− {kd(totals.subOff)}</T>
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <T style={{ color: C.muted }}>{t('delivery')}</T><T style={{ color: C.muted }}>{totals.del ? kd(totals.del) : t('free')}</T>
         </View>
@@ -178,5 +215,10 @@ const st = StyleSheet.create({
   err: { backgroundColor: C.red50, borderRadius: 12, padding: 10 },
   close: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   gov: { backgroundColor: C.green50, paddingHorizontal: 16, paddingVertical: 6, color: C.green900 },
+  repeat: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.green600, borderRadius: 14, padding: 12, gap: 10, backgroundColor: '#f3fbe4', marginTop: 6 },
+  check: { width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: C.green700, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  checkOn: { backgroundColor: C.green700 },
+  day: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.white },
+  dayOn: { backgroundColor: C.green900, borderColor: C.green900 },
   area: { paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderColor: C.line },
 });

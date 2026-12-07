@@ -71,6 +71,14 @@ PAYMENT_MODE=mock still. Admin password is the ADMIN_PASSWORD env var in Render 
 - Orders keep address pieces in `orders.addr` (JSON); older orders are parsed from the address text.
 - Not yet tried against the real Armada/Mashkor accounts (tests mock their APIs).
 
+## Near-expiry deals («عروض اليوم»)
+- catalog.apply_deals (run from storedb.refresh_catalog, which also reloads when the date changes): an item whose oldest delivery still on the shelf (storedb.live_batches) goes bad within `days` days sells `pct`% off (rounded to 5 fils) until that delivery is sold out. Adds category "deal" (catalog.DEAL_CAT, icon static/cats/deal.svg) first, only while deals exist; p["deal"], variant "old".
+- Setting `deals` {on, pct, days} in Dashboard → Settings → المخزون (default on, 25%, 1 day). Stock page lists what is on deal. Needs «تصلح كم يوم» when stock arrives.
+
+## Weekly subscriptions (subs.py, /admin/subs, /sub/<token>)
+- Checkout tick «كرر هالطلب كل أسبوع» + weekday (site + app): `repeat: "weekly", weekday` (Python weekday, Mon=0). Every line gets `subs` pct off (setting `subs` {on, pct}, default on 5%). Saves a subscription (status pending → active when that first order is paid, storedb.mark_paid); orders.sub_id links them.
+- The day before each delivery day subs.run_due (called from before_request at most every 10 min per worker; claims a week by moving next_date first) makes a pending order priced from the catalog (app.price_cart lenient: out-of-stock items left out), notes say the delivery day, push to the app. Customer pays from /order/<id>. Staff: /admin/subs (WhatsApp pay link, make this week's order now, pause/resume/cancel). Customer: /sub/<token> (skip a week, pause, change day, cancel).
+
 ## Shop till / POS (pos.py, /pos)
 - iPad web app at /pos (add to home screen from Safari). Unlock with the cashier PIN the owner sets in Dashboard → Settings → «الكاشير» (stored hashed as `pos_pin`; changing it or «اقفل كل أجهزة الكاشير» bumps `pos_rev` and locks every iPad). Session cookie lasts 30 days; Flask secret is made once and kept in settings (`secret`).
 - Sale = an order with channel 'pos', paid, delivered, `pos_pay` cash/knet, `discount`, `cash_given`; prices recalculated on the server; stock taken (quantities may be decimal, e.g. 1.5 kg). Free items use id "custom" (no stock). Build-your-own boxes are not sold at the till.

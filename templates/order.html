@@ -28,8 +28,9 @@
 
   <div class="actions">
     {% if o.payment_status != 'paid' %}
-      <form method="post" action="/api/retry/{{ o.public_id }}"><button class="btn btn-primary">{{ t.retry }}</button></form>
+      <form method="post" action="/api/retry/{{ o.public_id }}"><button class="btn btn-primary">{{ t.retry if o.payment_status == 'failed' else t.pay }}</button></form>
     {% endif %}
+    {% if sub_link %}<a class="btn btn-outline" href="{{ sub_link }}">{{ t.sub_link }}</a>{% endif %}
     <a class="btn btn-outline" href="https://wa.me/{{ whatsapp }}?text={{ t.wa_text.format(n=o.id)|urlencode }}" target="_blank" rel="noopener">{{ t.whatsapp }}</a>
     <a class="btn btn-green" href="/">{{ t.back }}</a>
   </div>

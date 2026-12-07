@@ -99,15 +99,17 @@ export function StoreProvider({ children }) {
 
   // Totals for a delivery area (far areas can cost more; 0 free-over there = never free).
   // Without an area we use the one remembered from the last order, else the general fee.
-  const totalsFor = useCallback(area => {
+  // subPct: weekly subscription ticked at checkout — the server takes that percent off every line (rounded per item)
+  const totalsFor = useCallback((area, subPct = 0) => {
     const keys = Object.keys(cart).filter(k => parseKey(byId, k).p);
     const count = keys.reduce((s, k) => s + cart[k], 0);
-    const sub = Math.round(keys.reduce((s, k) => s + linePrice(parseKey(byId, k)) * cart[k], 0) * 1000) / 1000;
+    const full = Math.round(keys.reduce((s, k) => s + linePrice(parseKey(byId, k)) * cart[k], 0) * 1000) / 1000;
+    const sub = subPct ? Math.round(keys.reduce((s, k) => s + Math.round(linePrice(parseKey(byId, k)) * (100 - subPct) * 10) / 1000 * cart[k], 0) * 1000) / 1000 : full;
     const st = data?.settings || { fee: 0, freeOver: 0, minOrder: 0 };
     const x = (st.areaFees || {})[area];
     const rule = x ? { fee: x.fee, freeOver: x.freeOver, never: x.freeOver === 0 } : { fee: st.fee, freeOver: st.freeOver, never: false };
     const del = sub === 0 || (!rule.never && sub >= rule.freeOver) ? 0 : rule.fee;
-    return { keys, count, sub, del, total: sub + del, belowMin: sub > 0 && sub < st.minOrder, settings: st, rule };
+    return { keys, count, sub, del, total: sub + del, belowMin: full > 0 && full < st.minOrder, settings: st, rule, subOff: r3(full - sub) };
   }, [cart, byId, data]);
   const totals = useMemo(() => totalsFor(customer?.area), [totalsFor, customer]);
 

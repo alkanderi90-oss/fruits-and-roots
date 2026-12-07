@@ -42,6 +42,15 @@ CATEGORIES = [
     {"id": "sp", "name": "البهارات والحبوب", "name_en": "Spices & Grains", "icon": "spices"},
 ]
 
+# «عروض اليوم»: shown first, only while some item is close to going bad (see apply_deals)
+DEAL_CAT = {"id": "deal", "name": "عروض اليوم", "name_en": "Today's Deals", "icon": "deal"}
+DEALS = {}  # product id -> {"pct", "days_left", "qty"} for items on a near-expiry deal right now
+
+
+def public_categories():
+    return ([DEAL_CAT] if DEALS else []) + CATEGORIES
+
+
 # Featured on the home page / offers (Ordable product ids)
 FEATURED = {"veg_box": "1835462", "celebration": "1833959", "custom_box": "1843102"}
 
@@ -145,7 +154,7 @@ assert len(SLOTS_EN) == len(DELIVERY_SLOTS)
 
 def _json_safe(p):
     q = {**p, "price": float(p["price"]), "old": float(p["old"])}
-    q["variants"] = [{**v, "price": float(v["price"])} for v in p["variants"]]
+    q["variants"] = [{**v, "price": float(v["price"]), **({"old": float(v["old"])} if v.get("old") else {})} for v in p["variants"]]
     if p["options"]:
         q["options"] = {**p["options"], "min_total": float(p["options"]["min_total"]),
                         "discount_pct": float(p["options"]["discount_pct"]),
@@ -154,7 +163,7 @@ def _json_safe(p):
 
 
 def _cat_rank(p):
-    order = [c["id"] for c in CATEGORIES]
+    order = [c["id"] for c in public_categories()]
     return min((order.index(c) for c in p.get("cats", []) if c in order), default=len(order))
 
 
@@ -303,6 +312,50 @@ def apply_edits(products, variants, choices, custom, settings):
     if slots:
         DELIVERY_SLOTS = [s["ar"] for s in slots]
         SLOTS_EN = [s.get("en") or s["ar"] for s in slots]
+
+
+def _off(price, pct):
+    """Price less pct%, rounded to the nearest 5 fils (0.563 → 0.565)."""
+    step = Decimal("0.005")
+    return ((price * (Decimal("100") - pct) / Decimal("100")) / step).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * step
+
+
+def apply_deals(batches, today, cfg):
+    """Near-expiry deals: an item whose oldest delivery still on the shelf goes bad within `days` days is sold
+    `pct`% off until that delivery is sold out (stock goes first-in-first-out, so the old one sells first).
+    batches: live_batches() rows. cfg: setting `deals` {"on", "pct", "days"}."""
+    global DEALS
+    from datetime import date
+    DEALS = {}
+    if not cfg.get("on"):
+        return
+    pct, days = Decimal(str(cfg.get("pct") or 0)), int(cfg.get("days") or 0)
+    if pct <= 0:
+        return
+    for b in batches:
+        if not b.get("expires") or b["left"] <= 0:
+            continue
+        left = (date.fromisoformat(b["expires"]) - today).days
+        p = PRODUCTS.get(b["product_id"])
+        if not 0 <= left <= days or not p or p["options"] or p.get("hidden") or not p["in_stock"]:
+            continue
+        d = DEALS.setdefault(p["id"], {"pct": float(pct), "days_left": left, "qty": 0, "variants": set()})
+        d["days_left"] = min(d["days_left"], left)
+        d["qty"] += b["left"]
+        d["variants"].add(b["variant_id"])
+    for pid, d in DEALS.items():
+        p = PRODUCTS[pid] = {**PRODUCTS[pid], "variants": [dict(v) for v in PRODUCTS[pid]["variants"]]}
+        if p["variants"]:
+            for v in p["variants"]:
+                if v["id"] in d["variants"]:
+                    v["old"], v["price"] = v["price"], _off(v["price"], pct)
+            p["price"] = min((v["price"] for v in p["variants"] if v["in_stock"]), default=p["price"])
+        else:
+            p["old"] = max(p["old"], p["price"])
+            p["price"] = _off(p["price"], pct)
+        p["cats"] = p["cats"] + ["deal"]
+        p["deal"] = {"pct": d["pct"], "days_left": d["days_left"]}
+        d["variants"] = sorted(x or "" for x in d["variants"])
 
 
 def custom_product(row):

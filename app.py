@@ -18,6 +18,7 @@ import storedb  # noqa: E402
 from storedb import db  # noqa: E402
 import payments  # noqa: E402
 import couriers  # noqa: E402
+import subs  # noqa: E402
 
 app = Flask(__name__)
 # Behind a hosting proxy (Render): trust its X-Forwarded-* headers so links use https and the real host
@@ -44,6 +45,7 @@ FULFILMENT_EN = {"new": "Received", "preparing": "Preparing", "out": "Out for de
 # ---------------- database ----------------
 app.teardown_appcontext(storedb.close_db)
 storedb.init_db()
+subs.init_db()
 app.secret_key = storedb.app_secret()
 app.config.update(SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER")), PERMANENT_SESSION_LIFETIME=timedelta(days=30))
@@ -52,6 +54,8 @@ app.config.update(SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_HTTPONLY=True,
 @app.before_request
 def load_edits():
     storedb.refresh_catalog()
+    if not request.path.startswith("/static/"):
+        subs.maybe_run(price_cart)  # make this week's subscription orders (every 10 minutes at most)
 
 
 @app.get("/media/<path:name>")
@@ -143,7 +147,7 @@ def api_store():
     products = [{**p, "img": b + p["img"], "variants": [{**v, "img": b + v["img"] if v["img"] else ""} for v in p["variants"]],
                  **({"contents": [{**c, "img": b + c["img"] if c["img"] else ""} for c in p["contents"]]} if p.get("contents") else {})}
                 for p in catalog.public_products()]
-    cats = [{**c, "icon": f"{b}/static/cats/{c['icon']}.svg"} for c in catalog.CATEGORIES]
+    cats = [{**c, "icon": f"{b}/static/cats/{c['icon']}.svg"} for c in catalog.public_categories()]
     return jsonify(
         products=products, categories=cats, areas=catalog.AREAS, slots=catalog.DELIVERY_SLOTS,
         areasEn=catalog.AREA_EN, govEn=catalog.GOV_EN, slotsEn=catalog.SLOTS_EN,
@@ -151,6 +155,7 @@ def api_store():
                   "minOrder": float(catalog.MIN_ORDER), "areaFees": catalog.area_fees_public()},
         whatsapp=catalog.STORE_WHATSAPP, phone=catalog.STORE_PHONE, paymentMode=payments.mode(),
         featured=catalog.FEATURED, paymentMethods=payments.methods(), store=storedb.store_settings(),
+        subs=subs.settings(), weekdays=[{"id": d, "ar": subs.DAY_AR[d], "en": subs.DAY_EN[d]} for d in subs.DAYS],
     )
 
 
@@ -166,7 +171,16 @@ def _order_json(row):
         "areaEn": catalog.AREA_EN.get(row["area"], row["area"]),
         "slotEn": dict(zip(catalog.DELIVERY_SLOTS, catalog.SLOTS_EN)).get(row["slot"], row["slot"]),
         "itemsEn": [{**i, "name": item_name(i, "en"), "choices": item_choices(i, "en")} for i in json.loads(row["items"])],
+        "subUrl": sub_url(row),
     }
+
+
+def sub_url(row):
+    """Page where the customer manages the weekly subscription this order belongs to (or None)."""
+    if not row["sub_id"]:
+        return None
+    s = db().execute("SELECT token FROM subscriptions WHERE id=?", (row["sub_id"],)).fetchone()
+    return f"{base_url()}/sub/{s['token']}" if s else None
 
 
 @app.get("/api/order/<public_id>")
@@ -206,6 +220,8 @@ def api_push_token():
         return jsonify(ok=False), 400
     c = db()
     c.execute("UPDATE orders SET push_token=? WHERE public_id=?", (token, str(data.get("publicId") or "")))
+    c.execute("""UPDATE subscriptions SET push_token=? WHERE id=(SELECT sub_id FROM orders WHERE public_id=?)""",
+              (token, str(data.get("publicId") or "")))
     c.commit()
     return jsonify(ok=True)
 
@@ -236,7 +252,7 @@ def index():
         "index.html",
         lang=lang, t=i18n.S[lang], js_text=i18n.JS[lang],
         products=catalog.localized_products(lang),
-        categories=[{**c, "name": c["name_en"]} if en else c for c in catalog.CATEGORIES],
+        categories=[{**c, "name": c["name_en"]} if en else c for c in catalog.public_categories()],
         cdn=catalog.CDN,
         # (label, [(value, label)]) — values stay Arabic so orders read the same for staff
         areas=[(catalog.GOV_EN[g] if en else g, [(a, catalog.AREA_EN[a] if en else a) for a in lst])
@@ -250,7 +266,8 @@ def index():
             "areaFees": catalog.area_fees_public(),
         },
         whatsapp=catalog.STORE_WHATSAPP,
-        payment_mode=payments.mode(),
+        payment_mode=payments.mode(), subs=subs.settings(), sub_t=i18n.SUB[lang],
+        weekdays=[(d, (subs.DAY_EN if en else subs.DAY_AR)[d]) for d in subs.DAYS],
         store=storedb.store_settings(),
     )
 
@@ -295,23 +312,13 @@ def _check_line(p, key_rest, sep, E, en):
     return None, [], None
 
 
-@app.post("/api/checkout")
-def checkout():
-    data = request.get_json(silent=True) or {}
-    errors = {}
-    lang = data.get("lang") if data.get("lang") in i18n.LANGS else "ar"
+def price_cart(cart, lang, lenient=False):
+    """Cart lines priced from the server catalog (never from client prices). Returns (items, subtotal, last error).
+    Lines that can't be sold are left out; lenient=True (weekly subscription orders) sells what is left in stock."""
     en = lang == "en"
     E = i18n.ERR[lang]
-
-    store = storedb.store_settings()
-    if not store["open"]:
-        msg = (store["closed_msg_en"] if en else store["closed_msg"]) or E["closed"]
-        return jsonify(ok=False, errors={"cart": msg}), 400
-
-    # cart — recalculated from the server catalog, never from client prices
-    items, subtotal = [], Decimal("0")
+    items, subtotal, err = [], Decimal("0"), None
     wanted = {}  # (product, size) -> qty, to check stock across lines
-    cart = data.get("cart") if isinstance(data.get("cart"), dict) else {}
     for key, qty in cart.items():
         m = re.match(r"^(\d+)(?:([:|])(.*))?$", str(key))
         if not m:
@@ -325,19 +332,24 @@ def checkout():
         if not p or qty < 1 or p.get("hidden"):
             continue
         if not p["in_stock"]:
-            errors["cart"] = E["out"].format(n=p["name_en"] if en else p["name"])
+            err = E["out"].format(n=p["name_en"] if en else p["name"])
             continue
-        variant, choices, err = _check_line(p, rest, sep, E, en)
-        if err:
-            errors["cart"] = err
+        variant, choices, line_err = _check_line(p, rest, sep, E, en)
+        if line_err:
+            err = line_err
             continue
         qty = min(qty, MAX_QTY)
         left = storedb.available_qty(p, variant)
         k = (pid, variant["id"] if variant else None)
         wanted[k] = wanted.get(k, 0) + qty
-        if left is not None and wanted[k] > left:
+        if left is not None and wanted[k] > left and lenient:
+            qty -= wanted[k] - int(left)
+            wanted[k] = int(left)
+            if qty < 1:
+                continue
+        elif left is not None and wanted[k] > left:
             pname = (p["name_en"] if en else p["name"]) + (f' – {variant["label_en"] if en else variant["label"]}' if variant else "")
-            errors["cart"] = E["stock_left"].format(n=pname, k=left)
+            err = E["stock_left"].format(n=pname, k=left)
             continue
         unit = catalog.line_price(p, variant, choices)
         # names are stored in Arabic for the staff who pack the order
@@ -349,10 +361,38 @@ def checkout():
             line["choice_ids"] = [c["id"] for c in choices]
         items.append(line)
         subtotal += unit * qty
+    return items, subtotal, err
+
+
+@app.post("/api/checkout")
+def checkout():
+    data = request.get_json(silent=True) or {}
+    errors = {}
+    lang = data.get("lang") if data.get("lang") in i18n.LANGS else "ar"
+    en = lang == "en"
+    E = i18n.ERR[lang]
+
+    store = storedb.store_settings()
+    if not store["open"]:
+        msg = (store["closed_msg_en"] if en else store["closed_msg"]) or E["closed"]
+        return jsonify(ok=False, errors={"cart": msg}), 400
+
+    cart = data.get("cart") if isinstance(data.get("cart"), dict) else {}
+    items, subtotal, cart_err = price_cart(cart, lang)
+    if cart_err:
+        errors["cart"] = cart_err
     if not items:
         errors["cart"] = errors.get("cart") or E["empty"]
     elif subtotal < catalog.MIN_ORDER:
         errors["cart"] = E["min"].format(v=kd(catalog.MIN_ORDER, lang))
+    weekday = None
+    if data.get("repeat") == "weekly" and subs.settings()["on"]:
+        try:
+            weekday = int(data.get("weekday"))
+        except (TypeError, ValueError):
+            weekday = -1
+        if weekday not in subs.DAY_AR:
+            errors["weekday"] = E["weekday"]
 
     name = _clean(data.get("name"), 80)
     phone = re.sub(r"\D", "", str(data.get("phone") or ""))[-8:]
@@ -387,6 +427,8 @@ def checkout():
     if errors:
         return jsonify(ok=False, errors=errors), 400
 
+    if weekday is not None:  # weekly subscription: a few percent off every line
+        subtotal = subs.discount_lines(items, subs.settings()["pct"])
     delivery = catalog.delivery_fee(subtotal, area)
     total = subtotal + delivery
     if en:
@@ -403,6 +445,9 @@ def checkout():
         "pay_method": method,
     }
     c = db()
+    sub_token = None
+    if weekday is not None:
+        order["sub_id"], sub_token = subs.create(c, order, cart, weekday)
     c.execute(f"INSERT INTO orders ({','.join(order)}) VALUES ({','.join('?' * len(order))})", list(order.values()))
     c.commit()
 
@@ -413,7 +458,7 @@ def checkout():
         c.execute("UPDATE orders SET payment_status='failed' WHERE public_id=?", (order["public_id"],))
         c.commit()
         return jsonify(ok=False, errors={"payment": E["payment"]}), 502
-    return jsonify(ok=True, url=url, publicId=order["public_id"], total=order["total"])
+    return jsonify(ok=True, url=url, publicId=order["public_id"], total=order["total"], subToken=sub_token)
 
 
 @app.get("/payment/callback")
@@ -472,7 +517,7 @@ def order_page(public_id):
     if not row:
         abort(404)
     lang = get_lang()
-    return render_template("order.html", o=row, items=json.loads(row["items"]), whatsapp=catalog.STORE_WHATSAPP,
+    return render_template("order.html", o=row, items=json.loads(row["items"]), whatsapp=catalog.STORE_WHATSAPP, sub_link=sub_url(row),
                            lang=lang, t=i18n.ORDER[lang],
                            slot=dict(zip(catalog.DELIVERY_SLOTS, catalog.SLOTS_EN)).get(row["slot"], row["slot"]) if lang == "en" else row["slot"])
 
@@ -504,6 +549,8 @@ import pos  # noqa: E402  (shop till for the iPad)
 app.register_blueprint(pos.bp)
 couriers.init(notify_order)
 app.register_blueprint(b2b.public)
+app.register_blueprint(subs.bp)
+subs.PRICE_CART = price_cart
 
 
 def qty_fmt(v):

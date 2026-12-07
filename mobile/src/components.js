@@ -50,6 +50,7 @@ export function ProductCard({ p, width, index = 0 }) {
   const pct = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
   const boxOff = p.options && p.options.discount_pct;
   const tag = !p.in_stock ? [t('out'), '#555', C.white]
+    : p.deal ? [t('dealTag', { n: num(p.deal.pct) }), '#e8590c', C.white]
     : pct || boxOff ? [t('off', { n: num(pct || boxOff) }), C.red, C.white]
     : p.origin_en === 'Kuwait' ? [t('kwTag'), C.white, C.green800] : null;
   if (tag && tag[1] === C.red) { tag[1] = C.lime; tag[2] = C.green900; }
@@ -59,7 +60,7 @@ export function ProductCard({ p, width, index = 0 }) {
   const fromPrice = p.options && !p.price
     ? applyDiscount(p, p.options.choices.map(c => c.price).sort((a, b) => a - b).slice(0, Math.max(1, p.options.min)).reduce((a, b) => a + b, 0)) : null;
   const tight = width < 150; // narrow card (next to the category rail): price on its own line, full-width button under it
-  const sub = p.options ? t('pickN') : po(p) ? t('origin', { o: po(p) }) : (p.note ? (en && p.note_en ? p.note_en : p.note) : '');
+  const sub = p.deal ? t('dealNote') : p.options ? t('pickN') : po(p) ? t('origin', { o: po(p) }) : (p.note ? (en && p.note_en ? p.note_en : p.note) : '');
 
   return (
     <FadeIn delay={Math.min(index, 8) * 50} style={[s.card, { width }]}>
@@ -69,7 +70,7 @@ export function ProductCard({ p, width, index = 0 }) {
       </Pressable>
       <View style={{ paddingHorizontal: 6, paddingTop: 8, paddingBottom: 4, gap: 2, flex: 1 }}>
         <T w="m" numberOfLines={2} style={{ fontSize: 14, minHeight: 40, lineHeight: 20 }}>{name}</T>
-        {sub ? <T style={{ fontSize: 12, color: p.options ? C.green700 : C.muted }} numberOfLines={2}>{sub}</T> : <View style={{ height: 17 }} />}
+        {sub ? <T style={{ fontSize: 12, color: p.deal ? '#b5470a' : p.options ? C.green700 : C.muted }} numberOfLines={2}>{sub}</T> : <View style={{ height: 17 }} />}
         {p.contents ? (
           <Pressable onPress={() => setInside(true)} style={s.insideBtn} accessibilityRole="button" hitSlop={6}>
             <T w="sb" style={{ fontSize: 12, color: C.green900 }} numberOfLines={1}>{t('inside')}{tight ? '' : ' '}{tight ? null : <T style={{ fontSize: 11, color: C.green700 }}>{t('insideN', { n: num(p.contents.length) })}</T>}</T>
@@ -90,7 +91,7 @@ export function ProductCard({ p, width, index = 0 }) {
         ) : null}
         <View style={[s.cardFoot, tight && s.cardFootTight]}>
           <View style={{ flexShrink: 1 }}>
-            {fromPrice !== null ? <T style={{ fontSize: 11, color: C.muted }}>{t('from')}</T> : p.old ? <T style={s.old}>{kd(p.old)}</T> : null}
+            {fromPrice !== null ? <T style={{ fontSize: 11, color: C.muted }}>{t('from')}</T> : variant ? (variant.old ? <T style={s.old}>{kd(variant.old)}</T> : null) : p.old ? <T style={s.old}>{kd(p.old)}</T> : null}
             <T w="sb" style={{ color: C.ink, fontSize: 15 }}>{kd(variant ? variant.price : fromPrice !== null ? fromPrice : p.price)}</T>
           </View>
           {!canBuy ? <View style={[s.add, { backgroundColor: '#cfd5d1' }, tight && { width: '100%', height: 36 }]}><T w="b" style={s.addTxt}>+</T></View>

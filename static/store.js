@@ -88,7 +88,7 @@ function startPrice(p) {
   return prices.slice(0, Math.max(1, p.options.min)).reduce((s, x) => s + x, 0);
 }
 function priceHtml(p) {
-  if (p.variants.length) return kd(parseKey(cardKey(p)).variant.price);
+  if (p.variants.length) { const v = parseKey(cardKey(p)).variant; return (v.old ? `<span class="old">${kd(v.old)}</span>` : '') + kd(v.price); }
   if (p.options) return `<small class="from">${f('from', { p: '' }).trim()}</small> ${kd(applyDiscount(p, startPrice(p)))}`;
   return (p.old ? `<span class="old">${kd(p.old)}</span>` : '') + kd(p.price);
 }
@@ -102,9 +102,10 @@ function cardHtml(p) {
   const pct = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
   const boxOff = p.options && p.options.discount_pct;
   const tag = !p.in_stock ? `<span class="tag out">${L.out}</span>`
+    : p.deal ? `<span class="tag deal">${f('deal_tag', { n: ar(p.deal.pct) })}</span>`
     : pct || boxOff ? `<span class="tag sale">${f('off', { n: ar(pct || boxOff) })}</span>`
     : p.origin_en === 'Kuwait' ? `<span class="tag kw">${L.kw_tag}</span>` : '';
-  const sub = p.options ? `<div class="origin build-hint">${L.choose_hint}</div>`
+  const sub = p.deal ? `<div class="origin deal-note">${L.deal_note}</div>` : p.options ? `<div class="origin build-hint">${L.choose_hint}</div>`
     : p.origin ? `<div class="origin">${L.origin}: ${esc(p.origin)}</div>`
     : p.note ? `<div class="origin">${esc(p.note)}</div>` : '';
   const inside = p.contents ? `<button type="button" class="inside-btn" data-inside="${p.id}">${L.inside} <small>${f('inside_n', { n: ar(p.contents.length) })}</small></button>` : '';
@@ -167,12 +168,19 @@ function totals() {
   const count = keys.reduce((s, k) => s + cart[k], 0);
   const sub = Math.round(keys.reduce((s, k) => s + linePrice(parseKey(k)) * cart[k], 0) * 1000) / 1000;
   const r = areaRule();
-  const del = sub === 0 || (!r.never && sub >= r.freeOver) ? 0 : r.fee;
-  return { keys, count, sub, del, total: sub + del, rule: r };
+  // weekly subscription ticked at checkout: the server takes SUBS.pct off every line (rounded per item)
+  const rep = document.getElementById('repeatChk');
+  const subOff = rep && rep.checked ? Math.round(keys.reduce((s, k) => {
+    const u = linePrice(parseKey(k)); return s + (u - Math.round(u * (100 - SUBS.pct) * 10) / 1000) * cart[k];
+  }, 0) * 1000) / 1000 : 0;
+  const net = sub - subOff;
+  const del = net === 0 || (!r.never && net >= r.freeOver) ? 0 : r.fee;
+  return { keys, count, sub, del, total: net + del, rule: r, subOff };
 }
 
 function renderCart() {
-  const { keys, count, sub, del, total, rule } = totals();
+  const { keys, count, sub, del, total, rule, subOff } = totals();
+  if ($('#subOffRow')) { $('#subOffRow').hidden = !subOff; $('#subOff').textContent = '− ' + kd(subOff); }
   if (count > lastCount) { bump($('#badge')); bump($('#mbar')); }
   lastCount = count;
   $('#badge').textContent = ar(count); $('#badge').classList.toggle('show', count > 0);
@@ -268,6 +276,8 @@ function restoreForm() {
   } catch (e) { /* ignore */ }
 }
 form.elements.area.addEventListener('change', renderCart);   // far areas cost more to deliver
+const repeatChk = document.getElementById('repeatChk');
+if (repeatChk) repeatChk.addEventListener('change', () => { $('#repeatBox').classList.toggle('on', repeatChk.checked); renderCart(); });
 form.elements.phone.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); });
 
 function showErrors(errors) {
@@ -293,6 +303,7 @@ form.addEventListener('submit', async e => {
   ['block', 'street', 'house'].forEach(k => { if (!(data[k] || '').trim()) errs[k] = L.err_req; });
   if (!data.slot) errs.slot = L.err_slot;
   if (!data.method) errs.method = L.err_method;
+  if (data.repeat && !data.weekday) errs.weekday = L.err_weekday;
   showErrors(errs);
   if (Object.keys(errs).length) return;
 

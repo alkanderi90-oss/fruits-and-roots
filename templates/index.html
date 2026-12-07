@@ -199,6 +199,12 @@
       <div class="field" data-f="slot"><div class="slots">
         {% for value, label in slots %}<label><input type="radio" name="slot" value="{{ value }}" {% if loop.first %}checked{% endif %}> {{ label }}</label>{% endfor %}
       </div><div class="msg"></div></div>
+      {% if subs.on %}{% set st = sub_t %}
+      <div class="field repeat" data-f="weekday" id="repeatBox">
+        <label><input type="checkbox" name="repeat" value="weekly" id="repeatChk"><span><b>🔁 {{ st.repeat }}</b><small>{{ st.repeat_p.format(n=subs.pct) }}</small></span></label>
+        <div class="days" role="radiogroup" aria-label="{{ st.day }}">{% for d, n in weekdays %}<label><input type="radio" name="weekday" value="{{ d }}">{{ n }}</label>{% endfor %}</div>
+        <div class="msg"></div>
+      </div>{% endif %}
       <h4>{{ t.pay_h }}</h4>
       <div class="field" data-f="method"><div class="slots pay-methods">
         {% for m in pay_methods %}<label><input type="radio" name="method" value="{{ m.id }}" {% if loop.first %}checked{% endif %}>
@@ -208,6 +214,7 @@
     </div>
     <div class="form-err" id="formErr"></div>
     <div class="df">
+      <div class="row suboff" id="subOffRow" hidden><span>{{ sub_t.off }}</span><span id="subOff"></span></div>
       <div class="row"><span>{{ t.delivery }}</span><span id="del2"></span></div>
       <div class="row total"><span>{{ t.total }}</span><span id="tot2"></span></div>
       <button class="btn btn-primary checkout" id="payBtn" type="submit">{{ t.pay_now }}</button>
@@ -244,6 +251,7 @@ const LANG = {{ lang|tojson }};
 const L = {{ js_text|tojson }};
 const PRODUCTS = {{ products|tojson }};
 const CATS = {{ categories|tojson }};
+const SUBS = {{ subs|tojson }};
 const CDN = {{ cdn|tojson }};
 const S = {{ settings|tojson }};
 </script>

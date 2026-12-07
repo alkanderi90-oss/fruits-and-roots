@@ -614,3 +614,14 @@ html[data-theme=dark] .danger-link{color:#ff8a80!important}
 @media screen and (max-width:860px){.pay-modes{grid-template-columns:1fr}}
 @media screen{html[data-theme=dark] .pm .warn{color:#ff9d95}html[data-theme=dark] .pill.pay-mode.live{color:var(--lime)}
 html[data-theme=dark] .pill.pay-mode.mock{color:#ff9d95}html[data-theme=dark] .pill.pay-mode.test{color:#ffb86b}}
+
+/* weekly subscriptions page */
+.sub-card{display:grid;gap:10px}
+.sub-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sub-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px}
+.sub-items-a{display:flex;flex-wrap:wrap;gap:6px}
+.sub-items-a span{display:inline-flex;align-items:center;gap:6px;background:var(--green-50);border-radius:10px;padding:3px 10px 3px 4px;font-size:13px}
+.sub-items-a img{width:26px;height:26px;object-fit:contain;border-radius:7px;background:#fff}
+.sub-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sub-act form{margin:0}
+.btn.ghost.danger{color:#b42318}
