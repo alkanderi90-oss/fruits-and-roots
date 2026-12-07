@@ -68,7 +68,8 @@
         "en": "Strawberries — 1 pack"
       }
     ],
-    "img": "box-1869081.jpg"
+    "img": "box-1869081.jpg",
+    "old": 9.975
   },
   "1842413": {
     "contents": [
@@ -208,7 +209,8 @@
         "en": "Melon — 1 piece"
       }
     ],
-    "img": "box-1830411.jpg"
+    "img": "box-1830411.jpg",
+    "old": 12.99
   },
   "1865089": {
     "contents": [
@@ -363,7 +365,8 @@
         "en": "Spring onions — 100 g"
       }
     ],
-    "img": "box-1865089.jpg"
+    "img": "box-1865089.jpg",
+    "old": 23.235
   },
   "1835462": {
     "contents": [
@@ -468,6 +471,8 @@
         "en": "Spring onions — 100 g"
       }
     ],
-    "img": "box-1835462.jpg"
+    "img": "box-1835462.jpg",
+    "price": 9.25,
+    "old": 10.245
   }
 }

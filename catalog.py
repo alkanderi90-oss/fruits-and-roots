@@ -81,6 +81,9 @@ def _load():
             p["options"]["choices"] = [{**c, "price": o["choice_prices"].get(c["id"], c["price"])} for c in p["options"]["choices"]]
         if o.get("img"):  # owner's own photo instead of the imported one
             p["img"] = o["img"]
+        for k in ("price", "old"):  # owner's price / crossed-out price instead of the imported one
+            if o.get(k) is not None:
+                p[k] = o[k]
         p["cat"] = p["cats"][0]
         p["price"] = Decimal(str(p["price"]))
         p["old"] = Decimal(str(p["old"]))
