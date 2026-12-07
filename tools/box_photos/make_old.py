@@ -20,6 +20,9 @@ for pid, sub in SUB.items():
         items = bag_tiles(p["contents"])
     if pid == "1869081":  # the athletes' photo has its own pineapple and bananas
         items = [{"fr_pineapple.png": "ath_pineapple.png", "one_banana.png": "ath_banana.png"}.get(x, x) for x in items]
+        avo = "0aa4c8f19b0e2415c6cb21cf9f9fb2bc.jpg"  # avocado (no bag photo): show it next to the pineapple
+        if avo in items:
+            items.remove(avo); items.insert(1, avo)
     n = len(p["contents"])
     layout, grid = grid_html(p['id'] if 'id' in p else pid, items, n)
     rest = TITLE.get(pid) or p["name"].split(" ", 1)[1].strip()
