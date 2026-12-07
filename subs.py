@@ -1,5 +1,8 @@
 """Weekly subscriptions: the customer ticks «كرر هالطلب كل أسبوع» at checkout, picks a weekday, and gets
-a few percent off. The first order is paid as usual; once paid the subscription turns active. The day
+a few percent off. The first payment covers this order AND the next week's one (so nobody takes the discount once
+and cancels): the next week is a «custom» line on the first order, kept in subscriptions.prepaid; once paid the
+subscription turns active with paid_ahead=1 and its first weekly order is made already paid (total 0), even if the
+customer pauses or cancels in between. The day
 before each delivery day the server makes that week's order (prices worked out again from the catalog,
 items that ran out are left out) and sends the customer a link to pay it (app push + WhatsApp button
 for the staff). The customer manages it at /sub/<token> (pause, skip a week, change day, cancel).
@@ -40,6 +43,11 @@ def init_db():
             pay_method INTEGER, push_token TEXT, first_order INTEGER, last_order INTEGER, last_note TEXT)""")
         if "sub_id" not in {r[1] for r in c.execute("PRAGMA table_info(orders)")}:
             c.execute("ALTER TABLE orders ADD COLUMN sub_id INTEGER")
+        have = {r[1] for r in c.execute("PRAGMA table_info(subscriptions)")}
+        if "prepaid" not in have:
+            c.execute("ALTER TABLE subscriptions ADD COLUMN prepaid TEXT")  # next week's priced items, paid with the first order
+        if "paid_ahead" not in have:
+            c.execute("ALTER TABLE subscriptions ADD COLUMN paid_ahead INTEGER NOT NULL DEFAULT 0")
 
 
 def settings(s=None):
@@ -90,60 +98,79 @@ def next_from(weekday, start=None):
     return d + timedelta(days=(weekday - d.weekday()) % 7)
 
 
-def create(c, order, cart, weekday):
-    """Save a subscription for an order made at checkout (turns active when that order is paid)."""
+def prepay_line(week, weekday):
+    """Line on the first order that pays next week's delivery in advance (no stock: id «custom»)."""
+    d = first_date(weekday)
+    return {"id": "custom", "prepay": True, "qty": 1, "price": str(week["subtotal"] + week["delivery"]),
+            "name": f"دفعة الأسبوع الجاي مقدماً — توصيلة يوم {DAY_AR[weekday]} {d.strftime('%d/%m')}",
+            "name_en": f"Next week paid in advance — delivery on {DAY_EN[weekday]} {d.strftime('%d/%m')}"}
+
+
+def create(c, order, cart, weekday, week):
+    """Save a subscription for an order made at checkout (turns active when that order is paid).
+    week = {"items", "subtotal", "delivery"}: next week's order, paid with this one."""
     token = secrets.token_urlsafe(12)
+    prepaid = json.dumps({"items": week["items"], "subtotal": str(week["subtotal"]), "delivery": str(week["delivery"])},
+                         ensure_ascii=False)
     c.execute("""INSERT INTO subscriptions (token, created_at, name, phone, area, address, addr, slot, notes, cart, weekday,
-                 next_date, lang, pay_method) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                 next_date, lang, pay_method, prepaid) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
               (token, storedb.now_iso(), order["name"], order["phone"], order["area"], order["address"], order.get("addr"),
                order["slot"], order.get("notes") or "", json.dumps(cart, ensure_ascii=False), weekday,
-               first_date(weekday).isoformat(), order["lang"], order.get("pay_method")))
+               first_date(weekday).isoformat(), order["lang"], order.get("pay_method"), prepaid))
     return c.execute("SELECT id FROM subscriptions WHERE token=?", (token,)).fetchone()["id"], token
 
 
-def on_paid(c, row):
-    """First order paid → subscription starts."""
-    if row["sub_id"]:
-        c.execute("UPDATE subscriptions SET status='active' WHERE id=? AND status='pending'", (row["sub_id"],))
-
-
 def make_order(c, sub, deliver_on, price_cart):
-    """Make one week's order. Returns (order id or None, note)."""
+    """Make one week's order. Returns (order id or None, note).
+    The week paid in advance with the first order is made already paid (total 0, the money is on the first order)."""
     lang = sub["lang"]
-    items, subtotal, _err = price_cart(json.loads(sub["cart"]), lang, lenient=True)
-    if not items:
-        return None, "ما انطلب هالأسبوع: كل الأصناف خالصة"
-    pct = settings()["pct"]
-    subtotal = discount_lines(items, pct)
-    delivery = catalog.delivery_fee(subtotal, sub["area"])
     day = DAY_AR[deliver_on.weekday()]
     note = f"🔁 اشتراك أسبوعي — التوصيل يوم {day} {deliver_on.strftime('%d/%m')}"
+    prepaid = json.loads(sub["prepaid"]) if sub["paid_ahead"] and sub["prepaid"] else None
+    if prepaid:
+        items, subtotal, delivery = prepaid["items"], Decimal(prepaid["subtotal"]), Decimal(prepaid["delivery"])
+        total, note = Decimal("0"), note + " · ✅ مدفوع مقدماً مع أول طلب"
+    else:
+        items, subtotal, _err = price_cart(json.loads(sub["cart"]), lang, lenient=True)
+        if not items:
+            return None, "ما انطلب هالأسبوع: كل الأصناف خالصة"
+        subtotal = discount_lines(items, settings()["pct"])
+        delivery = catalog.delivery_fee(subtotal, sub["area"])
+        total = subtotal + delivery
     if sub["notes"]:
         note += " · " + sub["notes"]
     public_id = secrets.token_urlsafe(10)
     c.execute("""INSERT INTO orders (public_id, created_at, name, phone, area, address, addr, slot, notes, items, subtotal,
                  delivery, total, lang, pay_method, push_token, sub_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
               (public_id, storedb.now_iso(), sub["name"], sub["phone"], sub["area"], sub["address"], sub["addr"], sub["slot"],
-               note, json.dumps(items, ensure_ascii=False), str(subtotal), str(delivery), str(subtotal + delivery), lang,
+               note, json.dumps(items, ensure_ascii=False), str(subtotal), str(delivery), str(total), lang,
                sub["pay_method"], sub["push_token"], sub["id"]))
-    oid = c.execute("SELECT id FROM orders WHERE public_id=?", (public_id,)).fetchone()["id"]
-    left_out = len(json.loads(sub["cart"])) - len(items)
-    msg = f"انطلب #{oid} ليوم {day}" + (f" (انشال {left_out} صنف خالص)" if left_out > 0 else "")
+    row = c.execute("SELECT * FROM orders WHERE public_id=?", (public_id,)).fetchone()
+    oid = row["id"]
+    if prepaid:
+        c.execute("UPDATE subscriptions SET paid_ahead=0, prepaid=NULL WHERE id=?", (sub["id"],))
+        storedb.mark_paid(c, row, "prepaid")  # takes the stock now, a day before delivery
+        msg = f"انطلب #{oid} ليوم {day} (مدفوع مقدماً)"
+    else:
+        left_out = len(json.loads(sub["cart"])) - len(items)
+        msg = f"انطلب #{oid} ليوم {day}" + (f" (انشال {left_out} صنف خالص)" if left_out > 0 else "")
     c.execute("UPDATE subscriptions SET last_order=?, last_note=? WHERE id=?", (oid, msg, sub["id"]))
     c.commit()
-    _push(sub, public_id, oid)
+    _push(sub, public_id, oid, paid=bool(prepaid))
     return oid, msg
 
 
-def _push(sub, public_id, oid):
+def _push(sub, public_id, oid, paid=False):
     if not sub["push_token"]:
         return
     en = sub["lang"] == "en"
+    body = (("Already paid — we'll deliver it on time" if en else "مدفوع مقدماً، ونوصله لك بموعده") if paid
+            else ("Tap to pay and we'll deliver it on time" if en else "اضغط وادفع، ونوصله لك بموعده"))
     try:
         requests.post("https://exp.host/--/api/v2/push/send", timeout=10, json={
             "to": sub["push_token"], "sound": "default", "data": {"publicId": public_id},
             "title": "Your weekly box 🧺" if en else "طلبك الأسبوعي جاهز 🧺",
-            "body": "Tap to pay and we'll deliver it on time" if en else "اضغط وادفع، ونوصله لك بموعده",
+            "body": body,
         })
     except requests.RequestException:
         pass
@@ -154,7 +181,9 @@ def run_due(c, price_cart):
     a week is claimed by moving next_date forward first, only one worker wins."""
     made = []
     limit = (today() + timedelta(days=LEAD_DAYS)).isoformat()
-    for sub in c.execute("SELECT * FROM subscriptions WHERE status='active' AND next_date <= ?", (limit,)).fetchall():
+    # a week paid in advance is delivered even if the customer paused or cancelled after paying
+    for sub in c.execute("""SELECT * FROM subscriptions WHERE (status='active' OR paid_ahead=1) AND status != 'pending'
+                            AND next_date <= ?""", (limit,)).fetchall():
         deliver_on = date.fromisoformat(sub["next_date"])
         if deliver_on < today():  # was missed (server asleep / paused): pick the next possible day
             deliver_on = next_from(sub["weekday"])

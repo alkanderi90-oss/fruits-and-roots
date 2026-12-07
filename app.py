@@ -98,7 +98,7 @@ def item_name(item, lang):
     """Order line name in the page language (orders store the Arabic name)."""
     p = catalog.PRODUCTS.get(item.get("id"))
     if lang != "en" or not p:
-        return item["name"]
+        return (lang == "en" and item.get("name_en")) or item["name"]
     v = _variant(p, item.get("variant_id"))
     return f'{p["name_en"]} – {v["label_en"]}' if v else p["name_en"]
 
@@ -427,9 +427,14 @@ def checkout():
     if errors:
         return jsonify(ok=False, errors=errors), 400
 
-    if weekday is not None:  # weekly subscription: a few percent off every line
+    week = None
+    if weekday is not None:  # weekly subscription: a few percent off every line, and next week is paid now too
         subtotal = subs.discount_lines(items, subs.settings()["pct"])
+        week = {"items": [dict(i) for i in items], "subtotal": subtotal, "delivery": catalog.delivery_fee(subtotal, area)}
     delivery = catalog.delivery_fee(subtotal, area)
+    if week:
+        items.append(subs.prepay_line(week, weekday))
+        subtotal += week["subtotal"] + week["delivery"]
     total = subtotal + delivery
     if en:
         address = f"Block {block}, Street {street}" + (f", Avenue {avenue}" if avenue else "") + f", House {house}"
@@ -447,7 +452,7 @@ def checkout():
     c = db()
     sub_token = None
     if weekday is not None:
-        order["sub_id"], sub_token = subs.create(c, order, cart, weekday)
+        order["sub_id"], sub_token = subs.create(c, order, cart, weekday, week)
     c.execute(f"INSERT INTO orders ({','.join(order)}) VALUES ({','.join('?' * len(order))})", list(order.values()))
     c.commit()
 

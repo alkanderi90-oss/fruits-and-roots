@@ -216,6 +216,7 @@
     <div class="df">
       <div class="row suboff" id="subOffRow" hidden><span>{{ sub_t.off }}</span><span id="subOff"></span></div>
       <div class="row"><span>{{ t.delivery }}</span><span id="del2"></span></div>
+      {% if subs.on %}<div class="row" id="prepayRow" hidden><span>{{ sub_t.prepay }}</span><span id="prepay"></span></div>{% endif %}
       <div class="row total"><span>{{ t.total }}</span><span id="tot2"></span></div>
       <button class="btn btn-primary checkout" id="payBtn" type="submit">{{ t.pay_now }}</button>
       <div class="demo-note">{{ t['mode_' + payment_mode] }}</div>

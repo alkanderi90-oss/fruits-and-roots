@@ -302,6 +302,7 @@ def mark_paid(c, row, invoice_id):
     c.execute("UPDATE orders SET payment_status='paid', invoice_id=?, paid_at=? WHERE id=?", (invoice_id, now_iso(), row["id"]))
     row = c.execute("SELECT * FROM orders WHERE id=?", (row["id"],)).fetchone()
     take_stock(c, row)
-    if "sub_id" in row.keys() and row["sub_id"]:  # first order of a weekly subscription paid → it starts
-        c.execute("UPDATE subscriptions SET status='active' WHERE id=? AND status='pending'", (row["sub_id"],))
+    if "sub_id" in row.keys() and row["sub_id"]:  # first order of a weekly subscription paid → it starts, next week already paid
+        c.execute("UPDATE subscriptions SET status='active', paid_ahead=(prepaid IS NOT NULL) WHERE id=? AND status='pending'",
+                  (row["sub_id"],))
     c.commit()

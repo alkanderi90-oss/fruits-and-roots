@@ -117,7 +117,9 @@ export function StoreProvider({ children }) {
     const x = (st.areaFees || {})[area];
     const rule = x ? { fee: x.fee, freeOver: x.freeOver, never: x.freeOver === 0 } : { fee: st.fee, freeOver: st.freeOver, never: false };
     const del = sub === 0 || (!rule.never && sub >= rule.freeOver) ? 0 : rule.fee;
-    return { keys, count, sub, del, total: sub + del, belowMin: full > 0 && full < st.minOrder, settings: st, rule, subOff: r3(full - sub) };
+    // subscription: the first payment also covers next week's order (same items and delivery)
+    const prepay = subPct && sub ? r3(sub + del) : 0;
+    return { keys, count, sub, del, total: r3(sub + del + prepay), prepay, belowMin: full > 0 && full < st.minOrder, settings: st, rule, subOff: r3(full - sub) };
   }, [cart, byId, data]);
   const totals = useMemo(() => totalsFor(customer?.area), [totalsFor, customer]);
 

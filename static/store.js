@@ -181,12 +181,15 @@ function totals() {
   }, 0) * 1000) / 1000 : 0;
   const net = sub - subOff;
   const del = net === 0 || (!r.never && net >= r.freeOver) ? 0 : r.fee;
-  return { keys, count, sub, del, total: net + del, rule: r, subOff };
+  // subscription: the first payment also covers next week's order (same items and delivery)
+  const prepay = rep && rep.checked && net ? Math.round((net + del) * 1000) / 1000 : 0;
+  return { keys, count, sub, del, total: net + del + prepay, rule: r, subOff, prepay };
 }
 
 function renderCart() {
-  const { keys, count, sub, del, total, rule, subOff } = totals();
+  const { keys, count, sub, del, total, rule, subOff, prepay } = totals();
   if ($('#subOffRow')) { $('#subOffRow').hidden = !subOff; $('#subOff').textContent = '− ' + kd(subOff); }
+  if ($('#prepayRow')) { $('#prepayRow').hidden = !prepay; $('#prepay').textContent = '+ ' + kd(prepay); }
   if (count > lastCount) { bump($('#badge')); bump($('#mbar')); }
   lastCount = count;
   $('#badge').textContent = ar(count); $('#badge').classList.toggle('show', count > 0);

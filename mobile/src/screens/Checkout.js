@@ -141,6 +141,11 @@ export default function Checkout({ go, replace }) {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <T style={{ color: C.muted }}>{t('delivery')}</T><T style={{ color: C.muted }}>{totals.del ? kd(totals.del) : t('free')}</T>
         </View>
+        {totals.prepay ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <T style={{ color: C.muted }}>{t('prepay')}</T><T style={{ color: C.muted }}>+ {kd(totals.prepay)}</T>
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <T w="b" style={{ fontSize: 18 }}>{t('total')}</T><T w="b" style={{ fontSize: 18 }}>{kd(totals.total)}</T>
         </View>

@@ -182,16 +182,16 @@ ORDER = {
 
 # Weekly subscription: checkout box + the customer's page /sub/<token>
 SUB = {
-    "ar": {"title": "اشتراكك الأسبوعي", "repeat": "كرر هالطلب كل أسبوع", "repeat_p": "ووفّر {n}٪ على الأصناف اللي ما عليها خصم. توقفه أو تلغيه متى ما تبي.",
+    "ar": {"title": "اشتراكك الأسبوعي", "repeat": "كرر هالطلب كل أسبوع", "repeat_p": "ووفّر {n}٪ على الأصناف اللي ما عليها خصم. أول مرة تدفع هالطلب وطلب الأسبوع الجاي مقدماً، وبعدها كل أسبوع بأسبوعه. توقفه أو تلغيه متى ما تبي.",
            "day": "يوم التوصيل", "status": "الحالة", "next": "التوصيلة الجاية", "slot": "الوقت", "addr": "العنوان",
-           "items_h": "شنو فيه", "how": "قبل كل توصيلة بيوم يوصلك رابط الدفع، وبعد ما تدفع نوصله بموعده. لو صنف خالص نشيله من طلب هذاك الأسبوع.",
+           "items_h": "شنو فيه", "how": "توصيلة الأسبوع الأول بالاشتراك مدفوعة مع أول طلب، وتوصلك بموعدها حتى لو وقفت أو ألغيت. بعدها قبل كل توصيلة بيوم يوصلك رابط الدفع، وبعد ما تدفع نوصله بموعده. لو صنف خالص نشيله من طلب هذاك الأسبوع.",
            "pause": "وقّفه مؤقتاً", "resume": "رجّع شغّله", "skip": "تخطّى الأسبوع الجاي", "change": "غيّر اليوم", "cancel": "ألغِ الاشتراك",
            "cancel_q": "أكيد تبي تلغي الاشتراك؟", "last": "آخر طلب", "pay": "ادفع", "paid": "مدفوع", "save": "خصم {n}٪ على الأصناف اللي ما عليها خصم",
-           "cancelled_p": "الاشتراك ملغي. تقدر تسوي اشتراك جديد من المتجر وقت ما تبي.", "back": "ارجع للمتجر", "off": "خصم الاشتراك"},
-    "en": {"title": "Your weekly subscription", "repeat": "Repeat this order every week", "repeat_p": "and save {n}% on items that aren't already discounted. Pause or cancel any time.",
+           "cancelled_p": "الاشتراك ملغي. تقدر تسوي اشتراك جديد من المتجر وقت ما تبي.", "back": "ارجع للمتجر", "off": "خصم الاشتراك", "prepay": "طلب الأسبوع الجاي مقدماً"},
+    "en": {"title": "Your weekly subscription", "repeat": "Repeat this order every week", "repeat_p": "and save {n}% on items that aren't already discounted. The first time you pay for this order and next week's in advance, then week by week. Pause or cancel any time.",
            "day": "Delivery day", "status": "Status", "next": "Next delivery", "slot": "Time", "addr": "Address",
-           "items_h": "What's in it", "how": "A day before each delivery you get a payment link; once paid we deliver on time. If an item runs out we leave it out that week.",
+           "items_h": "What's in it", "how": "Your first subscription week is paid with the first order and is delivered on time even if you pause or cancel. After that, a day before each delivery you get a payment link; once paid we deliver on time. If an item runs out we leave it out that week.",
            "pause": "Pause", "resume": "Resume", "skip": "Skip next week", "change": "Change day", "cancel": "Cancel subscription",
            "cancel_q": "Cancel the subscription?", "last": "Last order", "pay": "Pay", "paid": "Paid", "save": "{n}% off items not already discounted",
-           "cancelled_p": "This subscription is cancelled. You can start a new one from the store any time.", "back": "Back to the store", "off": "Subscription discount"},
+           "cancelled_p": "This subscription is cancelled. You can start a new one from the store any time.", "back": "Back to the store", "off": "Subscription discount", "prepay": "Next week, paid in advance"},
 }
