@@ -76,7 +76,7 @@ PAYMENT_MODE=mock still. Admin password is the ADMIN_PASSWORD env var in Render 
 - Setting `deals` {on, pct, days} in Dashboard → Settings → المخزون (default on, 25%, 1 day). Stock page lists what is on deal. Needs «تصلح كم يوم» when stock arrives.
 
 ## Weekly subscriptions (subs.py, /admin/subs, /sub/<token>)
-- Checkout tick «كرر هالطلب كل أسبوع» + weekday (site + app): `repeat: "weekly", weekday` (Python weekday, Mon=0). Every line gets `subs` pct off (setting `subs` {on, pct}, default on 5%). Saves a subscription (status pending → active when that first order is paid, storedb.mark_paid); orders.sub_id links them.
+- Checkout tick «كرر هالطلب كل أسبوع» + weekday (site + app): `repeat: "weekly", weekday` (Python weekday, Mon=0). Every line gets `subs` pct off (setting `subs` {on, pct}, default on 5%), except lines already below their normal price (boxes, sales, deals, build-your-own discount: subs.already_off; same rule in static/store.js and mobile/src/store.js alreadyOff). Saves a subscription (status pending → active when that first order is paid, storedb.mark_paid); orders.sub_id links them.
 - The day before each delivery day subs.run_due (called from before_request at most every 10 min per worker; claims a week by moving next_date first) makes a pending order priced from the catalog (app.price_cart lenient: out-of-stock items left out), notes say the delivery day, push to the app. Customer pays from /order/<id>. Staff: /admin/subs (WhatsApp pay link, make this week's order now, pause/resume/cancel). Customer: /sub/<token> (skip a week, pause, change day, cancel).
 
 ## Shop till / POS (pos.py, /pos)

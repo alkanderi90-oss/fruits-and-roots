@@ -26,6 +26,11 @@ const r3 = n => Math.round(n * 1000) / 1000;
 // a box's discount (e.g. 5%) comes off after adding up the picks; the box minimum is checked after it
 const applyDiscount = (p, price) => (p.options && p.options.discount_pct ? r3(price * (100 - p.options.discount_pct) / 100) : r3(price));
 function linePriceBefore(l) { return r3(l.p.price + l.choices.reduce((s, c) => s + c.price, 0)); }
+// already sold below its normal price (box, sale, today's deal, build-your-own discount): no subscription % on top
+function alreadyOff(l) {
+  if (l.variant) return !!(l.variant.old && l.variant.old > l.variant.price);
+  return l.p.old > l.p.price || !!(l.p.options && l.p.options.discount_pct);
+}
 function linePrice(l) {
   if (l.variant) return l.variant.price;
   return applyDiscount(l.p, linePriceBefore(l));
@@ -168,10 +173,11 @@ function totals() {
   const count = keys.reduce((s, k) => s + cart[k], 0);
   const sub = Math.round(keys.reduce((s, k) => s + linePrice(parseKey(k)) * cart[k], 0) * 1000) / 1000;
   const r = areaRule();
-  // weekly subscription ticked at checkout: the server takes SUBS.pct off every line (rounded per item)
+  // weekly subscription ticked at checkout: the server takes SUBS.pct off every line that has no other discount (rounded per item)
   const rep = document.getElementById('repeatChk');
   const subOff = rep && rep.checked ? Math.round(keys.reduce((s, k) => {
-    const u = linePrice(parseKey(k)); return s + (u - Math.round(u * (100 - SUBS.pct) * 10) / 1000) * cart[k];
+    const l = parseKey(k); if (alreadyOff(l)) return s;
+    const u = linePrice(l); return s + (u - Math.round(u * (100 - SUBS.pct) * 10) / 1000) * cart[k];
   }, 0) * 1000) / 1000 : 0;
   const net = sub - subOff;
   const del = net === 0 || (!r.never && net >= r.freeOver) ? 0 : r.fee;

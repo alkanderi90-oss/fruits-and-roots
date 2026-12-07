@@ -182,16 +182,16 @@ ORDER = {
 
 # Weekly subscription: checkout box + the customer's page /sub/<token>
 SUB = {
-    "ar": {"title": "اشتراكك الأسبوعي", "repeat": "كرر هالطلب كل أسبوع", "repeat_p": "ووفّر {n}٪ على كل طلب. توقفه أو تلغيه متى ما تبي.",
+    "ar": {"title": "اشتراكك الأسبوعي", "repeat": "كرر هالطلب كل أسبوع", "repeat_p": "ووفّر {n}٪ على الأصناف اللي ما عليها خصم. توقفه أو تلغيه متى ما تبي.",
            "day": "يوم التوصيل", "status": "الحالة", "next": "التوصيلة الجاية", "slot": "الوقت", "addr": "العنوان",
            "items_h": "شنو فيه", "how": "قبل كل توصيلة بيوم يوصلك رابط الدفع، وبعد ما تدفع نوصله بموعده. لو صنف خالص نشيله من طلب هذاك الأسبوع.",
            "pause": "وقّفه مؤقتاً", "resume": "رجّع شغّله", "skip": "تخطّى الأسبوع الجاي", "change": "غيّر اليوم", "cancel": "ألغِ الاشتراك",
-           "cancel_q": "أكيد تبي تلغي الاشتراك؟", "last": "آخر طلب", "pay": "ادفع", "paid": "مدفوع", "save": "خصم {n}٪ على كل طلب",
+           "cancel_q": "أكيد تبي تلغي الاشتراك؟", "last": "آخر طلب", "pay": "ادفع", "paid": "مدفوع", "save": "خصم {n}٪ على الأصناف اللي ما عليها خصم",
            "cancelled_p": "الاشتراك ملغي. تقدر تسوي اشتراك جديد من المتجر وقت ما تبي.", "back": "ارجع للمتجر", "off": "خصم الاشتراك"},
-    "en": {"title": "Your weekly subscription", "repeat": "Repeat this order every week", "repeat_p": "and save {n}% on every order. Pause or cancel any time.",
+    "en": {"title": "Your weekly subscription", "repeat": "Repeat this order every week", "repeat_p": "and save {n}% on items that aren't already discounted. Pause or cancel any time.",
            "day": "Delivery day", "status": "Status", "next": "Next delivery", "slot": "Time", "addr": "Address",
            "items_h": "What's in it", "how": "A day before each delivery you get a payment link; once paid we deliver on time. If an item runs out we leave it out that week.",
            "pause": "Pause", "resume": "Resume", "skip": "Skip next week", "change": "Change day", "cancel": "Cancel subscription",
-           "cancel_q": "Cancel the subscription?", "last": "Last order", "pay": "Pay", "paid": "Paid", "save": "{n}% off every order",
+           "cancel_q": "Cancel the subscription?", "last": "Last order", "pay": "Pay", "paid": "Paid", "save": "{n}% off items not already discounted",
            "cancelled_p": "This subscription is cancelled. You can start a new one from the store any time.", "back": "Back to the store", "off": "Subscription discount"},
 }

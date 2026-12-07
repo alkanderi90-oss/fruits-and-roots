@@ -24,6 +24,11 @@ const r3 = n => Math.round(n * 1000) / 1000;
 // a box's discount (e.g. 5%) comes off after adding up the picks; its minimum is checked after it
 export const applyDiscount = (p, price) => (p.options && p.options.discount_pct ? r3(price * (100 - p.options.discount_pct) / 100) : r3(price));
 export function linePriceBefore(l) { return r3(l.p.price + l.choices.reduce((s, c) => s + c.price, 0)); }
+// already sold below its normal price (box, sale, today's deal, build-your-own discount): no subscription % on top
+export function alreadyOff(l) {
+  if (l.variant) return !!(l.variant.old && l.variant.old > l.variant.price);
+  return l.p.old > l.p.price || !!(l.p.options && l.p.options.discount_pct);
+}
 export function linePrice(l) {
   if (l.variant) return l.variant.price;
   return applyDiscount(l.p, linePriceBefore(l));
@@ -99,12 +104,15 @@ export function StoreProvider({ children }) {
 
   // Totals for a delivery area (far areas can cost more; 0 free-over there = never free).
   // Without an area we use the one remembered from the last order, else the general fee.
-  // subPct: weekly subscription ticked at checkout — the server takes that percent off every line (rounded per item)
+  // subPct: weekly subscription ticked at checkout — the server takes that percent off every line that has no other discount (rounded per item)
   const totalsFor = useCallback((area, subPct = 0) => {
     const keys = Object.keys(cart).filter(k => parseKey(byId, k).p);
     const count = keys.reduce((s, k) => s + cart[k], 0);
     const full = Math.round(keys.reduce((s, k) => s + linePrice(parseKey(byId, k)) * cart[k], 0) * 1000) / 1000;
-    const sub = subPct ? Math.round(keys.reduce((s, k) => s + Math.round(linePrice(parseKey(byId, k)) * (100 - subPct) * 10) / 1000 * cart[k], 0) * 1000) / 1000 : full;
+    const sub = subPct ? Math.round(keys.reduce((s, k) => {
+      const l = parseKey(byId, k), u = linePrice(l);
+      return s + (alreadyOff(l) ? u : Math.round(u * (100 - subPct) * 10) / 1000) * cart[k];
+    }, 0) * 1000) / 1000 : full;
     const st = data?.settings || { fee: 0, freeOver: 0, minOrder: 0 };
     const x = (st.areaFees || {})[area];
     const rule = x ? { fee: x.fee, freeOver: x.freeOver, never: x.freeOver === 0 } : { fee: st.fee, freeOver: st.freeOver, never: false };

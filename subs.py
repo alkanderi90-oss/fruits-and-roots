@@ -52,11 +52,24 @@ def off(unit, pct):
     return (Decimal(unit) * (Decimal("100") - Decimal(str(pct))) / Decimal("100")).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
 
 
+def already_off(it):
+    """Line that already sells below its normal price (box, sale, «عروض اليوم», build-your-own box discount):
+    the subscription percent does not come on top of it."""
+    p = catalog.PRODUCTS.get(it["id"])
+    if not p:
+        return False
+    if it.get("variant_id"):
+        v = next((v for v in p["variants"] if v["id"] == it["variant_id"]), None)
+        return bool(v and v.get("old") and v["old"] > v["price"])
+    return p["old"] > p["price"] or bool((p.get("options") or {}).get("discount_pct"))
+
+
 def discount_lines(items, pct):
-    """Take the subscription percent off every line; returns the new subtotal."""
+    """Take the subscription percent off every line that has no other discount; returns the new subtotal."""
     total = Decimal("0")
     for it in items:
-        it["price"] = str(off(it["price"], pct))
+        if not already_off(it):
+            it["price"] = str(off(it["price"], pct))
         total += Decimal(it["price"]) * it["qty"]
     return total
 
