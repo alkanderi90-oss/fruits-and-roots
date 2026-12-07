@@ -101,7 +101,7 @@ S = {
 JS = {
     "ar": {
         "all": "الكل", "products": "منتج", "origin": "المنشأ", "out": "غير متوفر", "kw_tag": "🇰🇼 كويتي",
-        "off": "خصم {n}٪", "deal_tag": "عرض اليوم −{n}٪", "deal_note": "قريب الصلاحية، بسعر أقل", "pick_hint": "🧺 اختر {n} صنف من الخضار والفواكه والورقيات", "pick": "اختر",
+        "off": "خصم {n}٪", "deal_tag": "عرض اليوم −{n}٪", "deal_note": "ناضج وجاهز للأكل، بسعر أحلى", "pick_hint": "🧺 اختر {n} صنف من الخضار والفواكه والورقيات", "pick": "اختر",
         "added": "انضاف للسلة ✓", "bundle_added": "انضافت المجموعة للسلة ✓",
         "no_results": "ما لقينا نتائج لـ «{q}» 🥲", "empty_cart": "سلتك فاضية 🧺<br>ابدأ بإضافة منتجاتك",
         "free_over": "🚚 توصيل مجاني للطلبات فوق {v}", "left_free": "باقي <b>{v}</b> وتحصل توصيل مجاني 🚚",
@@ -121,7 +121,7 @@ JS = {
     },
     "en": {
         "all": "All", "products": "products", "origin": "Origin", "out": "Out of stock", "kw_tag": "🇰🇼 Kuwaiti",
-        "off": "{n}% off", "deal_tag": "Today's deal −{n}%", "deal_note": "Near best-before, lower price", "pick_hint": "🧺 Pick {n} items from vegetables, fruits and greens", "pick": "Pick",
+        "off": "{n}% off", "deal_tag": "Today's deal −{n}%", "deal_note": "Perfectly ripe, ready to enjoy", "pick_hint": "🧺 Pick {n} items from vegetables, fruits and greens", "pick": "Pick",
         "added": "Added to cart ✓", "bundle_added": "Box added to cart ✓",
         "no_results": "No results for “{q}” 🥲", "empty_cart": "Your cart is empty 🧺<br>Start adding products",
         "free_over": "🚚 Free delivery on orders over {v}", "left_free": "<b>{v}</b> more for free delivery 🚚",
