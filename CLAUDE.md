@@ -52,7 +52,7 @@ PAYMENT_MODE=mock still. Admin password is the ADMIN_PASSWORD env var in Render 
 - App stores: Google Play developer account opened 2026-12-08. Apple Developer ($99/yr) waits for the D-U-N-S number (D&B questionnaire sent 2026-12-08). Once approved: owner adds us + the Expo account (team madawdols-team); switch mobile runtimeVersion policy from sdkVersion to appVersion; EAS build; store listings in Arabic + English; submit.
 - Real payments: owner rotates the MyFatoorah key (it was pasted in chat once) and sets MYFATOORAH_API_KEY on Render themselves; then PAYMENT_MODE=live only with the owner's explicit OK.
 - Owner fills in the dashboard Settings: real delivery slots, and invoice header fields (IBAN, commercial registration).
-- Custom box 1843102 choice prices = store prices for the same amount (2026-12-08, data/overrides.json choice_prices). No store match, pomegranate 0.9 = Yemeni (owner's pick). Left as is: cucumbers 1 kg 0.35, tomato tray 1.75, romaine 350 g 0.35, dill 0.18.
+- Custom box 1843102 choice prices = store prices for the same amount (2026-12-08, data/overrides.json choice_prices). Pomegranate 0.9 = Yemeni (owner's pick). No store match, left as is: cucumbers 1 kg 0.35, tomato tray 1.75, romaine 350 g 0.35, dill 0.18.
 
 ## Owner dashboard (/admin)
 - Code: admin.py (routes), storedb.py (database, stock, settings), templates/admin/, static/admin.css + admin.js. Login = ADMIN_PASSWORD (basic auth).
