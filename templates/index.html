@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="en" href="{{ url_for('index', lang='en', _external=True) }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_v('style.css')) }}">
 </head>
 <body>
 
@@ -83,22 +83,28 @@
     <div class="sec-head"><div><h2>{{ t.offers_h }}</h2><p>{{ t.offers_p }}</p></div></div>
     <div class="offers">
       <div class="offer green">
-        <div>
+        <span class="o-glow" aria-hidden="true"></span><span class="o-leaf l1" aria-hidden="true"></span><span class="o-leaf l2" aria-hidden="true"></span>
+        <div class="o-text">
+          <span class="o-save" data-save-of="1835462" hidden></span>
           <h3>{{ t.veg_offer_h|safe }}</h3>
           <p>{{ t.veg_offer_p }}</p>
           <button class="btn btn-sm btn-white" data-add="1835462">{{ t.add_to_cart }}</button>
         </div>
-        <img src="/static/img/75201c003c940d98775dd5133419ea2c.jpg" alt="">
+        <div class="o-pic" data-inside="1835462"><img src="/static/img/box-1835462.jpg" alt=""></div>
       </div>
       <div class="offer sand">
-        <div>
+        <span class="o-glow" aria-hidden="true"></span>
+        <div class="o-text">
           <h3>{{ t.wed_offer_h|safe }}</h3>
           <p>{{ t.wed_offer_p }}</p>
           <button class="btn btn-sm btn-green" data-add="1833959">{{ t.add_to_cart }}</button>
         </div>
-        <img src="/static/img/9fc77f9d56bd313ea84f3c637a5e6a7f.jpg" alt="">
+        <div class="o-pic"><img src="/static/img/9fc77f9d56bd313ea84f3c637a5e6a7f.jpg" alt=""></div>
       </div>
     </div>
+    <div class="boxes-head"><h3 id="boxesH"></h3><div class="boxes-nav"><button class="icon-btn" id="boxPrev" type="button">‹</button><button class="icon-btn" id="boxNext" type="button">›</button></div></div>
+    <div class="boxes" id="boxRow"></div>
+    <div class="box-dots" id="boxDots" aria-hidden="true"></div>
   </section>
 
   <section id="shop">
@@ -256,6 +262,6 @@ const SUBS = {{ subs|tojson }};
 const CDN = {{ cdn|tojson }};
 const S = {{ settings|tojson }};
 </script>
-<script src="{{ url_for('static', filename='store.js') }}"></script>
+<script src="{{ url_for('static', filename='store.js', v=asset_v('store.js')) }}"></script>
 </body>
 </html>

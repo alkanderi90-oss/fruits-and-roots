@@ -6,6 +6,6 @@
 <meta name="robots" content="noindex">
 <title>{{ title or ('Fruits & Roots' if lang == 'en' else 'فروتس اند روتس') }}</title>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_v('style.css')) }}">
 </head>
 <body>

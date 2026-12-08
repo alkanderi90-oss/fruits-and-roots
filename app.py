@@ -21,6 +21,17 @@ import couriers  # noqa: E402
 import subs  # noqa: E402
 
 app = Flask(__name__)
+
+
+@app.context_processor
+def _asset_version():
+    """?v=<file time> on the site's CSS/JS, so phones pick up a new design right after a deploy."""
+    def v(name):
+        try:
+            return int(os.path.getmtime(os.path.join(app.static_folder, name)))
+        except OSError:
+            return 0
+    return {"asset_v": v}
 # Behind a hosting proxy (Render): trust its X-Forwarded-* headers so links use https and the real host
 from werkzeug.middleware.proxy_fix import ProxyFix  # noqa: E402
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)

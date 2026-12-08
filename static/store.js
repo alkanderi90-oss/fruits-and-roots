@@ -113,10 +113,11 @@ function cardHtml(p) {
   const sub = p.deal ? `<div class="origin deal-note">${L.deal_note}</div>` : p.options ? `<div class="origin build-hint">${L.choose_hint}</div>`
     : p.origin ? `<div class="origin">${L.origin}: ${esc(p.origin)}</div>`
     : p.note ? `<div class="origin">${esc(p.note)}</div>` : '';
+  const save = inCat(p, 'pk') && p.old > p.price ? `<span class="save-chip">${f('save_chip', { v: kd(Math.round((p.old - p.price) * 1000) / 1000) })}</span>` : '';
   const inside = p.contents ? `<button type="button" class="inside-btn" data-inside="${p.id}">${L.inside} <small>${f('inside_n', { n: ar(p.contents.length) })}</small></button>` : '';
   const open = p.options ? ` data-build="${p.id}" style="cursor:pointer"` : p.contents ? ` data-inside="${p.id}" style="cursor:pointer"` : '';
   return `<article class="card" data-card="${p.id}"><div class="img"${open}>${tag}<img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></div>
-    <div class="body"><h4>${esc(p.name)}</h4>${sub}${inside}${sizesHtml(p)}
+    <div class="body"><h4>${esc(p.name)}</h4>${sub}${save}${inside}${sizesHtml(p)}
     <div class="foot"><div class="price">${priceHtml(p)}</div><div data-ctl="${p.id}">${control(p)}</div></div></div></article>`;
 }
 function renderGrid() {
@@ -139,7 +140,7 @@ let lastCount = Infinity;   // no bump on first paint
 function bump(el) { if (!el || calm.matches) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 // the product photo flies into the cart button (or the bottom bar on phones)
 function flyToCart(card) {
-  const img = card && card.querySelector('.img img');
+  const img = card && card.querySelector('.img img, .o-pic img');
   if (!img || calm.matches || !img.animate) return;
   const mb = $('#mbar'), target = getComputedStyle(mb).display !== 'none' ? mb : $('#cartBtn');
   const a = img.getBoundingClientRect(), b = target.getBoundingClientRect();
@@ -228,7 +229,7 @@ document.addEventListener('click', e => {
     let key = a.dataset.add;
     if (byId[key] && byId[key].options) { openBuilder(key); return; }   // featured boxes with choices
     if (byId[key] && byId[key].variants.length) key = cardKey(byId[key]);
-    flyToCart(a.closest('.card'));
+    flyToCart(a.closest('.card, .offer'));
     setQty(key, (cart[key] || 0) + 1); toast(L.added);
   }
   if (i) setQty(i.dataset.inc, cart[i.dataset.inc] + 1);
@@ -417,6 +418,46 @@ $('#bClose').onclick = closeBuilder; $('#bOverlay').onclick = closeBuilder;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBuilder(); });
 
 restoreForm(); renderGrid(); renderCart();
+
+// ---- offers: live prices on the promo cards, and a moving row of every value box ----
+(function offers() {
+  document.querySelectorAll('[data-price-of]').forEach(el => { const p = byId[el.dataset.priceOf]; if (p) el.textContent = kd(p.price); });
+  document.querySelectorAll('[data-save-of]').forEach(el => { const p = byId[el.dataset.saveOf];
+    if (p && p.old > p.price) { el.textContent = f('save_chip', { v: kd(Math.round((p.old - p.price) * 1000) / 1000) }); el.hidden = false; } });
+  const row = $('#boxRow'); if (!row) return;
+  const boxes = PRODUCTS.filter(p => inCat(p, 'pk') && p.in_stock)
+    .sort((a, b) => (b.old > b.price ? b.old - b.price : 0) - (a.old > a.price ? a.old - a.price : 0));
+  if (!boxes.length) { row.closest('section').querySelector('.boxes-head').hidden = true; return; }
+  $('#boxesH').innerHTML = `${L.boxes_h} <small>${ar(boxes.length)}</small>`;
+  row.innerHTML = boxes.map(cardHtml).join('');
+  [...row.children].forEach((c, n) => c.style.setProperty('--i', Math.min(n, 6)));
+  const chev = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const rtl = document.dir === 'rtl';
+  $('#boxPrev').innerHTML = chev(rtl ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'); $('#boxPrev').setAttribute('aria-label', L.prev);
+  $('#boxNext').innerHTML = chev(rtl ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'); $('#boxNext').setAttribute('aria-label', L.next);
+  const dots = $('#boxDots'); dots.innerHTML = boxes.map(() => '<i></i>').join('');
+  const cards = () => [...row.children];
+  const current = () => {   // the card whose start edge is closest to the row's start edge
+    const r = row.getBoundingClientRect(), edge = rtl ? r.right : r.left;
+    let best = 0, d = Infinity;
+    cards().forEach((c, n) => { const b = c.getBoundingClientRect(), x = Math.abs((rtl ? b.right : b.left) - edge); if (x < d) { d = x; best = n; } });
+    return best;
+  };
+  const go = n => { const cs = cards(); n = (n + cs.length) % cs.length;
+    const c = cs[n], r = row.getBoundingClientRect(), b = c.getBoundingClientRect();
+    row.scrollBy({ left: rtl ? b.right - r.right : b.left - r.left, behavior: calm.matches ? 'auto' : 'smooth' }); };
+  const mark = () => { const n = current(); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === n)); };
+  row.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true }); mark();
+  $('#boxPrev').onclick = () => { go(current() - 1); hold(); };
+  $('#boxNext').onclick = () => { go(current() + 1); hold(); };
+  // moves on by itself while on screen; stops for a while once the customer touches it
+  let seen = false, until = 0;
+  const hold = () => { until = Date.now() + 9000; };
+  ['pointerdown', 'wheel', 'touchstart', 'focusin'].forEach(ev => row.addEventListener(ev, hold, { passive: true }));
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen && !row.classList.contains('live')) { row.classList.add('live'); setTimeout(() => row.classList.add('done'), 1600); } }, { threshold: .35 }).observe(row);
+  else row.classList.add('live', 'done');
+  if (!calm.matches) setInterval(() => { if (seen && Date.now() > until && !document.hidden) go(current() + 1); }, 3800);
+})();
 
 // Sections fade up gently as they scroll into view (CSS skips it when the phone asks for less motion)
 if ('IntersectionObserver' in window) {
