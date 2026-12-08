@@ -14,6 +14,7 @@ Paused 2026-11-30 while the owners decide. The approved design is saved as git t
 - The shop's own value boxes (ids 91000xx) live in `data/house_products.json`, made by `tools/house_boxes.py` (contents = real store items; `old` = items bought one by one). Each has `contents`, shown as «شنو فيها؟» on the website and app cards. Box photos `static/img/box-*.jpg` were rendered from the items' photos. Products are listed in category order.
 - Choice lists: custom box 1843102 (12–20 picks, same item may repeat, customer pays ≥ 10 KD after discount, price = sum − 5%), custom basket 1881966 (5.5 + extras, exactly 7 picks, same item may repeat), watermelon tray 1881816 (pick 1 weight).
 - Featured ids for home/offers in `catalog.FEATURED`.
+- Categories: `catalog.CATEGORIES` (icons from tools/category_art.py). Nuts, juices, pickles, groceries, household (added 2026-12-08) start empty: `public_categories` hides any category with no visible product, so they appear on the site/app once the owner puts a product in them from the dashboard.
 
 ## Decisions already made
 - UI is Arabic, right-to-left, mobile-first. Talk to the owner in Kuwaiti Arabic.

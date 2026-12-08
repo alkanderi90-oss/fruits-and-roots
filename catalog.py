@@ -40,6 +40,11 @@ CATEGORIES = [
     {"id": "lv", "name": "ورقيات", "name_en": "Leafy Greens & Herbs", "icon": "leafy-greens"},
     {"id": "dt", "name": "التمور", "name_en": "Dates", "icon": "dates"},
     {"id": "sp", "name": "البهارات والحبوب", "name_en": "Spices & Grains", "icon": "spices"},
+    {"id": "nt", "name": "المكسرات", "name_en": "Nuts", "icon": "nuts"},
+    {"id": "jc", "name": "العصائر", "name_en": "Juices", "icon": "juices"},
+    {"id": "pc", "name": "المخللات", "name_en": "Pickles", "icon": "pickles"},
+    {"id": "gr", "name": "المواد الغذائية", "name_en": "Groceries", "icon": "groceries"},
+    {"id": "hh", "name": "مستلزمات المنزل", "name_en": "Household Supplies", "icon": "household"},
 ]
 
 # «عروض اليوم»: shown first, only while some item is close to going bad (see apply_deals)
@@ -48,7 +53,9 @@ DEALS = {}  # product id -> {"pct", "days_left", "qty"} for items on a near-expi
 
 
 def public_categories():
-    return ([DEAL_CAT] if DEALS else []) + CATEGORIES
+    """Categories the shop shows: an empty one stays hidden until its first product is added."""
+    used = {c for p in PRODUCTS.values() if not p.get("hidden") for c in p.get("cats", [])}
+    return ([DEAL_CAT] if DEALS else []) + [c for c in CATEGORIES if c["id"] in used]
 
 
 # Featured on the home page / offers (Ordable product ids)
@@ -166,7 +173,7 @@ def _json_safe(p):
 
 
 def _cat_rank(p):
-    order = [c["id"] for c in public_categories()]
+    order = [c["id"] for c in [DEAL_CAT] + CATEGORIES]
     return min((order.index(c) for c in p.get("cats", []) if c in order), default=len(order))
 
 

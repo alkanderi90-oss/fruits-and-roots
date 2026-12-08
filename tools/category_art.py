@@ -339,7 +339,134 @@ def spices():
     save("spices", a)
 
 
+def nuts():
+    a = Art(); a.ground(rx=70)
+    a.add(f'<ellipse cx="100" cy="116" rx="66" ry="15" fill="{a.lg([(0, "#5c3a1c"), (1, "#8a5a2c")])}"/>')
+    # a heap: almonds, cashews, pistachios, walnut halves
+    for x, y, r in [(64, 108, -30), (92, 98, 20), (132, 106, -10), (110, 112, 40), (78, 116, 10), (146, 114, 25), (100, 90, -15)]:
+        a.add(f'<g transform="translate({x} {y}) rotate({r})"><path d="M-12 0 Q-4 -8 12 0 Q-4 8 -12 0Z" fill="{a.rg([(0, "#e8a86a"), (.55, "#b06a32"), (1, "#5e3010")], .35, .3)}"/>'
+              '<path d="M-8 -1 Q0 -3 8 0" stroke="#6a3814" stroke-width=".8" fill="none" opacity=".6"/>'
+              '<ellipse cx="-3" cy="-2.5" rx="3.5" ry="1.2" fill="#fff" opacity=".45" filter="url(#b1)"/></g>')
+    for x, y, r in [(80, 100, 30), (120, 96, -40), (138, 120, 60), (96, 120, -20)]:
+        a.add(f'<g transform="translate({x} {y}) rotate({r})"><path d="M-10 -4 Q-12 8 0 10 Q12 10 10 0 Q6 4 2 2 Q-2 -2 -2 -8 Q-8 -8 -10 -4Z" fill="{a.rg([(0, "#fff6df"), (.6, "#ecd2a2"), (1, "#b48a52")], .4, .35)}"/>'
+              '<ellipse cx="-5" cy="2" rx="2.5" ry="1.3" fill="#fff" opacity=".6" filter="url(#b1)"/></g>')
+    for x, y, r in [(70, 122, -10), (116, 104, 15), (154, 104, -30), (104, 126, 5)]:
+        a.add(f'<g transform="translate({x} {y}) rotate({r})"><ellipse rx="9" ry="7" fill="{a.rg([(0, "#fbf2dc"), (1, "#c9b088")], .4, .35)}"/>'
+              f'<path d="M-6 -1 Q0 -9 6 -1 Q0 3 -6 -1Z" fill="{a.rg([(0, "#c8ee7a"), (1, "#5f8a1c")], .4, .4)}"/>'
+              '<ellipse cx="-3" cy="-3" rx="2.4" ry="1" fill="#fff" opacity=".6" filter="url(#b1)"/></g>')
+    for x, y, r in [(88, 108, 0), (124, 116, 20)]:
+        a.add(f'<g transform="translate({x} {y}) rotate({r})"><path d="M-11 0 Q-11 -10 0 -10 Q11 -10 11 0 Q11 9 0 9 Q-11 9 -11 0Z" fill="{a.rg([(0, "#d8a160"), (.6, "#99602a"), (1, "#4e2a0c")], .35, .3)}"/>'
+              '<path d="M0 -9 V8 M-7 -4 Q-3 0 -7 4 M7 -4 Q3 0 7 4" stroke="#4e2a0c" stroke-width="1.2" fill="none" opacity=".7"/></g>')
+    wood = a.lg([(0, "#d79a5c"), (.6, "#a8682f"), (1, "#6e3f16")])
+    a.add(f'<path d="M34 116 Q38 172 100 172 Q162 172 166 116 Q100 136 34 116Z" fill="{wood}"/>')
+    a.add('<path d="M34 116 Q100 136 166 116" stroke="#f0c48e" stroke-width="2.5" fill="none" opacity=".8"/>')
+    for yy in (136, 150):
+        a.add(f'<path d="M{46 + (yy-136)//2} {yy} Q100 {yy+12} {154 - (yy-136)//2} {yy}" stroke="#7a4518" stroke-width="1.5" fill="none" opacity=".45"/>')
+    a.hi(66, 144, 14, 4, 15, .45)
+    save("nuts", a)
+
+
+def juices():
+    a = Art(); a.ground(rx=72)
+    # bottle of orange juice (back)
+    glass = a.lg([(0, "#fff"), (.15, "#ffe2a8"), (.5, "#ffb52e"), (.85, "#f08a0c"), (1, "#c86a04")], 0, 0, 1, 0)
+    a.add(f'<path d="M58 60 H82 V74 Q96 84 96 102 V164 Q96 172 88 172 H52 Q44 172 44 164 V102 Q44 84 58 74Z" fill="{glass}"/>')
+    a.add(f'<rect x="56" y="46" width="28" height="16" rx="4" fill="{a.lg([(0, "#3fa535"), (1, "#14520f")])}"/>')
+    a.add(f'<rect x="46" y="116" width="48" height="30" rx="4" fill="#fff" opacity=".92"/>')
+    a.orange(70, 131, 9)
+    a.hi(52, 112, 4, 26, 0, .7)
+    # glass with straw (front right)
+    a.add('<path d="M134 62 L122 106" stroke="#d6453d" stroke-width="5" stroke-linecap="round"/>')
+    a.add('<path d="M134 62 L122 106" stroke="#fff" stroke-width="5" stroke-dasharray="5 6" stroke-linecap="round" opacity=".9"/>')
+    a.add(f'<path d="M100 96 H156 L150 166 Q149 172 142 172 H114 Q107 172 106 166Z" fill="{a.lg([(0, "#ffd06a"), (1, "#f08a0c")], 0, 0, 1, 0)}"/>')
+    a.add('<path d="M100 96 H156 L150 166 Q149 172 142 172 H114 Q107 172 106 166Z" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"/>')
+    a.add('<ellipse cx="128" cy="104" rx="25" ry="4" fill="#fff3c8" opacity=".8"/>')
+    a.hi(110, 130, 3.5, 22, 4, .75)
+    # half orange at the front
+    a.add(f'<ellipse cx="160" cy="160" rx="18" ry="13" fill="{a.rg([(0, "#ffb14a"), (1, "#d86a04")])}"/>')
+    a.add(f'<ellipse cx="160" cy="154" rx="16" ry="8" fill="{a.rg([(0, "#fff0b0"), (.7, "#ffb52e"), (1, "#f08a0c")], .5, .5, .6)}"/>')
+    for k in range(8):
+        ang = math.radians(k * 45)
+        a.add(f'<path d="M160 154 L{160+math.cos(ang)*13:.1f} {154+math.sin(ang)*6.5:.1f}" stroke="#fff6d6" stroke-width="1.2" opacity=".8"/>')
+    save("juices", a)
+
+
+def pickles():
+    a = Art(); a.ground(rx=62)
+    # brine
+    a.add(f'<rect x="48" y="66" width="104" height="104" rx="22" fill="{a.lg([(0, "#e9efa0"), (1, "#b9c24a")], 0, 0, 1, 0)}"/>')
+    # cucumbers, carrot, chilli inside
+    a.cucumber(78, 116, 82, 80, 20)
+    a.cucumber(122, 116, 96, 82, 20)
+    a.carrot(100, 120, 4, .85)
+    a.add(f'<path d="M66 150 Q80 140 92 152" stroke="{a.lg([(0, "#ff7a6a"), (1, "#c3241a")])}" stroke-width="7" stroke-linecap="round" fill="none"/>')
+    a.add(f'<path d="M110 150 Q124 140 136 152" stroke="{a.lg([(0, "#ffe56a"), (1, "#d8a012")])}" stroke-width="7" stroke-linecap="round" fill="none"/>')
+    # jar glass on top
+    a.add(f'<rect x="48" y="66" width="104" height="104" rx="22" fill="{a.lg([(0, "#ffffff"), (.2, "#ffffff00"), (.85, "#ffffff00"), (1, "#ffffff")], 0, 0, 1, 0)}" opacity=".55"/>')
+    a.add('<rect x="48" y="66" width="104" height="104" rx="22" fill="none" stroke="#fff" stroke-width="2.5" opacity=".75"/>')
+    a.hi(60, 110, 4, 28, 0, .75)
+    # lid
+    a.add(f'<rect x="52" y="44" width="96" height="24" rx="7" fill="{a.lg([(0, "#ffd96a"), (.5, "#e0a020"), (1, "#9a6408")])}"/>')
+    for xx in range(58, 146, 6):
+        a.add(f'<path d="M{xx} 47 V65" stroke="#8a5a08" stroke-width="1" opacity=".35"/>')
+    a.add('<path d="M56 48 H144" stroke="#fff5c8" stroke-width="2" opacity=".8"/>')
+    save("pickles", a)
+
+
+def groceries():
+    a = Art(); a.ground(rx=76)
+    # olive oil bottle (back left)
+    a.add(f'<path d="M58 44 H70 V64 Q84 74 84 92 V166 Q84 172 78 172 H50 Q44 172 44 166 V92 Q44 74 58 64Z" fill="{a.lg([(0, "#f3f7a0"), (.5, "#b8c22a"), (1, "#6a7208")], 0, 0, 1, 0)}"/>')
+    a.add(f'<rect x="56" y="36" width="16" height="10" rx="3" fill="{a.lg([(0, "#3fa535"), (1, "#14520f")])}"/>')
+    a.add('<rect x="46" y="112" width="36" height="28" rx="3" fill="#fff" opacity=".92"/>')
+    a.add('<ellipse cx="64" cy="126" rx="6" ry="9" fill="#4f6a14"/>')
+    a.hi(50, 100, 3.5, 22, 0, .7)
+    # rice sack (centre)
+    sack = a.lg([(0, "#f6ecd6"), (.6, "#e0cfa8"), (1, "#a88a58")], 0, 0, 1, 0)
+    a.add(f'<path d="M78 82 Q86 72 100 76 Q114 72 122 82 L128 92 Q140 120 136 160 Q134 174 120 174 H80 Q66 174 64 160 Q60 120 72 92Z" fill="{sack}"/>')
+    a.add('<path d="M76 90 Q100 98 124 90" stroke="#a88a58" stroke-width="3" fill="none"/>')
+    a.add('<path d="M82 76 Q100 66 118 76 Q100 82 82 76Z" fill="#fffaf0"/>')
+    for x, y in [(90, 76), (98, 72), (106, 75), (112, 73), (95, 79), (104, 79)]:
+        a.add(f'<ellipse cx="{x}" cy="{y}" rx="2.4" ry="1.1" fill="#fff" stroke="#d8ccb0" stroke-width=".4"/>')
+    a.add('<rect x="80" y="118" width="40" height="26" rx="5" fill="#0f3d24"/>')
+    a.add('<path d="M88 126 H112 M88 134 H104" stroke="#c6f36b" stroke-width="3" stroke-linecap="round"/>')
+    a.hi(76, 120, 4, 22, 0, .5)
+    # honey jar (front right)
+    a.add(f'<rect x="122" y="118" width="48" height="52" rx="12" fill="{a.lg([(0, "#ffd36a"), (.5, "#e09412"), (1, "#a05a04")], 0, 0, 1, 0)}"/>')
+    a.add(f'<rect x="124" y="106" width="44" height="14" rx="5" fill="{a.lg([(0, "#e05a4a"), (1, "#8a1a12")])}"/>')
+    a.add('<path d="M126 110 H166" stroke="#fff" stroke-width="1.5" opacity=".5"/>')
+    a.hi(130, 140, 3, 14, 0, .7)
+    save("groceries", a)
+
+
+def household():
+    a = Art(); a.ground(rx=76)
+    # paper towel roll (back)
+    a.add(f'<rect x="36" y="72" width="52" height="98" rx="6" fill="{a.lg([(0, "#ffffff"), (.6, "#eef2ec"), (1, "#c9d2c6")], 0, 0, 1, 0)}"/>')
+    a.add('<ellipse cx="62" cy="72" rx="26" ry="8" fill="#f8faf6" stroke="#d8dfd4"/>')
+    a.add('<ellipse cx="62" cy="72" rx="8" ry="3" fill="#b9a27a"/>')
+    for yy in (96, 120, 144):
+        a.add(f'<path d="M36 {yy} H88" stroke="#d8dfd4" stroke-width="1.2" stroke-dasharray="3 3"/>')
+    # spray bottle
+    body = a.lg([(0, "#bfefff"), (.5, "#3aa7d8"), (1, "#145a8a")], 0, 0, 1, 0)
+    a.add(f'<path d="M98 86 H138 V96 Q148 106 148 122 V164 Q148 172 140 172 H96 Q88 172 88 164 V122 Q88 106 98 96Z" fill="{body}"/>')
+    a.add('<rect x="96" y="124" width="44" height="26" rx="4" fill="#fff" opacity=".9"/>')
+    a.add('<path d="M104 132 H132 M104 140 H122" stroke="#3aa7d8" stroke-width="3" stroke-linecap="round"/>')
+    a.hi(96, 112, 3.5, 18, 0, .7)
+    head = a.lg([(0, "#ffffff"), (1, "#c9d2c6")])
+    a.add(f'<path d="M104 86 V70 H128 L148 60 V72 L136 78 V86Z" fill="{head}" stroke="#aab4a6" stroke-width="1"/>')
+    a.add(f'<path d="M128 76 Q122 92 118 96" stroke="#aab4a6" stroke-width="5" stroke-linecap="round" fill="none"/>')
+    a.add(f'<path d="M128 76 Q122 92 118 96" stroke="{a.lg([(0, "#ffffff"), (1, "#dfe6dc")])}" stroke-width="3.5" stroke-linecap="round" fill="none"/>')
+    # sponge (front)
+    a.add(f'<g transform="rotate(-8 152 160)"><rect x="128" y="146" width="48" height="22" rx="5" fill="{a.lg([(0, "#ffe66a"), (1, "#e0b010")])}"/>'
+          f'<rect x="128" y="140" width="48" height="10" rx="4" fill="{a.lg([(0, "#6ad46a"), (1, "#1a7a2a")])}"/>'
+          + "".join(f'<circle cx="{x}" cy="{y}" r="1.4" fill="#b88a08" opacity=".5"/>' for x, y in [(136, 156), (146, 160), (158, 154), (166, 162), (152, 164)])
+          + '</g>')
+    save("household", a)
+
+
 if __name__ == "__main__":
-    for f in (vegetables, kuwaiti_vegetables, fruits, leafy_greens, dates, fruit_baskets, platters, packages, spices):
+    for f in (vegetables, kuwaiti_vegetables, fruits, leafy_greens, dates, fruit_baskets, platters, packages, spices,
+              nuts, juices, pickles, groceries, household):
         f()
     print("written to", os.path.abspath(OUT))
