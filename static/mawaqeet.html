@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مواقيت الصلاة — الكويت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Readex Pro",system-ui,"Geeza Pro",sans-serif;
+    background:radial-gradient(ellipse at top,#164f31 0%,#0b2e1b 55%,#061a0f 100%);
+    color:#f3f7ef;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:4vh 4vw;cursor:default;overflow:hidden;
+  }
+  header{text-align:center}
+  .clock{font-size:15vh;font-weight:700;letter-spacing:.02em;line-height:1;font-variant-numeric:tabular-nums}
+  .clock small{font-size:5vh;font-weight:300;margin-inline-start:1.2vw;opacity:.7}
+  .dates{margin-top:1.5vh;font-size:3.4vh;font-weight:300;opacity:.85}
+  .dates b{font-weight:500;color:#c6f36b}
+  .next{text-align:center;font-size:3.6vh;font-weight:300}
+  .next .left{display:block;font-size:8vh;font-weight:700;color:#c6f36b;font-variant-numeric:tabular-nums;margin-top:.5vh}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1.6vw;width:100%}
+  .p{background:rgba(255,255,255,.06);border-radius:2.2vh;padding:3vh 1vw;text-align:center;transition:all .4s}
+  .p .n{font-size:3.8vh;font-weight:500;opacity:.9}
+  .p .t{font-size:7vh;font-weight:700;margin-top:1vh;font-variant-numeric:tabular-nums}
+  .p.sun{opacity:.6}
+  .p.past{opacity:.4}
+  .p.on{background:#c6f36b;color:#0f3d24;transform:scale(1.06);box-shadow:0 2vh 6vh rgba(198,243,107,.25);opacity:1}
+  .hint{position:fixed;bottom:1.2vh;left:1.5vw;font-size:1.6vh;opacity:.35}
+  body.fs .hint{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="clock" id="clock">--:--</div>
+  <div class="dates" id="dates"></div>
+</header>
+<div class="next" id="next"></div>
+<div class="grid" id="grid"></div>
+<div class="hint">اضغط على الشاشة أو حرف F للشاشة الكاملة · مدينة الكويت</div>
+<script>
+// Kuwait City, UTC+3, Kuwait method: Fajr 18°, Isha 17.5°, Asr = shadow 1x
+const LAT=29.3759, LNG=47.9774, TZ=3, FAJR=18, ISHA=17.5;
+const NAMES=[["fajr","الفجر"],["sunrise","الشروق"],["dhuhr","الظهر"],["asr","العصر"],["maghrib","المغرب"],["isha","العشاء"]];
+
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI, fix=(a,b)=>((a%b)+b)%b;
+function sunPos(jd){
+  const D=jd-2451545, g=fix(357.529+0.98560028*D,360), q=fix(280.459+0.98564736*D,360);
+  const L=fix(q+1.915*Math.sin(rad(g))+0.020*Math.sin(rad(2*g)),360), e=23.439-0.00000036*D;
+  const RA=fix(deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)),Math.cos(rad(L))))/15,24);
+  return {dec:deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L)))), eqt:q/15-RA};
+}
+function times(date){
+  const y=date.getFullYear(), m=date.getMonth()+1, d=date.getDate();
+  let Y=y,M=m; if(M<=2){Y--;M+=12}
+  const A=Math.floor(Y/100), jd0=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+d+2-A+Math.floor(A/4)-1524.5-LNG/360;
+  const noon=t=>{const e=sunPos(jd0+t/24).eqt;return fix(12-e,24)};
+  const at=(angle,t,ccw)=>{const {dec}=sunPos(jd0+t/24);
+    const T=deg(Math.acos((-Math.sin(rad(angle))-Math.sin(rad(dec))*Math.sin(rad(LAT)))/(Math.cos(rad(dec))*Math.cos(rad(LAT)))))/15;
+    return noon(t)+(ccw?-T:T)};
+  const asrAngle=t=>{const {dec}=sunPos(jd0+t/24);return -deg(Math.atan(1/(1+Math.tan(rad(Math.abs(LAT-dec))))))};
+  let r={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};
+  for(let i=0;i<2;i++){
+    r={fajr:at(FAJR,r.fajr,true),sunrise:at(0.833,r.sunrise,true),dhuhr:noon(r.dhuhr),
+       asr:at(asrAngle(r.asr),r.asr,false),maghrib:at(0.833,r.maghrib,false),isha:at(ISHA,r.isha,false)};
+  }
+  const out={};
+  for(const k in r){const h=r[k]+TZ-LNG/15, mins=Math.round(h*60);
+    const dt=new Date(y,m-1,d,0,0,0); dt.setMinutes(mins); out[k]=dt;}
+  out.dhuhr.setMinutes(out.dhuhr.getMinutes()+0);
+  return out;
+}
+const two=n=>String(n).padStart(2,"0");
+const fmt12=dt=>{let h=dt.getHours()%12||12;return h+":"+two(dt.getMinutes())};
+const ampm=dt=>dt.getHours()<12?"ص":"م";
+
+const grid=document.getElementById("grid");
+let cells={}, dayKey="";
+function build(t){
+  grid.innerHTML="";cells={};
+  for(const [k,n] of NAMES){
+    const el=document.createElement("div");el.className="p"+(k==="sunrise"?" sun":"");
+    el.innerHTML=`<div class="n">${n}</div><div class="t">${fmt12(t[k])} <small style="font-size:.45em;font-weight:300">${ampm(t[k])}</small></div>`;
+    grid.appendChild(el);cells[k]=el;
+  }
+}
+function tick(){
+  const now=new Date(), key=now.toDateString();
+  let t=times(now);
+  if(key!==dayKey){dayKey=key;build(t);
+    const greg=new Intl.DateTimeFormat("ar-KW",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+    const hij=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(now);
+    document.getElementById("dates").innerHTML=`${greg} · <b>${hij}</b>`;
+  }
+  let h=now.getHours()%12||12;
+  document.getElementById("clock").innerHTML=`${h}:${two(now.getMinutes())}<small>${two(now.getSeconds())} ${ampm(now)}</small>`;
+  // next prayer (sunrise not counted as a prayer)
+  const order=["fajr","dhuhr","asr","maghrib","isha"];
+  let nk=order.find(k=>t[k]>now), nt;
+  if(nk){nt=t[nk]}else{const tm=new Date(now);tm.setDate(tm.getDate()+1);nk="fajr";nt=times(tm).fajr}
+  for(const k in cells){cells[k].classList.toggle("on",k===nk);cells[k].classList.toggle("past",k!==nk&&t[k]<=now&&k!=="sunrise")}
+  const s=Math.max(0,Math.floor((nt-now)/1000));
+  const name=NAMES.find(x=>x[0]===nk)[1];
+  document.getElementById("next").innerHTML=`باقي على صلاة ${name}<span class="left">${two(Math.floor(s/3600))}:${two(Math.floor(s%3600/60))}:${two(s%60)}</span>`;
+}
+tick();setInterval(tick,1000);
+
+function fs(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen()}
+document.addEventListener("click",fs);
+document.addEventListener("keydown",e=>{if(e.key==="f"||e.key==="F"||e.key==="ب")fs()});
+document.addEventListener("fullscreenchange",()=>document.body.classList.toggle("fs",!!document.fullscreenElement));
+</script>
+</body>
+</html>
