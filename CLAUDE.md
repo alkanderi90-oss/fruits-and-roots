@@ -48,11 +48,11 @@ PAYMENT_MODE=mock still. Admin password is the ADMIN_PASSWORD env var in Render 
 `mobile/.env` points the app at this URL.
 
 ## Open items (status as of 2026-12-02) — where to pick up
-- Domain: owner checks whether fruitsandrootskw.com is in their own Cloudflare. Plan: connect new.fruitsandrootskw.com to Render first, then the root + www, then cancel Ordable. If Ordable controls the domain, draft a message to Ordable.
-- App stores: owner is signing up for Apple Developer ($99/yr) and Google Play ($25), recommended as Organization with D-U-N-S. Once approved: owner adds us + the Expo account (team madawdols-team); switch mobile runtimeVersion policy from sdkVersion to appVersion; EAS build; store listings in Arabic + English; submit.
+- Domain: Ordable controls fruitsandrootskw.com (owner meeting them 2026-12-08, message drafted asking for transfer/DNS access). Plan: connect new.fruitsandrootskw.com to Render first, then the root + www, then cancel Ordable.
+- App stores: Google Play developer account opened 2026-12-08. Apple Developer ($99/yr) waits for the D-U-N-S number (D&B questionnaire sent 2026-12-08). Once approved: owner adds us + the Expo account (team madawdols-team); switch mobile runtimeVersion policy from sdkVersion to appVersion; EAS build; store listings in Arabic + English; submit.
 - Real payments: owner rotates the MyFatoorah key (it was pasted in chat once) and sets MYFATOORAH_API_KEY on Render themselves; then PAYMENT_MODE=live only with the owner's explicit OK.
 - Owner fills in the dashboard Settings: real delivery slots, and invoice header fields (IBAN, commercial registration).
-- Owner to review custom-box items priced above the store prices.
+- Custom box 1843102 choice prices = store prices for the same amount (2026-12-08, data/overrides.json choice_prices). No store match, left as is: pomegranate 1 kg 1.1 (store رمان 1.5 / يمني 0.9), cucumbers 1 kg 0.35, tomato tray 1.75, romaine 350 g 0.35, dill 0.18.
 
 ## Owner dashboard (/admin)
 - Code: admin.py (routes), storedb.py (database, stock, settings), templates/admin/, static/admin.css + admin.js. Login = ADMIN_PASSWORD (basic auth).
